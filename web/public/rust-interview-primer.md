@@ -110,6 +110,26 @@ Three rules: every value has exactly one owner; there can be one owner at a time
 
 The key insight is that assignment and parameter-passing *move* by default. After `let b = a;` for a non-`Copy` type, `a` is statically dead — touching it is a compile error. That's not bureaucracy; it's what prevents double-free. If both `a` and `b` were live and both owned the same heap allocation, both would try to free it at scope end. By invalidating the source, there's always exactly one drop.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 196" role="img" aria-label="After let t = s, only t points at the heap bytes, and s can no longer be used" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A move leaves one owner, so one drop</text>
+  <text x="76" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stack</text>
+  <text x="310" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Heap</text>
+  <rect x="16" y="54" width="120" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="76.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">s (moved out)</text>
+  <rect x="16" y="112" width="120" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="76.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">t (the owner)</text>
+  <rect x="260" y="112" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">"hi"</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="136.0,128.0 253.0,128.0"/>
+  <path d="M260.0,128.0L253.0,132.0L253.0,124.0Z" fill="var(--accent)"/>
+  <text x="198" y="120" text-anchor="middle" font-size="11.5" fill="var(--accent)">owns</text>
+  <text x="146" y="74" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">using s now is a compile error</text>
+  <text x="200" y="169" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">let t = s; hands over ownership of the same allocation.</text>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only t runs drop at scope end, so nothing is freed twice.</text>
+</svg>
+```
+
 ```rust
 let s = String::from("hi");
 let t = s;            // ownership moves to t
@@ -151,6 +171,40 @@ fn main() {
     let _a = Noisy("a");
     let _b = Noisy("b");
 } // prints: drop b, then drop a  (reverse declaration order)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Locals drop in reverse order of declaration, struct fields in declaration order" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Drop order: last declared, first dropped</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Locals: reverse order</text>
+  <rect x="14" y="52" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">let _a</text>
+  <rect x="14" y="88" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="106.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">let _b</text>
+  <rect x="150" y="52" width="92" height="64" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="196.0" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">scope ends</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,66.0 143.0,66.0"/>
+  <path d="M150.0,66.0L143.0,70.0L143.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,102.0 143.0,102.0"/>
+  <path d="M150.0,102.0L143.0,106.0L143.0,98.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="286" y="52" width="100" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. drop _b</text>
+  <rect x="286" y="88" width="100" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. drop _a</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="242.0,66.0 279.0,66.0"/>
+  <path d="M286.0,66.0L279.0,70.0L279.0,62.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="242.0,102.0 279.0,102.0"/>
+  <path d="M286.0,102.0L279.0,106.0L279.0,98.0Z" fill="var(--accent)"/>
+  <text x="14" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Struct fields: declaration order</text>
+  <rect x="14" y="158" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="176.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">first field</text>
+  <rect x="150" y="158" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="205.0" y="176.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">second field</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,172.0 143.0,172.0"/>
+  <path d="M150.0,172.0L143.0,176.0L143.0,168.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="270" y="176" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">dropped left to right</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A moved value drops where its new owner's scope ends.</text>
+</svg>
 ```
 
 Can you drop early? Yes — `std::mem::drop(value)`. It's a one-line function that takes the value *by value* (moving it in) and lets it fall out of scope inside the function, running the destructor immediately. This is the canonical way to release a `MutexGuard` before the end of a block to shrink the critical section, or close a file early.
@@ -301,6 +355,48 @@ fn main() {
 
 This is *not* the compiler being pedantic — it's preventing a genuine use-after-free. `push` can reallocate the vector's backing buffer, leaving `first` pointing at freed memory. C++ has exactly this bug (iterator invalidation) and it ships in production.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Pushing can move a vector to a new buffer and leave an old reference dangling" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why push is rejected while a borrow is live</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before: first points into the buffer</text>
+  <rect x="14" y="52" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">first</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,66.0 123.0,66.0"/>
+  <path d="M130.0,66.0L123.0,70.0L123.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="52" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="152.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10</text>
+  <rect x="174" y="52" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="196.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">20</text>
+  <rect x="218" y="52" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="240.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">30</text>
+  <text x="272" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">full: no spare room</text>
+  <text x="14" y="114" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">If push(40) were allowed</text>
+  <rect x="14" y="124" width="70" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="49.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">first</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="84.0,138.0 123.0,138.0"/>
+  <path d="M130.0,138.0L123.0,142.0L123.0,134.0Z" fill="var(--accent)"/>
+  <rect x="130" y="124" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="174" y="124" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="218" y="124" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="272" y="142" text-anchor="start" font-size="11.5" fill="var(--accent)">old buffer, freed</text>
+  <rect x="14" y="174" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">scores</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,188.0 123.0,188.0"/>
+  <path d="M130.0,188.0L123.0,192.0L123.0,184.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="174" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="152.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10</text>
+  <rect x="174" y="174" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="196.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">20</text>
+  <rect x="218" y="174" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="240.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">30</text>
+  <rect x="262" y="174" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="284.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">40</text>
+  <text x="314" y="192" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">new buffer</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">push may move the elements. A live &amp;scores[0] would dangle,</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the compiler reports E0502 instead.</text>
+</svg>
+```
+
 The senior move is to ask *what the design actually needs*, not to reach for `.clone()` reflexively. Common restructures:
 
 **Narrow the borrow's lifetime** — finish using `first` before mutating. NLL ends the borrow at the last use, so reordering alone fixes it:
@@ -364,6 +460,30 @@ let result;
     println!("{result}");          // OK: used while s2 is alive
 }
 // println!("{result}");           // ERROR: s2 dropped, borrow expired
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="The result may be used only while both inputs are alive" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">longest(&amp;s1, &amp;s2): 'a is the overlap</text>
+  <rect x="76" y="36" width="306" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="229.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">s1 alive</text>
+  <rect x="156" y="74" width="130" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="221.0" y="91.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">s2 alive</text>
+  <rect x="156" y="112" width="130" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="221.0" y="129.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">'a</text>
+  <text x="68" y="53" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">s1</text>
+  <text x="68" y="91" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">s2</text>
+  <text x="68" y="129" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">result</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="286.0,66.0 286.0,160.0"/>
+  <text x="286" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">s2 dropped</text>
+  <text x="294" y="121" text-anchor="start" font-size="11.5" fill="var(--accent)">println here:</text>
+  <text x="294" y="136" text-anchor="start" font-size="11.5" fill="var(--accent)">error</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,186.0 375.0,186.0"/>
+  <path d="M382.0,186.0L375.0,190.0L375.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="76" y="201" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The result could come from either input, so it lives no</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">longer than the shorter one.</text>
+</svg>
 ```
 
 If you genuinely only ever return `x`, annotate *only* `x` with `'a` and give `y` an independent lifetime (`fn f<'a>(x: &'a str, y: &str) -> &'a str`) — that's a more precise contract that doesn't needlessly tie the result to `y`. Don't over-constrain; the tightest correct lifetime gives callers the most freedom.
@@ -487,6 +607,33 @@ enum Connection {
 ```
 
 `Disconnected` carries nothing, `Connecting` carries a counter, `Connected` carries two fields, `Failed` wraps an error. In Java you'd model this with a base class plus subclasses, or a struct with a bunch of nullable fields and a status flag — and nothing stops you reading `session_id` while `Disconnected`. Here, the data only exists when the variant does.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Four variants of a Connection enum, each with its own data" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An enum value is exactly one variant</text>
+  <text x="74" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Variant</text>
+  <text x="260" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Data that exists with it</text>
+  <rect x="14" y="52" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Disconnected</text>
+  <text x="152" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">none</text>
+  <rect x="14" y="88" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Connecting</text>
+  <rect x="150" y="88" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="106.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">attempt</text>
+  <rect x="14" y="124" width="120" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="74.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Connected</text>
+  <rect x="150" y="124" width="100" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">session_id</text>
+  <rect x="258" y="124" width="100" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="308.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">since</text>
+  <rect x="14" y="160" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Failed</text>
+  <rect x="150" y="160" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="178.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">io::Error</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">session_id can be read only after matching Connected.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No nullable fields, no status flag to forget.</text>
+</svg>
+```
 
 This is why Rust engineers model state machines as enums: illegal states are *unrepresentable*. You can't accidentally have a `session_id` without being `Connected`, because the field lives inside that variant. Transitions become functions that consume one state and return another:
 
@@ -771,6 +918,36 @@ fn read_config(path: impl AsRef<std::path::Path>) -> std::io::Result<String> {
 
 `Box<dyn Trait>` is **dynamic dispatch**: the concrete type is erased. `&dyn Trait` and `Box<dyn Trait>` are *fat pointers* — two words: a pointer to the data, and a pointer to a **vtable** holding the method function pointers plus size, alignment, and the destructor. Each method call dereferences the vtable to find the target, which costs an indirection and, more importantly, **blocks inlining** and the optimizations that follow from it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A trait object holds a data pointer and a vtable pointer" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Box&lt;dyn Trait&gt; is two pointers</text>
+  <text x="76" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Box&lt;dyn Trait&gt;</text>
+  <rect x="14" y="54" width="124" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="76.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data pointer</text>
+  <rect x="14" y="84" width="124" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="76.0" y="103.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">vtable pointer</text>
+  <rect x="226" y="42" width="160" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="62.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">the concrete value</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="138.0,69.0 182.0,69.0 182.0,58.0 219.0,58.0"/>
+  <path d="M226.0,58.0L219.0,62.0L219.0,54.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="306" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">vtable for that type</text>
+  <rect x="226" y="106" width="160" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="306.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">method pointers</text>
+  <rect x="226" y="132" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="149.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">size</text>
+  <rect x="226" y="158" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="175.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">alignment</text>
+  <rect x="226" y="184" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="201.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">destructor</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="138.0,99.0 182.0,99.0 182.0,119.0 219.0,119.0"/>
+  <path d="M226.0,119.0L219.0,123.0L219.0,115.0Z" fill="var(--accent)"/>
+  <text x="14" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">A call looks up the</text>
+  <text x="14" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">method here at run time,</text>
+  <text x="14" y="182" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">so it cannot be inlined.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">impl Trait: type known at compile time, no vtable needed.</text>
+</svg>
+```
+
 | | `impl Trait` (static) | `Box<dyn Trait>` (dynamic) |
 |---|---|---|
 | Dispatch | Compile time | Runtime via vtable |
@@ -809,7 +986,7 @@ trait Cloneable {
 
 `Clone` itself isn't object-safe for exactly this reason (`fn clone(&self) -> Self`), which is why you see the `dyn-clone` crate to work around it.
 
-The standard escape hatch is `where Self: Sized` on the offending method. That method becomes callable only on concrete types (static dispatch), excluded from the vtable, and the *rest* of the trait stays object-safe. This is how `Iterator` does it — `next` is dyn-safe and lives in the vtable, while `map`, `collect`, etc. carry an implicit `Self: Sized` so they don't poison object safety:
+The standard escape hatch is `where Self: Sized` on the offending method. That method becomes callable only on concrete types (static dispatch), excluded from the vtable, and the *rest* of the trait stays object-safe. This is how `Iterator` does it — `next` is dyn-safe and lives in the vtable, while `map`, `collect`, etc. carry an explicit `where Self: Sized` so they don't poison object safety:
 
 ```rust
 trait MyTrait {
@@ -841,7 +1018,7 @@ The `From`/`Into` pattern also powers the `?` operator: `?` calls `From::from` o
 
 Blanket impls interact sharply with the orphan rule: because a blanket impl covers infinitely many types, the standard library reserves certain blanket impls, and adding your own can conflict. This is the practical reason you sometimes can't write `impl MyTrait for T`.
 
-**2024-edition trait-object upcasting** (stable since Rust 1.86 / the 2024 edition baseline): you can now coerce `dyn Sub` to `dyn Super` when `Super` is a supertrait of `Sub`. Before this, going from `&dyn Animal where Animal: Debug` to `&dyn Debug` required a manual `as_debug(&self) -> &dyn Debug` shim method on the trait. Now it's a direct coercion:
+**Trait-object upcasting** (stable since Rust 1.86, in every edition): you can now coerce `dyn Sub` to `dyn Super` when `Super` is a supertrait of `Sub`. Before this, going from `&dyn Animal where Animal: Debug` to `&dyn Debug` required a manual `as_debug(&self) -> &dyn Debug` shim method on the trait. Now it's a direct coercion:
 
 ```rust
 trait Animal: std::fmt::Debug {
@@ -931,6 +1108,33 @@ let x = match foo() {
     Ok(v) => v,
     Err(e) => return Err(From::from(e)),
 };
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="The question mark operator unwraps Ok, or converts the error and returns early" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What foo()? does</text>
+  <rect x="140" y="32" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">foo()?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,60.0 102.4,89.2"/>
+  <path d="M96.0,92.0L100.8,85.6L104.0,92.9Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="230.0,60.0 297.6,89.2"/>
+  <path d="M304.0,92.0L296.0,92.9L299.2,85.6Z" fill="var(--accent)"/>
+  <rect x="34" y="92" width="124" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ok(v)</text>
+  <rect x="242" y="92" width="124" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="304.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Err(e)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,120.0 96.0,145.0"/>
+  <path d="M96.0,152.0L92.0,145.0L100.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="304.0,120.0 304.0,145.0"/>
+  <path d="M304.0,152.0L300.0,145.0L308.0,145.0Z" fill="var(--accent)"/>
+  <rect x="34" y="152" width="124" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="170.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x = v, carry on</text>
+  <rect x="214" y="152" width="180" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="304.0" y="170.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">return Err(From::from(e))</text>
+  <text x="296" y="140" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">convert</text>
+  <text x="200" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">From turns io::Error or ParseIntError into MyError.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No From impl for that error: it does not compile.</text>
+</svg>
 ```
 
 The `From::from(e)` is the part people miss. `?` doesn't just re-throw the same error — it converts the inner error into the function's declared error type via the `From` trait. So this compiles only because `std::num::ParseIntError` and `std::io::Error` can both convert into the function's error type:
@@ -1048,7 +1252,32 @@ let config = std::fs::read_to_string(path)
     .with_context(|| format!("reading config from {path}"))?;
 ```
 
-If that read fails you get `reading config from /etc/app.toml: No such file or directory` — the `io::Error` is preserved underneath, and `{:?}` on the `anyhow::Error` prints the whole chain plus a backtrace.
+If that read fails, `{:#}` prints `reading config from /etc/app.toml: No such file or directory` (plain `{}` shows only the outer message) — the `io::Error` is preserved underneath, and `{:?}` on the `anyhow::Error` prints the whole chain plus a backtrace.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Context wraps the original error, while mapping to a new error discards it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Keep the cause, do not replace it</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">with_context: the cause stays reachable</text>
+  <rect x="14" y="52" width="240" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reading config from /etc/app.toml</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,82.0 134.0,107.0"/>
+  <path d="M134.0,114.0L130.0,107.0L138.0,107.0Z" fill="var(--accent)"/>
+  <text x="144" y="102" text-anchor="start" font-size="11.5" fill="var(--accent)">source()</text>
+  <rect x="14" y="114" width="240" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="134.0" y="133.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No such file or directory</text>
+  <text x="264" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">what you were doing</text>
+  <text x="264" y="133" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">root cause</text>
+  <text x="14" y="178" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">map_err(|_| MyError::Failed)</text>
+  <rect x="14" y="188" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="207.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">failed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="104.0,203.0 139.0,203.0"/>
+  <path d="M146.0,203.0L139.0,207.0L139.0,199.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="146" y="188" width="108" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="207.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing</text>
+  <text x="264" y="207" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the io::Error is gone</text>
+  <text x="200" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add a message at each layer and keep the lower error.</text>
+</svg>
+```
 
 With `thiserror`, you preserve the chain by storing the cause in a `#[source]` (or `#[from]`) field rather than formatting it into a `String`:
 
@@ -1172,6 +1401,47 @@ Second, `BTreeMap` beats `HashMap` more often than people expect: for small maps
 `Iterator` is one required method: `fn next(&mut self) -> Option<Self::Item>`. Everything else — `map`, `filter`, `take`, `enumerate` — is a default method that *wraps* the iterator in a new struct holding a closure. Building `v.iter().map(f).filter(g)` allocates nothing and runs neither `f` nor `g`; it just constructs a `Filter<Map<Iter<...>>>` state machine. That's laziness: the chain is a *description* of work, not the work itself.
 
 Evaluation is triggered when something repeatedly calls `next()`. The triggers are: a `for` loop (which desugars via `IntoIterator`), the consuming adapters (`collect`, `sum`, `product`, `count`, `fold`, `reduce`, `for_each`, `last`, `min`/`max`, `find`, `any`, `all`), and explicit `next()` calls. Until one of those pulls, your closures never fire.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="collect calls next, which travels back through take and map to the range" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The consumer pulls, one item at a time</text>
+  <rect x="14" y="66" width="78" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="86.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">0..</text>
+  <rect x="112" y="66" width="78" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="86.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">map(x * x)</text>
+  <rect x="210" y="66" width="78" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.0" y="86.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">take(5)</text>
+  <rect x="308" y="66" width="78" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="347.0" y="86.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">collect()</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="112.0,74.0 99.0,74.0"/>
+  <path d="M92.0,74.0L99.0,70.0L99.0,78.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,91.0 105.0,91.0"/>
+  <path d="M112.0,91.0L105.0,95.0L105.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="210.0,74.0 197.0,74.0"/>
+  <path d="M190.0,74.0L197.0,70.0L197.0,78.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,91.0 203.0,91.0"/>
+  <path d="M210.0,91.0L203.0,95.0L203.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="308.0,74.0 295.0,74.0"/>
+  <path d="M288.0,74.0L295.0,70.0L295.0,78.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="288.0,91.0 301.0,91.0"/>
+  <path d="M308.0,91.0L301.0,95.0L301.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="50" text-anchor="middle" font-size="11.5" fill="var(--accent)">next() travels back to the source</text>
+  <text x="200" y="120" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">each item travels forward</text>
+  <text x="14" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Collected:</text>
+  <rect x="96" y="138" width="44" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="118.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <rect x="140" y="138" width="44" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="184" y="138" width="44" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="206.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <rect x="228" y="138" width="44" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="250.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">9</text>
+  <rect x="272" y="138" width="44" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="294.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">16</text>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">take(5) stops pulling after five, so the endless range is fine.</text>
+  <text x="200" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With no consumer, the closure never runs.</text>
+</svg>
+```
 
 The classic gotcha is forgetting the consumer entirely:
 
@@ -1443,7 +1713,41 @@ struct Node {
 }
 ```
 
-Now dropping the parent's external handle drops the child (strong count → 0), which in turn drops the parent. No leak.
+Now dropping the parent's external handle drops the parent (strong count → 0), which in turn drops its children. No leak.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Two strong references form a cycle that leaks, a weak back reference does not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Break an Rc cycle with a Weak back edge</text>
+  <text x="102" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Leaks</text>
+  <rect x="42" y="54" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">parent</text>
+  <rect x="42" y="142" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">child</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,84.0 74.0,135.0"/>
+  <path d="M74.0,142.0L70.0,135.0L78.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,142.0 130.0,91.0"/>
+  <path d="M130.0,84.0L134.0,91.0L126.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="66" y="117" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Rc</text>
+  <text x="138" y="117" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Rc</text>
+  <text x="298" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">Freed</text>
+  <rect x="238" y="54" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">parent</text>
+  <rect x="238" y="142" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">child</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,84.0 270.0,135.0"/>
+  <path d="M270.0,142.0L266.0,135.0L274.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="326.0,142.0 326.0,91.0"/>
+  <path d="M326.0,84.0L330.0,91.0L322.0,91.0Z" fill="var(--accent)"/>
+  <text x="262" y="117" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Rc</text>
+  <text x="334" y="117" text-anchor="start" font-size="11.5" fill="var(--accent)">Weak</text>
+  <text x="102" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each keeps the other's</text>
+  <text x="102" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">strong count at 1 or more.</text>
+  <text x="298" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Weak does not count, so</text>
+  <text x="298" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the parent can reach 0.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Ownership edges are strong, back references are weak.</text>
+  <text x="200" y="255" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">upgrade() gives None once the value has been dropped.</text>
+</svg>
+```
 
 How do you *detect* this in practice? Cycles don't show up as panics — they're silent growth. Reach for a leak detector: run under **Miri** (catches some leaks and UB), or use a heap profiler / `valgrind --leak-check`, or instrument with `Rc::strong_count`/`Rc::weak_count` in tests. The `Arc`/`Weak` story is identical for the multithreaded case. Senior tell: if you're building any bidirectional graph with `Rc`, decide your strong/weak direction *up front* — retrofitting `Weak` after a leak ships is painful.
 
@@ -1522,6 +1826,42 @@ How do you *detect* this in practice? Cycles don't show up as panics — they're
 `Send` means a value of that type can be *moved* to another thread and it's sound for the original thread to forget about it. `Sync` means `&T` can be shared across threads — formally, `T: Sync` if and only if `&T: Send`. They're auto traits: the compiler derives them structurally, so a struct is `Send`/`Sync` iff all its fields are, and you only intervene with `unsafe impl` or a `PhantomData` marker.
 
 The classic non-`Send` types: `Rc<T>` (and `RefCell` is `!Sync`). `Rc` keeps two counts — strong and weak — as plain non-atomic integers. If `Rc` were `Send` you could clone it on thread A and drop it on thread B, and two threads would do non-atomic `+= 1` / `-= 1` on the same refcount. That's a data race: torn updates, a count that hits zero early, and a use-after-free. `Arc` fixes exactly this by using atomic operations (`fetch_add`/`fetch_sub` with appropriate orderings) for the counts, so `Arc<T>: Send + Sync` *provided* `T: Send + Sync`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Two threads clone an Rc at once and one non-atomic increment is lost" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why Rc is not Send: a lost count</text>
+  <text x="66" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread A</text>
+  <text x="200" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Plain count</text>
+  <text x="334" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thread B</text>
+  <rect x="172" y="52" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="18" y="52" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="172.0,65.0 121.0,65.0"/>
+  <path d="M114.0,65.0L121.0,61.0L121.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="172" y="86" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="286" y="86" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="334.0" y="103.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="228.0,99.0 279.0,99.0"/>
+  <path d="M286.0,99.0L279.0,103.0L279.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="172" y="120" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="18" y="120" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">write 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,133.0 165.0,133.0"/>
+  <path d="M172.0,133.0L165.0,137.0L165.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="172" y="154" width="56" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="286" y="154" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="334.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">write 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="286.0,167.0 235.0,167.0"/>
+  <path d="M228.0,167.0L235.0,163.0L235.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="var(--accent)">Both cloned, so there are 4 handles but the count says 3.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It reaches zero early: a use-after-free.</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Arc uses atomic increments, so neither update is lost.</text>
+</svg>
+```
 
 The `T: Send + Sync` bound on `Arc` matters and trips people up. `Arc<Cell<i32>>` is **not** `Sync` even though the refcount is atomic, because `Cell` allows interior mutation through `&`, so two threads holding `&Arc<Cell>` could race on the inner value. The atomic refcount protects the *count*, not the *payload*.
 
@@ -1613,6 +1953,31 @@ thread::scope(|s| {
     sum = h.join().unwrap() + local;
 }); // all scoped threads joined here
 assert_eq!(sum, 21);
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="A scoped thread borrows local data and is joined before the scope ends" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">thread::scope joins before it returns</text>
+  <rect x="14" y="34" width="372" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="51.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data = [1, 2, 3, 4, 5, 6] on this stack frame</text>
+  <rect x="82" y="72" width="236" height="108" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">thread::scope</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,158.0 379.0,158.0"/>
+  <path d="M386.0,158.0L379.0,162.0L379.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">main</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="110.0,158.0 110.0,112.0 127.0,112.0"/>
+  <path d="M134.0,112.0L127.0,116.0L127.0,108.0Z" fill="var(--accent)"/>
+  <rect x="134" y="98" width="124" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="196.0" y="116.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sum of [1, 2, 3]</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="258.0,112.0 290.0,112.0 290.0,151.0"/>
+  <path d="M290.0,158.0L286.0,151.0L294.0,151.0Z" fill="var(--accent)"/>
+  <text x="118" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">spawn</text>
+  <text x="284" y="142" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">join: 6</text>
+  <text x="200" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sums [4, 5, 6] = 15</text>
+  <text x="352" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">21</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No thread can outlive the scope, so it may borrow data.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Plain spawn needs 'static: Arc, clone or move instead.</text>
+</svg>
 ```
 
 The key win: you can split a `&mut [T]` and hand disjoint mutable slices to different threads (`split_at_mut`), processing them in parallel with zero copying and zero `Arc`/`Mutex` — the borrow checker confirms the slices don't overlap. That's genuinely impossible with plain `spawn`.
@@ -1731,7 +2096,7 @@ For **async hangs**, `tokio-console` is the purpose-built tool: instrument with 
 
 An `async fn` compiles to a state machine implementing `Future`. The compiler looks at every `.await` in the body, treats each as a suspension point, and generates an enum-shaped struct with one state per suspension point plus the locals that must survive across it. `await` desugars roughly to: call `poll`; if `Ready`, take the value and continue; if `Pending`, return `Pending` from *this* future so the suspension propagates up to whatever is driving it.
 
-The key contrast with JS/Python: in those languages, calling an `async` function (or awaiting a Promise) *eagerly* schedules the work on the event loop — the runtime is built in and always running. In Rust, calling an async fn produces a value and runs *zero* of its body. It is lazy. Nothing polls it until you hand it to an executor.
+The key contrast with JS: there, calling an `async` function *eagerly* starts the work, and the event loop is built in and always running. (Python sits in between: calling an `async def` only builds a coroutine, which runs once it is awaited or wrapped in a task.) In Rust, calling an async fn produces a value and runs *zero* of its body. It is lazy. Nothing polls it until you hand it to an executor.
 
 ```rust
 async fn fetch() -> u32 {
@@ -1764,6 +2129,36 @@ async fn f() {
 
 After the await, the generated struct stores both `s` and a pointer `r` *into its own `s` field*. If that struct were moved to a new address, `s`'s bytes move with it but the raw pointer `r` would still point at the old location — instant dangling pointer. Pin exists to make that move impossible, so the internal pointer stays valid.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" role="img" aria-label="Moving a self-referential future leaves its internal pointer aimed at the old address" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why a polled future must not move</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">State saved at the .await</text>
+  <rect x="14" y="52" width="200" height="46" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="22" y="60" width="88" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="79.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">s = "hi"</text>
+  <rect x="118" y="60" width="88" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="162.0" y="79.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">r = &amp;s</text>
+  <text x="224" y="79" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">r points at s next to it</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="162.0,90.0 162.0,108.0 66.0,108.0 66.0,97.0"/>
+  <path d="M66.0,90.0L70.0,97.0L62.0,97.0Z" fill="var(--accent)"/>
+  <text x="14" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">If it were moved</text>
+  <rect x="14" y="150" width="96" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="62.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">old address</text>
+  <rect x="14" y="192" width="200" height="46" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="22" y="200" width="88" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="219.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">s = "hi"</text>
+  <rect x="118" y="200" width="88" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="162.0" y="219.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">r = &amp;s</text>
+  <text x="224" y="219" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85"></text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="162.0,200.0 162.0,165.0 117.0,165.0"/>
+  <path d="M110.0,165.0L117.0,161.0L117.0,169.0Z" fill="var(--accent)"/>
+  <text x="172" y="169" text-anchor="start" font-size="11.5" fill="var(--accent)">r still points here: dangling</text>
+  <text x="224" y="212" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">new address:</text>
+  <text x="224" y="227" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">s moved, r unchanged</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Pin rules the move out, so r stays valid. It still allows mutation.</text>
+</svg>
+```
+
 The subtlety: most types are `Unpin`, meaning moving them is always safe and `Pin` is a no-op — `Pin<&mut T>` for `T: Unpin` behaves like `&mut T`. It's specifically the compiler-generated future types that are `!Unpin` when they're self-referential. You rarely touch `Pin` directly; you pin futures with `tokio::pin!`, `Box::pin`, or `std::pin::pin!` (stable since 1.68) when a combinator demands `Pin<&mut F>`. The common place it surfaces is implementing `Stream` by hand, or storing a future in a struct field and polling it.
 
 The mental correction interviewers probe: **Pin restricts moving, not mutation.** You can still mutate a pinned value (`Pin<&mut T>` gives mutable access for `Unpin` types). It only forbids relocating the bytes.
@@ -1773,6 +2168,35 @@ The mental correction interviewers probe: **Pin restricts moving, not mutation.*
 Default to `std::sync::Mutex` (or `parking_lot::Mutex`) even in async code. It's faster, and the rule is simple: **lock, touch the data, drop the guard — never hold the guard across an `.await`.**
 
 The danger with a `std` guard held across an await: `std::sync::MutexGuard` is `!Send`, so if the task is on tokio's multi-threaded runtime, holding it across an await usually fails to compile (the future becomes non-`Send` and `tokio::spawn` rejects it). But on a current-thread runtime, or if you wrestle it past the checker, you get a real hazard. Tokio schedules cooperatively: while task A holds the lock and is suspended at an await, the *same OS thread* may be handed task B which tries to lock the same mutex. `std::sync::Mutex` blocks the thread — but the thread is the only thing that could ever resume task A to release the lock. Deadlock. It's not a possibility you can reason away; it's structural.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A suspended task holds a lock that blocks the only thread able to resume it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">std Mutex held across .await: a cycle</text>
+  <rect x="14" y="44" width="120" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="74.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Task A</text>
+  <rect x="266" y="44" width="120" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The OS thread</text>
+  <rect x="266" y="150" width="120" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Task B</text>
+  <rect x="14" y="150" width="120" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">std Mutex</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="134.0,62.0 259.0,62.0"/>
+  <path d="M266.0,62.0L259.0,66.0L259.0,58.0Z" fill="var(--accent)"/>
+  <text x="200" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">needs, to resume</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="326.0,80.0 326.0,143.0"/>
+  <path d="M326.0,150.0L322.0,143.0L330.0,143.0Z" fill="var(--accent)"/>
+  <text x="318" y="119" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">stuck running</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="266.0,168.0 141.0,168.0"/>
+  <path d="M134.0,168.0L141.0,164.0L141.0,172.0Z" fill="var(--accent)"/>
+  <text x="200" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits for</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="74.0,150.0 74.0,87.0"/>
+  <path d="M74.0,80.0L78.0,87.0L70.0,87.0Z" fill="var(--accent)"/>
+  <text x="82" y="119" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">held by</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A is suspended at .await and still holds the guard.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix: drop the guard before the .await. A tokio Mutex would</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">make B yield instead of blocking the thread.</text>
+</svg>
+```
 
 ```rust
 // BUG: guard held across await
@@ -1823,14 +2247,14 @@ trait Fetcher {
 
 with no boxing — the returned future is a concrete anonymous type. The remaining sharp edge: native `async fn in trait` does **not** let you name or constrain the returned future, so you can't write `where T::fetch(): Send` ergonomically, and **trait objects** (`dyn Fetcher`) aren't directly supported for these methods. For `dyn` dispatch or an explicit `Send` bound across a generic boundary, you either still use `async-trait`, or use the `trait_variant::make` macro to generate a `Send` variant. So `async-trait` isn't dead — it's now for the dyn/Send-bound cases, not the common path.
 
-Rust 2024 edition (stable since 1.85) added **async closures** and the `AsyncFn`/`AsyncFnMut`/`AsyncFnOnce` traits:
+Rust 1.85 (the release that shipped the 2024 edition) added **async closures** and the `AsyncFn`/`AsyncFnMut`/`AsyncFnOnce` traits:
 
 ```rust
 let f = async |x: u32| { fetch(x).await };
 fn run<F: AsyncFn(u32) -> u32>(f: F) { /* ... */ }
 ```
 
-Before this, an "async closure" was faked with `|x| async move { ... }` — a regular closure returning a future. That couldn't borrow from the closure's captured environment across the await cleanly (lifetime problems with the returned future borrowing captures), which made higher-order async APIs awkward. Native async closures and the `AsyncFn` trait family fix the borrowing story and give you a proper bound to write for combinators that take async callbacks. 2024 also refined `impl Trait` lifetime capture (the `use<>` bound) and stabilised trait-object upcasting, both of which smooth async trait-object work.
+Before this, an "async closure" was faked with `|x| async move { ... }` — a regular closure returning a future. That couldn't borrow from the closure's captured environment across the await cleanly (lifetime problems with the returned future borrowing captures), which made higher-order async APIs awkward. Native async closures and the `AsyncFn` trait family fix the borrowing story and give you a proper bound to write for combinators that take async callbacks. The 2024 edition also refined `impl Trait` lifetime capture (the `use<>` bound), and Rust 1.86 stabilised trait-object upcasting; both smooth async trait-object work.
 
 ### Q47. The blocking-in-async pitfall: what happens if you do CPU-bound or blocking IO on an async runtime thread, and how do you fix it (spawn_blocking)?
 
@@ -1848,6 +2272,40 @@ let hash = tokio::task::spawn_blocking(move || {
 ```
 
 `spawn_blocking` moves the work to a separate, large, elastic thread pool (default up to 512 threads) whose whole job is to absorb blocking work, keeping the async workers free. Use it for synchronous DB drivers, filesystem calls, and short bursts of CPU work.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A blocking call stalls an async worker, spawn_blocking moves it to another pool" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Blocking work belongs off the workers</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Blocking call on a worker</text>
+  <rect x="14" y="52" width="88" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Worker</text>
+  <rect x="110" y="52" width="160" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="190.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">std::fs::read</text>
+  <rect x="278" y="52" width="52" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="304.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">task</text>
+  <rect x="336" y="52" width="52" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="362.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">task</text>
+  <text x="190" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">never yields</text>
+  <text x="333" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cannot be polled</text>
+  <text x="14" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">With spawn_blocking</text>
+  <rect x="14" y="146" width="88" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Worker</text>
+  <rect x="110" y="146" width="52" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="136.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">task</text>
+  <rect x="168" y="146" width="52" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="194.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">task</text>
+  <rect x="226" y="146" width="52" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="252.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">task</text>
+  <text x="288" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">keeps polling</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="58.0,178.0 58.0,212.0 103.0,212.0"/>
+  <path d="M110.0,212.0L103.0,216.0L103.0,208.0Z" fill="var(--accent)"/>
+  <rect x="110" y="196" width="160" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="190.0" y="216.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">std::fs::read</text>
+  <text x="280" y="209" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">blocking pool,</text>
+  <text x="280" y="224" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">up to 512 threads</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Heavy CPU work across many items goes to rayon instead.</text>
+</svg>
+```
 
 For *heavy* CPU-bound parallelism (data crunching across many items), `spawn_blocking` is the wrong tool — its pool isn't built for sustained compute. Reach for `rayon`: do the parallel CPU work on rayon's pool and bridge the result back with a `oneshot` channel, or structure the compute as its own stage. And always prefer async-native IO (`tokio::fs`, `sqlx`, `reqwest` non-blocking) over wrapping sync IO in `spawn_blocking` when an async client exists. A quick diagnostic in interviews: if you can't point to the `.await` where a long operation yields, it isn't yielding — and it belongs off the runtime threads. Tokio's `--cfg tokio_unstable` runtime metrics and the `tokio-console` tool will show you stalled workers in practice.
 
@@ -1983,9 +2441,9 @@ struct Event<'a> {
 }
 ```
 
-This only works when the bytes are already in memory and outlive the parsed struct, and when the format doesn't need to unescape (a JSON string with `\n` can't be borrowed as-is, so serde falls back to owning). It's a real win for hot parsing paths — log processors, high-throughput APIs — but it ties your struct's lifetime to the buffer, which complicates passing it around.
+This only works when the bytes are already in memory and outlive the parsed struct, and when the format doesn't need to unescape (a JSON string with `\n` can't be borrowed as-is, so a `&str` field fails with an error; only `Cow` can fall back to owning). It's a real win for hot parsing paths — log processors, high-throughput APIs — but it ties your struct's lifetime to the buffer, which complicates passing it around.
 
-**The `serde_json` boundary** is where untrusted bytes become typed values. `serde_json::from_slice::<T>(&bytes)` either gives you a fully-validated `T` or a `serde_json::Error` with a line/column. Prefer parsing straight into a concrete struct over `serde_json::Value` — `Value` is a dynamically-typed tree that defers all your validation to runtime and allocates heavily. In `axum`, the `Json<T>` extractor *is* this boundary: it reads the body, calls `from_bytes`, and returns a `400` on failure for you.
+**The `serde_json` boundary** is where untrusted bytes become typed values. `serde_json::from_slice::<T>(&bytes)` either gives you a fully-validated `T` or a `serde_json::Error` with a line/column. Prefer parsing straight into a concrete struct over `serde_json::Value` — `Value` is a dynamically-typed tree that defers all your validation to runtime and allocates heavily. In `axum`, the `Json<T>` extractor *is* this boundary: it reads the body, calls `from_bytes`, and rejects bad input for you (`400` for malformed JSON, `422` if it parses but doesn't fit `T`).
 
 ### Q49. Sketch a small axum (or actix-web) service: handlers, extractors, state, routing. How does tower middleware (Layer/Service) compose cross-cutting concerns?
 
@@ -2010,16 +2468,36 @@ async fn get_user(
 async fn main() {
     let state = Arc::new(AppState { db: make_pool().await });
     let app = Router::new()
-        .route("/users/:id", get(get_user))
+        .route("/users/{id}", get(get_user))
         .with_state(state);
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }
 ```
 
-Note `axum::serve` and `:id` syntax — current axum (0.7+/0.8) dropped the old `Server` builder. State is shared via `with_state` and pulled out with the `State` extractor; it must be `Clone` (hence `Arc` for anything non-trivial). Extractor *order* matters: body-consuming extractors like `Json<T>` and `String` must come last because there's only one body.
+Note `axum::serve` and the `{id}` syntax: axum 0.7 dropped the old `Server` builder, and 0.8 replaced `:id` with `{id}`. State is shared via `with_state` and pulled out with the `State` extractor; it must be `Clone` (hence `Arc` for anything non-trivial). Extractor *order* matters: body-consuming extractors like `Json<T>` and `String` must come last because there's only one body.
 
 The `tower` `Service` trait is `poll_ready(&mut self) -> Poll<Result<()>>` then `call(&mut self, req) -> Future`. A `Layer` takes one `Service` and returns a wrapped one. That two-method shape is what makes cross-cutting concerns composable: `TraceLayer`, `TimeoutLayer`, `ConcurrencyLimitLayer`, `CompressionLayer`, and your own auth layer all stack with `.layer(...)`, each wrapping the next like an onion. Layers apply outermost-first on the request, innermost-first on the response.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A request passes inwards through each layer and the response passes back out" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tower layers wrap the handler</text>
+  <rect x="76" y="34" width="310" height="144" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="231" y="51" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TraceLayer (declared first)</text>
+  <rect x="136" y="60" width="238" height="106" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="255" y="77" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TimeoutLayer</text>
+  <rect x="210" y="86" width="150" height="68" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="285.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">handler</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="8.0,106.0 203.0,106.0"/>
+  <path d="M210.0,106.0L203.0,110.0L203.0,102.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,138.0 15.0,138.0"/>
+  <path d="M8.0,138.0L15.0,134.0L15.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="8" y="98" text-anchor="start" font-size="11.5" fill="var(--accent)">request</text>
+  <text x="8" y="156" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">response</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Request: outermost layer first. Response: innermost first.</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each layer takes a Service and returns a wrapped one.</text>
+</svg>
+```
 
 ```rust
 use tower_http::trace::TraceLayer;
@@ -2028,7 +2506,10 @@ use tower::ServiceBuilder;
 let app = app.layer(
     ServiceBuilder::new()
         .layer(TraceLayer::new_for_http())
-        .layer(tower::timeout::TimeoutLayer::new(std::time::Duration::from_secs(10)))
+        .layer(tower_http::timeout::TimeoutLayer::with_status_code(
+            axum::http::StatusCode::REQUEST_TIMEOUT,
+            std::time::Duration::from_secs(10),
+        ))
 );
 ```
 
@@ -2046,6 +2527,30 @@ let pool = sqlx::postgres::PgPoolOptions::new()
 ```
 
 **Sizing** is the question seniors get right. More connections is not more throughput — Postgres has finite cores, and past a point you just add contention and context-switching inside the DB. A common rule of thumb is `connections ≈ (2 * num_cores) + effective_spindle_count`, which for a typical cloud Postgres lands around 10–20, not 200. Critically, your pool max must be sized against the *DB's* limit (`max_connections` in Postgres), summed across *all* your app instances — three replicas with `max_connections(50)` each can blow past a DB configured for 100. When the app is bigger than the DB, put a server-side pooler like PgBouncer in front (in transaction-pooling mode, which constrains prepared-statement use — `sqlx` has options for this).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="Three replicas with fifty connections each exceed a database limit of one hundred" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pool size adds up across replicas</text>
+  <rect x="14" y="38" width="176" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="58.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Replica 1: pool max 50</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="190.0,54.0 255.5,81.3"/>
+  <path d="M262.0,84.0L254.0,85.0L257.1,77.6Z" fill="var(--accent)"/>
+  <rect x="14" y="82" width="176" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="102.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Replica 2: pool max 50</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="190.0,98.0 255.0,98.0"/>
+  <path d="M262.0,98.0L255.0,102.0L255.0,94.0Z" fill="var(--accent)"/>
+  <rect x="14" y="126" width="176" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="146.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Replica 3: pool max 50</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="190.0,142.0 255.5,114.7"/>
+  <path d="M262.0,112.0L257.1,118.4L254.0,111.0Z" fill="var(--accent)"/>
+  <rect x="262" y="66" width="124" height="64" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="324.0" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Postgres</text>
+  <text x="324" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">limit 100</text>
+  <text x="324" y="54" text-anchor="middle" font-size="11.5" fill="var(--accent)">asked for up to 150</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3 x 50 = 150, more than the 100 the database allows.</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Size pools against the DB limit, or put PgBouncer in front.</text>
+</svg>
+```
 
 **Lifetimes**: configure `idle_timeout` and `max_lifetime` so connections get recycled — long-lived connections accumulate server-side state and break when a load balancer or proxy silently drops them. Set `acquire_timeout` so a request fails fast with a `503` under saturation rather than hanging forever.
 
@@ -2205,6 +2710,23 @@ The three traits are a hierarchy ordered by how the call receives `self`:
 
 Supertraits go `Fn: FnMut: FnOnce`. So anything that's `Fn` is also `FnMut` and `FnOnce`. When you *bound* a parameter, pick the loosest one your code actually needs: `F: FnOnce` accepts the most closures (you only call it once), `F: Fn` accepts the fewest (but lets you call it many times behind a `&`).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Nested sets: Fn inside FnMut inside FnOnce" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Every Fn is also FnMut and FnOnce</text>
+  <rect x="14" y="32" width="372" height="172" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="28" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">FnOnce: callable at least once</text>
+  <text x="28" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">move || drop(s): consumes a capture</text>
+  <rect x="40" y="76" width="332" height="118" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54" y="94" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">FnMut: many calls, may mutate</text>
+  <text x="54" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">|| v.push(2): mutates a capture</text>
+  <rect x="66" y="120" width="292" height="62" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="80" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Fn: many calls through &amp;self</text>
+  <text x="80" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">move || n + 1: only reads its capture</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">What the body does with captures picks the trait.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">move only decides how they are held.</text>
+</svg>
+```
+
 The compiler chooses the trait set from what the **body does with captures**, independent of capture mode:
 
 ```rust
@@ -2306,7 +2828,7 @@ That branch-divergence is the textbook reason to reach for `Box<dyn Fn>` over `i
 
 ### Q57. Closures vs function pointers (fn): what's the difference and when does it matter for APIs/FFI?
 
-`fn(i32) -> i32` is a concrete pointer type: a single machine address of a function, zero-sized at the type level until coerced. A closure is an anonymous struct that may carry captured state and has an *unnameable* type. The key relationship: a **non-capturing** closure coerces to a `fn` pointer, but a capturing one cannot — there's no environment to point to.
+`fn(i32) -> i32` is a concrete pointer type: a single machine address of a function (each named function also has its own zero-sized *item* type, which coerces to it). A closure is an anonymous struct that may carry captured state and has an *unnameable* type. The key relationship: a **non-capturing** closure coerces to a `fn` pointer, but a capturing one cannot — there's no environment to point to.
 
 ```rust
 let p: fn(i32) -> i32 = |x| x + 1;   // OK: non-capturing closure → fn pointer
@@ -2458,6 +2980,42 @@ assert_eq!(s.chars().count(), 4);       // 4 scalar values
 for b in s.bytes() { /* u8: 99,97,102,195,169 */ }
 for c in s.chars() { /* char: 'c','a','f','é' */ }
 for (i, c) in s.char_indices() { /* byte offset + char */ }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="The bytes of café grouped into characters, with the last character taking two bytes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">"café" is 4 chars but 5 bytes</text>
+  <text x="62" y="58" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">chars</text>
+  <text x="62" y="108" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">bytes</text>
+  <text x="62" y="138" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">offset</text>
+  <rect x="70" y="40" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">c</text>
+  <rect x="130" y="40" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="160.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <rect x="190" y="40" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="220.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">f</text>
+  <rect x="250" y="40" width="120" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">é</text>
+  <rect x="70" y="90" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">99</text>
+  <text x="100.0" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="130" y="90" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="160.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">97</text>
+  <text x="160.0" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="190" y="90" width="60" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="220.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">102</text>
+  <text x="220.0" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="250" y="90" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="280.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">195</text>
+  <text x="280.0" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="310" y="90" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.0" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">169</text>
+  <text x="340.0" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="310.0,160.0 310.0,128.0"/>
+  <path d="M310.0,121.0L314.0,128.0L306.0,128.0Z" fill="var(--accent)"/>
+  <text x="386" y="175" text-anchor="end" font-size="11.5" fill="var(--accent)">&amp;s[0..4] cuts é in half: panic</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">len() gives 5, chars().count() gives 4.</text>
+</svg>
 ```
 
 The crucial gap: `.chars()` yields **Unicode scalar values**, *not* what users perceive as characters. `"é"` can be one scalar (`U+00E9`) or two (`e` + combining accent `U+0301`); a flag emoji is two scalars; `"👨‍👩‍👧"` is a single grapheme made of multiple scalars joined by zero-width joiners. For anything user-facing — counting "characters", moving a cursor, truncating a display string — iterate **grapheme clusters** via the `unicode-segmentation` crate (`UnicodeSegmentation::graphemes(s, true)`). std deliberately omits this because the rules are large and versioned with the Unicode standard.
@@ -2687,6 +3245,41 @@ struct Bad { a: u8, b: u64, c: u8 }  // naive C layout: 24 bytes (lots of paddin
 
 Under `repr(Rust)` the compiler reorders to `{ b, a, c }` and packs it into 16 bytes. This is why you should *not* slap `#[repr(C)]` on things for "performance" — `repr(C)` *disables* that reordering and uses declaration order, which can waste space.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="The same struct takes 24 bytes in declaration order and 16 when reordered" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Field order decides the padding</text>
+  <text x="20" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">repr(C), declaration order: 24 bytes</text>
+  <rect x="20" y="50" width="15" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="27.5" y="69.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">a</text>
+  <rect x="35" y="50" width="105" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="87.5" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7 padding</text>
+  <rect x="140" y="50" width="120" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="69.2" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">b: u64</text>
+  <rect x="260" y="50" width="15" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="267.5" y="69.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">c</text>
+  <rect x="275" y="50" width="105" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="327.5" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7 padding</text>
+  <text x="20" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="140" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <text x="260" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">16</text>
+  <text x="380" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">24</text>
+  <text x="20" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">repr(Rust), reordered: 16 bytes</text>
+  <rect x="20" y="134" width="120" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="80.0" y="153.2" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">b: u64</text>
+  <rect x="140" y="134" width="15" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="147.5" y="153.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">a</text>
+  <rect x="155" y="134" width="15" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="162.5" y="153.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">c</text>
+  <rect x="170" y="134" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="215.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6 padding</text>
+  <text x="20" y="179" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="140" y="179" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <text x="260" y="179" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">16</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">struct Bad { a: u8, b: u64, c: u8 }</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">b must start on a multiple of 8; the size rounds up to 8 too.</text>
+</svg>
+```
+
 `#[repr(C)]` is for FFI and stable ABI: it gives C-compatible, declaration-order layout you can pass across an `extern "C"` boundary or memcpy onto the wire. `#[repr(transparent)]` is for single-(non-ZST)-field newtype wrappers — it guarantees the wrapper has *identical* ABI and layout to its inner field, so `struct Meters(f64)` can cross an FFI boundary exactly as an `f64`. You need that for newtypes over FFI types and for things like `NonZero` wrappers.
 
 **Niche optimization** is Rust's best layout trick. A "niche" is an invalid bit-pattern a type can't hold — a reference is never null, a `bool` is only 0 or 1, `NonZeroU32` excludes 0. The compiler reuses that invalid pattern to encode an enum's discriminant *for free*. So `Option<&T>` is exactly pointer-sized: `None` is the null pointer, `Some(p)` is `p`. Same for `Option<Box<T>>`, `Option<NonZeroU32>`, `Option<NonNull<T>>`. This is why FFI signatures using `Option<&T>` are zero-overhead, and why wrapping IDs in `NonZeroU32` makes `Option<Id>` free instead of costing an extra word. Check sizes with `std::mem::size_of::<Option<&u8>>()` (== 8 on 64-bit) — and use `cargo +nightly rustc -- -Zprint-type-sizes` or the `top-type-sizes` crate when layout surprises you.
@@ -2858,7 +3451,38 @@ pub extern "C" fn point_norm(p: Point) -> f64 {
 - **Dangling pointers.** Passing `&str`/`&[u8]` to C, then C stashing the pointer past the call, is a use-after-free — the Rust value may be dropped. Lifetimes don't cross FFI, so this is invisible to the compiler.
 - **Strings.** Rust `String` is not NUL-terminated and not `repr(C)`. Convert via `CString` (and keep it alive while C holds the pointer) for Rust→C, and `CStr::from_ptr` for C→Rust; mind UTF-8 validity.
 - **Null and validity.** C will happily pass null; check it before deref. A null `&T` is instant UB.
-- **Panics.** A `panic!` unwinding across an `extern "C"` boundary is UB — wrap the body in `catch_unwind` if the Rust code might panic.
+- **Panics.** A `panic!` that reaches an `extern "C"` boundary aborts the process (before Rust 1.81 it was UB) — wrap the body in `catch_unwind` if the Rust code might panic.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="A boxed value goes to C as a raw pointer and returns to Rust to be dropped" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Memory Rust allocates, Rust must free</text>
+  <text x="94" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rust</text>
+  <text x="306" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,34.0 200.0,208.0"/>
+  <rect x="14" y="54" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Box::into_raw(b)</text>
+  <rect x="226" y="54" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">holds and uses ptr</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,69.0 219.0,69.0"/>
+  <path d="M226.0,69.0L219.0,73.0L219.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,84.0 306.0,105.0"/>
+  <path d="M306.0,112.0L302.0,105.0L310.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="112" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="131.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">calls your *_free(ptr)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="226.0,127.0 181.0,127.0"/>
+  <path d="M174.0,127.0L181.0,123.0L181.0,131.0Z" fill="var(--accent)"/>
+  <rect x="14" y="112" width="160" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="94.0" y="131.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Box::from_raw(ptr)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="94.0,142.0 94.0,163.0"/>
+  <path d="M94.0,170.0L90.0,163.0L98.0,163.0Z" fill="var(--accent)"/>
+  <rect x="14" y="170" width="160" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="94.0" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dropped once</text>
+  <rect x="226" y="170" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="306.0" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">free(ptr): never</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C's free() is a different allocator from Rust's.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The compiler cannot track ownership across this line.</text>
+</svg>
+```
 
 In practice, use `bindgen` to generate the `extern` declarations and `cbindgen` to generate the C header, and lean on the `cc` crate in `build.rs` to compile the C side. Hand-writing FFI signatures is where ABI mismatches silently corrupt the stack.
 
@@ -2997,6 +3621,35 @@ The costs are real and worth stating plainly:
 
 One precision point: proc-macros see **syntax, not types**. `syn` hands you `Option<T>` as the *tokens* `Option < T >`, not the resolved type — you can't ask the compiler "is this field `Copy`?" You generate code that the type checker validates *afterward*. Misunderstanding this is the most common authoring mistake.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Tokens go through syn, your code and quote before type checking happens" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A proc-macro sees syntax, not types</text>
+  <rect x="110" y="32" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">your struct, as tokens</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,79.0"/>
+  <path d="M200.0,86.0L196.0,79.0L204.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="74" width="372" height="118" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="24" y="91" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the macro crate</text>
+  <text x="24" y="107" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">runs on the host</text>
+  <rect x="150" y="86" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">syn: parse</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,112.0 200.0,115.0"/>
+  <path d="M200.0,122.0L196.0,115.0L204.0,115.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="120" y="122" width="160" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">loop over the fields</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,148.0 200.0,151.0"/>
+  <path d="M200.0,158.0L196.0,151.0L204.0,151.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="158" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="175.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">quote!: emit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,184.0 200.0,205.0"/>
+  <path d="M200.0,212.0L196.0,205.0L204.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110" y="212" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="230.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">type checker</text>
+  <text x="300" y="230" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">types known here</text>
+  <text x="200" y="263" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">So a macro cannot ask whether a field is Copy.</text>
+</svg>
+```
+
 ### Q73. When should you reach for a macro vs a generic function or trait? What are the readability/tooling downsides of macros?
 
 Default to *not* writing a macro. The decision ladder is: plain function → generic function → trait (possibly with a blanket impl) → `macro_rules!` → proc-macro. Each step up buys expressiveness at a steep readability and tooling cost, so you only climb when the rung below genuinely can't express the thing.
@@ -3092,6 +3745,39 @@ Every crate has one root module — `src/lib.rs` or `src/main.rs` — and `mod` 
 
 The file/folder mapping has been clean since the 2018 edition. For `mod foo;` inside the crate root, the compiler looks for `src/foo.rs` *or* `src/foo/mod.rs`. If `foo` has submodules, modern style is `src/foo.rs` (the module's own code) plus a `src/foo/` directory for its children — no `mod.rs` needed. Inline `mod foo { ... }` is also legal and is how you write unit tests (`#[cfg(test)] mod tests`).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Mod declarations in lib.rs load files, and undeclared files are ignored" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A mod line pulls a file into the crate</text>
+  <text x="84" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Module tree</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Source file</text>
+  <rect x="14" y="52" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">crate root</text>
+  <rect x="36" y="94" width="118" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="95.0" y="112.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mod parser;</text>
+  <rect x="36" y="136" width="118" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="95.0" y="154.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pub mod api;</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,80.0 24.0,108.0 36.0,108.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,108.0 24.0,150.0 36.0,150.0"/>
+  <rect x="220" y="52" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">src/lib.rs</text>
+  <rect x="220" y="94" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="112.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">src/parser.rs</text>
+  <rect x="220" y="136" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="154.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">src/api.rs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="154.0,66.0 213.0,66.0"/>
+  <path d="M220.0,66.0L213.0,70.0L213.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="154.0,108.0 213.0,108.0"/>
+  <path d="M220.0,108.0L213.0,112.0L213.0,104.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="154.0,150.0 213.0,150.0"/>
+  <path d="M220.0,150.0L213.0,154.0L213.0,146.0Z" fill="var(--accent)"/>
+  <rect x="220" y="178" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="300.0" y="196.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a file with no mod line</text>
+  <text x="210" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">not compiled</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Children of api go in the src/api/ folder.</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">use only creates a local alias for a path.</text>
+</svg>
+```
+
 Visibility is private-by-default and follows an inverted-tree rule: a child module can always reach its ancestors' private items, but a parent needs `pub` to reach into a child. The qualifiers:
 
 | Qualifier | Visible to |
@@ -3125,6 +3811,29 @@ Dependencies in `[dependencies]` default to caret semantics: `serde = "1.0.195"`
 
 **Features** are additive compile-time flags. You declare them in `[features]`, gate code with `#[cfg(feature = "x")]`, and gate optional deps. The non-negotiable senior point is **feature unification**: when two parts of the build graph depend on the same crate with different features, Cargo compiles it *once* with the *union* of all requested features. This is why features must be purely additive — if enabling a feature *removes* or *changes* behaviour, one crate's choice silently breaks an unrelated crate sharing that dependency.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 228" role="img" aria-label="Two crates ask for different tokio features and share one build with both" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Feature unification: one build, all features</text>
+  <rect x="14" y="38" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">crate A</text>
+  <rect x="226" y="38" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">crate B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,68.0 94.0,100.0 160.0,100.0 160.0,121.0"/>
+  <path d="M160.0,128.0L156.0,121.0L164.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,68.0 306.0,100.0 240.0,100.0 240.0,121.0"/>
+  <path d="M240.0,128.0L236.0,121.0L244.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="102" y="90" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">asks for "macros"</text>
+  <text x="314" y="86" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">asks for</text>
+  <text x="314" y="101" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">"rt-multi-</text>
+  <text x="314" y="115" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">thread"</text>
+  <rect x="90" y="128" width="220" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="147" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tokio, compiled once</text>
+  <text x="200" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">macros + rt-multi-thread</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both crates get both features, so a feature must only add.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One that changes behaviour breaks a crate that never asked.</text>
+</svg>
+```
+
 ```toml
 [dependencies]
 serde = { version = "1", features = ["derive"], default-features = false }
@@ -3149,7 +3858,7 @@ Migration is mechanical and well-supported: run `cargo fix --edition` to apply a
 
 The toolchain, by role: **`rustc`** is the compiler — you rarely call it directly. **`cargo`** is the build system and package manager that drives `rustc`, resolves dependencies, and runs tests/benches. **`rustup`** is the toolchain *installer/multiplexer* — it manages stable/beta/nightly and targets, and respects a `rust-toolchain.toml` to pin a project's exact toolchain. **`clippy`** (`cargo clippy`) is the lint suite — 700+ lints catching correctness, performance, and style issues; wire it into CI with `-D warnings`. **`rustfmt`** (`cargo fmt`) is the canonical formatter. **`rustdoc`** (`cargo doc`) builds HTML docs from `///` comments and *also runs doctests* — the code in your doc examples is compiled and executed by `cargo test`, so it can't rot.
 
-**`build.rs`** is a build script: a small Rust program Cargo compiles and runs *before* your crate. It's used for codegen, compiling/linking native C with the `cc` crate, generating bindings (`bindgen`), or probing the environment. It communicates back by printing directives to stdout — `cargo::rustc-link-lib=foo`, `cargo::rustc-cfg=has_feature`, and `cargo::rerun-if-changed=path` (critical: without `rerun-if-changed` the script reruns on every build, or worse, *doesn't* rerun when its inputs change). Note the `cargo::` (double-colon) prefix is the modern form; the old `cargo:` still works.
+**`build.rs`** is a build script: a small Rust program Cargo compiles and runs *before* your crate. It's used for codegen, compiling/linking native C with the `cc` crate, generating bindings (`bindgen`), or probing the environment. It communicates back by printing directives to stdout — `cargo::rustc-link-lib=foo`, `cargo::rustc-cfg=has_feature`, and `cargo::rerun-if-changed=path` (critical: without `rerun-if-changed` the script reruns whenever any file in the package changes, and misses inputs that live outside it). Note the `cargo::` (double-colon) prefix is the modern form; the old `cargo:` still works.
 
 Compile-time minimisation, in rough order of payoff for a large workspace:
 
@@ -3236,6 +3945,38 @@ A senior also reaches for `cargo build --timings` to get an HTML flamegraph of w
 ### Q78. How do you write unit tests (#[test] in #[cfg(test)] mod), integration tests (tests/ dir), and doc tests? What runs where?
 
 Three locations, three compilation models. Get the model right and the rest follows.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Unit tests live inside the crate, integration and doc tests use its public API" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where each kind of test sits</text>
+  <rect x="14" y="34" width="176" height="158" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102" y="52" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">your library crate</text>
+  <rect x="26" y="62" width="152" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pub items</text>
+  <rect x="26" y="98" width="152" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="116.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">private items</text>
+  <rect x="26" y="150" width="152" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="102.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">mod tests: unit</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="102.0,150.0 102.0,133.0"/>
+  <path d="M102.0,126.0L106.0,133.0L98.0,133.0Z" fill="var(--accent)"/>
+  <text x="110" y="142" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">reaches both</text>
+  <rect x="250" y="44" width="136" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="318.0" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tests/api.rs</text>
+  <text x="318" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">integration test:</text>
+  <text x="318" y="107" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a separate crate</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,60.0 214.0,60.0 214.0,72.0 185.0,72.0"/>
+  <path d="M178.0,72.0L185.0,68.0L185.0,76.0Z" fill="var(--accent)"/>
+  <rect x="250" y="132" width="136" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="318.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/// example</text>
+  <text x="318" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">doc test: wrapped in</text>
+  <text x="318" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main, then run</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,148.0 214.0,148.0 214.0,82.0 185.0,82.0"/>
+  <path d="M178.0,82.0L185.0,78.0L185.0,86.0Z" fill="var(--accent)"/>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cargo test runs all three.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">--lib: unit only. --test api: that file. --doc: doc tests.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A crate with only a binary has no doc tests.</text>
+</svg>
+```
 
 **Unit tests** live inside the crate they test, in a gated submodule. The `#[cfg(test)]` means the module is only compiled under `cargo test`, so it adds nothing to your release binary. Because it's *inside* the crate, it can reach private functions and fields — that's the whole point.
 
@@ -3480,6 +4221,46 @@ struct Graph { nodes: Vec<Node> }
 struct Node { value: i32, edges: Vec<usize> }   // edges are indices, not references
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="A four node graph beside the vector that stores each node and its edge indices" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Graph as a flat Vec: links are indices</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.3,66.1 50.6,96.9"/>
+  <path d="M45.7,101.9L47.7,94.1L53.5,99.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="99.7,66.1 129.4,96.9"/>
+  <path d="M134.3,101.9L126.5,99.7L132.3,94.1Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="45.7,122.1 75.4,152.9"/>
+  <path d="M80.3,157.9L72.5,155.7L78.3,150.1Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.3,122.1 104.6,152.9"/>
+  <path d="M99.7,157.9L101.7,150.1L107.5,155.7Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="90.0,154.0 90.0,77.0"/>
+  <path d="M90.0,70.0L94.0,77.0L86.0,77.0Z" fill="var(--accent)"/>
+  <circle cx="90" cy="56" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0</text>
+  <circle cx="36" cy="112" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="36" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <circle cx="144" cy="112" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="144" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <circle cx="90" cy="168" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <text x="224" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">index</text>
+  <text x="320" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">edges: Vec&lt;usize&gt;</text>
+  <text x="224" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="250" y="52" width="136" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[1, 2]</text>
+  <text x="224" y="105" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="250" y="86" width="136" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[3]</text>
+  <text x="224" y="139" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="250" y="120" width="136" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.0" y="138.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[3]</text>
+  <text x="224" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="250" y="154" width="136" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="318.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">[0]</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A usize is not a borrow, so even the link back to 0 compiles.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A &amp;Node link would dangle if the container moved.</text>
+</svg>
+```
+
 For `Rc<RefCell<T>>` graphs, the gotcha is cycles: `Rc` is reference-counted, so a parent→child→parent cycle never hits zero and **leaks**. Break the back-edge with `Weak<RefCell<T>>`. And `RefCell` moves borrow checking to runtime — a double `borrow_mut()` is a `panic!`, not a compile error.
 
 True self-referential structs (rare — async generators, some FFI) need `Pin` plus `unsafe`, or a crate like `ouroboros`. Reach for that last, and run **Miri** to catch UB.
@@ -3545,6 +4326,32 @@ struct Conn { is_connected: bool, session: Option<Session> }
 
 // Good: only valid states exist
 enum Conn { Disconnected, Connected(Session) }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Four combinations of a flag and an optional session, two of them invalid" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two fields allow states that make no sense</text>
+  <text x="182" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">session: None</text>
+  <text x="316" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">session: Some</text>
+  <text x="14" y="74" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">is_connected</text>
+  <text x="14" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">false</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">is_connected</text>
+  <text x="14" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">true</text>
+  <rect x="120" y="54" width="124" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="182.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">valid</text>
+  <rect x="254" y="54" width="124" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="316.0" y="83.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nonsense</text>
+  <rect x="120" y="114" width="124" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="182.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nonsense</text>
+  <rect x="254" y="114" width="124" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="316.0" y="143.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">valid</text>
+  <text x="14" y="194" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The enum keeps only the valid two:</text>
+  <rect x="14" y="204" width="170" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="99.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Disconnected</text>
+  <rect x="208" y="204" width="170" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="293.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Connected(Session)</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The bad combinations can no longer be built.</text>
+</svg>
 ```
 
 The senior instinct: when you find yourself writing a runtime `assert!` or defensive `if` to guard against a state, ask whether a tighter type could make that state impossible — then you delete the check *and* the bug.

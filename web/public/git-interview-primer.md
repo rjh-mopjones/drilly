@@ -127,6 +127,46 @@ Git is a **distributed version control system (DVCS)**: it tracks changes to fil
 
 In a **centralized** system (SVN, CVS, Perforce), there's one authoritative server that holds the history. Your checkout is just the latest files (plus some bookkeeping); nearly every operation — commit, log, diff against an old revision, branch — talks to the server over the network.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="In a centralized system only the server has the history; in Git every clone has all of it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where the history lives</text>
+  <text x="100" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Centralized (SVN, CVS)</text>
+  <text x="300" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Distributed (Git)</text>
+  <rect x="50" y="50" width="100" height="42" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="68.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server</text>
+  <text x="100.0" y="84.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full history</text>
+  <rect x="8" y="138" width="88" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="156.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Checkout</text>
+  <text x="52.0" y="172.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">latest files</text>
+  <rect x="104" y="138" width="88" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="148.0" y="156.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Checkout</text>
+  <text x="148.0" y="172.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">latest files</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.4,98.0 55.6,132.0"/>
+  <path d="M52.0,138.0L52.2,129.9L59.1,134.1Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M80.0,92.0L79.8,100.1L72.9,95.9Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="123.6,98.0 144.4,132.0"/>
+  <path d="M148.0,138.0L140.9,134.1L147.8,129.9Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M120.0,92.0L127.1,95.9L120.2,100.1Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="250" y="50" width="100" height="42" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="68.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">origin</text>
+  <text x="300.0" y="84.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full history</text>
+  <rect x="208" y="138" width="88" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="252.0" y="156.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clone</text>
+  <text x="252.0" y="172.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full history</text>
+  <rect x="304" y="138" width="88" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="348.0" y="156.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clone</text>
+  <text x="348.0" y="172.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full history</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="276.4,98.0 255.6,132.0"/>
+  <path d="M252.0,138.0L252.2,129.9L259.1,134.1Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M280.0,92.0L279.8,100.1L272.9,95.9Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="323.6,98.0 344.4,132.0"/>
+  <path d="M348.0,138.0L340.9,134.1L347.8,129.9Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M320.0,92.0L327.1,95.9L320.2,100.1Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Centralized: nearly every operation asks the server.</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Git: commit, log and branch are local. Sync when you like.</text>
+</svg>
+```
+
 | | Centralized (SVN/CVS) | Distributed (Git) |
 |---|---|---|
 | History location | On the central server | In *every* clone |
@@ -235,6 +275,44 @@ Hash that byte-for-byte and you get the commit's SHA. Because the SHA is a hash 
 - Change a file → its blob hash changes → the tree hash changes → the commit hash changes.
 - Change the message, author, date, or the parent pointer → the commit hash changes.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="A changed file changes the blob, tree and commit hashes, and every descendant commit's hash" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Edit one file in commit B</text>
+  <rect x="10" y="32" width="108" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new blob hash</text>
+  <rect x="146" y="32" width="108" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new tree hash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,46.0 139.0,46.0"/>
+  <path d="M146.0,46.0L139.0,50.0L139.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="282" y="32" width="108" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new commit B'</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,46.0 275.0,46.0"/>
+  <path d="M282.0,46.0L275.0,50.0L275.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="60" cy="130" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="150" cy="100" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="150" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="135.8,104.7 82.8,122.4"/>
+  <path d="M76.1,124.6L81.5,118.6L84.0,126.2Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="240" cy="100" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="240" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="225.0,100.0 174.0,100.0"/>
+  <path d="M167.0,100.0L174.0,96.0L174.0,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="150" cy="160" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="150" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="135.8,155.3 82.8,137.6"/>
+  <path d="M76.1,135.4L84.0,133.8L81.5,141.4Z" fill="var(--accent)"/>
+  <circle cx="240" cy="160" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="240" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="225.0,160.0 174.0,160.0"/>
+  <path d="M167.0,160.0L174.0,156.0L174.0,164.0Z" fill="var(--accent)"/>
+  <text x="261" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">old commits, untouched</text>
+  <text x="261" y="164" text-anchor="start" font-size="11.5" fill="var(--accent)">new commits</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C' stores its parent's hash, so it changes too.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A is before the edit: its hash stays the same.</text>
+</svg>
+```
+
 And critically, since each commit embeds its **parent's** hash, altering any commit changes *every descendant's* hash too — the whole chain above it is rewritten. That cascading property is what makes Git history tamper-evident and is the mechanical reason "editing old history" produces an entirely new set of commits.
 
 ### Q8. Why is Git history described as immutable / append-only?
@@ -279,7 +357,38 @@ Git ships two layers of commands:
 - **Porcelain** — the friendly, high-level commands you use daily: `git add`, `git commit`, `git status`, `git log`, `git merge`, `git rebase`. Their output is human-oriented and may change between versions.
 - **Plumbing** — low-level commands that operate directly on the object database and are meant for scripting: `git hash-object`, `git cat-file`, `git rev-parse`, `git update-ref`, `git write-tree`, `git ls-tree`. Stable, script-friendly output.
 
-The porcelain commands are built *on top of* the plumbing. `git commit` ultimately writes blobs (`hash-object`), builds a tree (`write-tree`), creates a commit object (`commit-tree`), and moves a ref (`update-ref`).
+The porcelain commands are built *on top of* the plumbing. `git add` writes blobs (`hash-object`); `git commit` builds a tree (`write-tree`), creates a commit object (`commit-tree`), and moves a ref (`update-ref`).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="The everyday add and commit commands are built from four low-level commands" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Porcelain runs on plumbing</text>
+  <rect x="10" y="32" width="150" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="85.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git add, git commit</text>
+  <text x="172" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">porcelain: what you type</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,60.0 30.0,188.0"/>
+  <rect x="56" y="74" width="104" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="108.0" y="91.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hash-object</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,87.0 49.0,87.0"/>
+  <path d="M56.0,87.0L49.0,91.0L49.0,83.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="172" y="91" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">writes the blobs</text>
+  <rect x="56" y="108" width="104" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="108.0" y="125.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">write-tree</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,121.0 49.0,121.0"/>
+  <path d="M56.0,121.0L49.0,125.0L49.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="172" y="125" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">builds a tree</text>
+  <rect x="56" y="142" width="104" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="108.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">commit-tree</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,155.0 49.0,155.0"/>
+  <path d="M56.0,155.0L49.0,159.0L49.0,151.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="172" y="159" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">creates the commit object</text>
+  <rect x="56" y="176" width="104" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="108.0" y="193.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">update-ref</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,189.0 49.0,189.0"/>
+  <path d="M56.0,189.0L49.0,193.0L49.0,185.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="172" y="193" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">moves the branch ref</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Plumbing works directly on the object database.</text>
+</svg>
+```
 
 Why interviewers bring it up: reaching for plumbing (`git cat-file -p`, `git rev-parse HEAD`) in an answer signals you understand the machine, not just the buttons. And many porcelain commands accept `--porcelain` flags (e.g. `git status --porcelain`) that give *stable* machine-readable output for scripts — a useful distinction.
 
@@ -554,6 +663,40 @@ They differ in *which two of the three trees* they compare — this is one of th
    HEAD ── git diff --staged ── index ── git diff ── working dir
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Each diff command compares a different pair of the three trees" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Edit, stage, then edit again</text>
+  <rect x="10" y="32" width="100" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="51.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HEAD</text>
+  <text x="60.0" y="67.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">version 1</text>
+  <rect x="150" y="32" width="100" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="51.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Index</text>
+  <text x="200.0" y="67.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">version 2</text>
+  <rect x="290" y="32" width="100" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="51.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Working dir</text>
+  <text x="340.0" y="67.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">version 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,80.0 60.0,174.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="340.0,80.0 340.0,174.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,80.0 200.0,124.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="71.0,118.0 189.0,118.0"/>
+  <path d="M196.0,118.0L189.0,122.0L189.0,114.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M64.0,118.0L71.0,114.0L71.0,122.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="211.0,118.0 329.0,118.0"/>
+  <path d="M336.0,118.0L329.0,122.0L329.0,114.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M204.0,118.0L211.0,114.0L211.0,122.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="71.0,168.0 329.0,168.0"/>
+  <path d="M336.0,168.0L329.0,172.0L329.0,164.0Z" fill="var(--accent)"/>
+  <path d="M64.0,168.0L71.0,164.0L71.0,172.0Z" fill="var(--accent)"/>
+  <text x="130" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git diff --staged</text>
+  <text x="270" y="108" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git diff</text>
+  <text x="130" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 against 2</text>
+  <text x="270" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2 against 3</text>
+  <text x="200" y="158" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git diff HEAD</text>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 against 3: everything since the last commit</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Once everything is staged, plain git diff shows nothing.</text>
+</svg>
+```
+
 So: you edited a file and staged it → `git diff` shows *nothing* (working matches index), while `git diff --staged` shows your change. Edit it again after staging → `git diff` shows the new edit, `git diff --staged` shows the earlier staged version, and `git diff HEAD` shows both combined. Knowing which command to reach for — "what am I about to commit?" is `--staged`; "what have I not staged yet?" is plain `git diff` — is a fluency signal.
 
 ### Q5. What does `git status` tell you, and what's the `-sb` short format?
@@ -573,6 +716,38 @@ Reading the short format: the branch line comes first (branch name and ahead/beh
 - `MM` — staged, then modified again (both)
 - `A ` — newly added (staged)
 - `??` — untracked
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="The left status column is the staged state and the right one is the unstaged state" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git status -sb: two columns per file</text>
+  <text x="44" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">staged</text>
+  <text x="110" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">unstaged</text>
+  <rect x="14" y="48" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="80" y="48" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="110.0" y="65.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <text x="154" y="65" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">modified, not staged</text>
+  <rect x="14" y="79" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <rect x="80" y="79" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="154" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">modified and staged</text>
+  <rect x="14" y="110" width="60" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="44.0" y="127.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <rect x="80" y="110" width="60" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="110.0" y="127.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <text x="154" y="127" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">staged, then modified again</text>
+  <rect x="14" y="141" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="80" y="141" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="154" y="158" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">newly added, staged</text>
+  <rect x="14" y="172" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">?</text>
+  <rect x="80" y="172" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="110.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">?</text>
+  <text x="154" y="189" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">untracked</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Left column: index against HEAD.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Right column: working directory against index.</text>
+</svg>
+```
 
 That left/right = staged/unstaged mapping is the whole trick. Once you internalize it, `git status -sb` is faster to read than the long form.
 
@@ -643,6 +818,32 @@ The crucial flag is **`--cached`**: it removes a file from the **index (tracking
 git rm --cached .env       # stop tracking .env, keep the file locally
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="git rm removes the file from the index and disk; with --cached it stays on disk" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What each command removes</text>
+  <text x="186" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Index</text>
+  <text x="272" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Disk</text>
+  <text x="354" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Old commits</text>
+  <text x="10" y="75" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git rm</text>
+  <rect x="150" y="54" width="72" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="186.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">removed</text>
+  <rect x="236" y="54" width="72" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="272.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">removed</text>
+  <rect x="322" y="54" width="66" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="355.0" y="75.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kept</text>
+  <text x="10" y="121" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git rm --cached</text>
+  <rect x="150" y="100" width="72" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="186.0" y="121.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">removed</text>
+  <rect x="236" y="100" width="72" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="272.0" y="121.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">kept</text>
+  <rect x="322" y="100" width="66" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="355.0" y="121.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kept</text>
+  <text x="200" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Use --cached to stop tracking a file you still need,</text>
+  <text x="200" y="179" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">then add it to .gitignore.</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Neither one takes the file out of past history.</text>
+</svg>
+```
+
 This is exactly what you do when you accidentally committed something that should have been ignored — a secrets file, build output, an IDE folder. `git rm --cached` untracks it, then you add it to `.gitignore` so it stays out. Contrast with plain `git rm`, which would also delete it from your working directory. (Note: `--cached` only stops *future* tracking; the file still exists in past history — purging it from history entirely needs `git filter-repo`.)
 
 ### Q10. I staged a file by mistake. How do I unstage it without losing my changes?
@@ -673,6 +874,35 @@ git restore --source=HEAD file.go  # discard back to the last commit
 ```
 
 The older form is `git checkout -- file.go`. Same effect.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="restore --staged copies HEAD into the index; plain restore copies the index over the working directory" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What git restore overwrites</text>
+  <rect x="12" y="30" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HEAD</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,58.0 60.0,212.0"/>
+  <rect x="152" y="30" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Index</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,58.0 200.0,212.0"/>
+  <rect x="292" y="30" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Working dir</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="340.0,58.0 340.0,212.0"/>
+  <text x="130" y="80" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">restore --staged</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,90.0 191.0,90.0"/>
+  <path d="M198.0,90.0L191.0,94.0L191.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="130" y="107" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">safe: edits stay</text>
+  <text x="270" y="126" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">restore</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="202.0,136.0 331.0,136.0"/>
+  <path d="M338.0,136.0L331.0,140.0L331.0,132.0Z" fill="var(--accent)"/>
+  <text x="270" y="153" text-anchor="middle" font-size="11.5" fill="var(--accent)">unstaged edits lost</text>
+  <text x="130" y="172" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">--source=HEAD</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="62.0,182.0 331.0,182.0"/>
+  <path d="M338.0,182.0L331.0,186.0L331.0,178.0Z" fill="var(--accent)"/>
+  <text x="270" y="199" text-anchor="middle" font-size="11.5" fill="var(--accent)">back to HEAD</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each arrow overwrites the tree it points at.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lost working directory edits have no reflog entry.</text>
+</svg>
+```
 
 **The risk: this is destructive and effectively unrecoverable.** Uncommitted changes were never written to the object database, so there's no commit and no reflog entry to recover them from — once you `restore`, those edits are gone. Compare this to `restore --staged`, which is safe because it only shuffles the index.
 
@@ -739,6 +969,44 @@ git commit -m "Fix off-by-one in pagination"
 # 5. Now stage and commit the refactor separately
 git add -p                    # or git add <files>
 git commit -m "Extract PageBuilder helper"
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Hunks from three files are staged separately into a bug fix commit and a refactor commit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One messy session, two clean commits</text>
+  <text x="76" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Working tree</text>
+  <text x="186" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git add -p</text>
+  <text x="306" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">History</text>
+  <rect x="8" y="48" width="136" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="14" y="71.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">File 1</text>
+  <rect x="8" y="94" width="136" height="70" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="14" y="133.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">File 2</text>
+  <rect x="8" y="172" width="136" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="14" y="195.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">File 3</text>
+  <rect x="62" y="54" width="76" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bug fix</text>
+  <rect x="62" y="100" width="76" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="100.0" y="117.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bug fix</text>
+  <rect x="62" y="132" width="76" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="149.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">refactor</text>
+  <rect x="62" y="178" width="76" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="195.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">refactor</text>
+  <rect x="224" y="66" width="168" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="308" y="85" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Commit 1</text>
+  <text x="308" y="101" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix off-by-one</text>
+  <rect x="224" y="148" width="168" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="308.0" y="167.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Commit 2</text>
+  <text x="308.0" y="183.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Extract PageBuilder</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="144.0,67.0 217.1,80.7"/>
+  <path d="M224.0,82.0L216.4,84.6L217.9,76.8Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="144.0,113.0 217.2,97.5"/>
+  <path d="M224.0,96.0L218.0,101.4L216.3,93.5Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="144.0,145.0 217.2,160.5"/>
+  <path d="M224.0,162.0L216.3,164.5L218.0,156.6Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="144.0,191.0 217.1,177.3"/>
+  <path d="M224.0,176.0L217.9,181.2L216.4,173.4Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Check git diff --staged before each commit.</text>
+</svg>
 ```
 
 The workflow hinges on the staging area: `git add -p` lets you pick hunks, and `git diff --staged` is your pre-commit review. The payoff comes later — atomic commits make code review readable, `git bisect` able to pinpoint the exact breaking change, and `git revert` able to undo one logical change without collateral. "I just commit everything with `-am`" is the answer that flags a junior; this is the senior answer.
@@ -871,6 +1139,37 @@ git cat-file -p HEAD
 # Add rate limiter to login endpoint
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 216" role="img" aria-label="Two commits each point at a full tree and the diff is computed by comparing the trees" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A commit points at a tree, not a diff</text>
+  <rect x="10" y="34" width="126" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Parent commit</text>
+  <rect x="264" y="34" width="126" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="327.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">This commit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="264.0,49.0 143.0,49.0"/>
+  <path d="M136.0,49.0L143.0,45.0L143.0,53.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">parent</text>
+  <rect x="10" y="106" width="126" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73.0" y="125.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tree</text>
+  <text x="73.0" y="141.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full snapshot</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,64.0 73.0,99.0"/>
+  <path d="M73.0,106.0L69.0,99.0L77.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="264" y="106" width="126" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="327.0" y="125.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tree</text>
+  <text x="327.0" y="141.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full snapshot</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="327.0,64.0 327.0,99.0"/>
+  <path d="M327.0,106.0L323.0,99.0L331.0,99.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="170" y="112" width="60" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">diff</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="136.0,128.0 163.0,128.0"/>
+  <path d="M170.0,128.0L163.0,132.0L163.0,124.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="264.0,128.0 237.0,128.0"/>
+  <path d="M230.0,128.0L237.0,124.0L237.0,132.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The diff is not stored in the commit.</text>
+  <text x="200" y="197" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">git show works it out by comparing the two trees.</text>
+</svg>
+```
+
 The commit's **SHA is the hash of all of the above**, which is why it uniquely identifies not just the change but the entire state and lineage. A commit is *not* a diff — the diff you see in `git show` is *computed* by comparing the commit's tree to its parent's tree on the fly. Internalizing "a commit points at a full tree plus parents" is the key that unlocks branching, merging, and rebasing.
 
 ### Q2. What's the difference between the author and the committer?
@@ -889,6 +1188,44 @@ For a normal `git commit`, they're the same person at the same time, so nobody n
 
 ```bash
 git log --format='%an authored, %cn committed' -1
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="After a rebase the author and author date are kept while the committer becomes you, now" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You rebase a commit alice wrote</text>
+  <text x="140" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Original</text>
+  <text x="320" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Recreated</text>
+  <text x="8" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Author</text>
+  <rect x="90" y="52" width="100" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="69.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">alice</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="196.0,65.5 255.0,65.5"/>
+  <path d="M262.0,65.5L255.0,69.5L255.0,61.5Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="268" y="52" width="104" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="69.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">alice</text>
+  <text x="8" y="103" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Author date</text>
+  <rect x="90" y="85" width="100" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="102.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">then</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="196.0,98.5 255.0,98.5"/>
+  <path d="M262.0,98.5L255.0,102.5L255.0,94.5Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="268" y="85" width="104" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="102.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">then</text>
+  <text x="8" y="136" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Committer</text>
+  <rect x="90" y="118" width="100" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="135.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">alice</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="196.0,131.5 255.0,131.5"/>
+  <path d="M262.0,131.5L255.0,135.5L255.0,127.5Z" fill="var(--accent)"/>
+  <rect x="268" y="118" width="104" height="27" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="320.0" y="135.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">you</text>
+  <text x="8" y="169" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Commit date</text>
+  <rect x="90" y="151" width="100" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="168.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">then</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="196.0,164.5 255.0,164.5"/>
+  <path d="M262.0,164.5L255.0,168.5L255.0,160.5Z" fill="var(--accent)"/>
+  <rect x="268" y="151" width="104" height="27" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="320.0" y="168.7" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">now</text>
+  <text x="200" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cherry-pick and git am split the two the same way.</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In a plain git commit the two are the same.</text>
+</svg>
 ```
 
 This split matters for attribution and for understanding why a rebased commit shows an old author date but a fresh committer date. It's a favorite interview question precisely because most people only ever see them equal.
@@ -1037,6 +1374,35 @@ C~1  = B   (one generation back = first parent)
 C~2  = A   (two back, following first parents: C→B→A)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="At merge commit C, tilde follows first parents to B and A while caret 2 selects the second parent X" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">~ walks back, ^ picks a parent</text>
+  <circle cx="60" cy="76" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="190" cy="76" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="190" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="175.0,76.0 84.0,76.0"/>
+  <path d="M77.0,76.0L84.0,72.0L84.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="320" cy="76" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="320" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,76.0 214.0,76.0"/>
+  <path d="M207.0,76.0L214.0,72.0L214.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="190" cy="146" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="190" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="306.8,83.1 211.1,134.6"/>
+  <path d="M205.0,137.9L209.2,131.1L213.0,138.1Z" fill="var(--accent)"/>
+  <text x="60" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C~2</text>
+  <text x="190" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C~1 or C^1</text>
+  <text x="320" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">merge commit</text>
+  <text x="190" y="178" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">C^2</text>
+  <text x="256" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1st parent</text>
+  <text x="272" y="124" text-anchor="start" font-size="11.5" fill="var(--accent)">2nd parent</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="173.0,146.0 120.0,146.0"/>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">~n counts steps along the first-parent line.</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">^n chooses among one commit's parents.</text>
+</svg>
+```
+
 Rule of thumb: **`~` counts steps up the first-parent line; `^` picks among a commit's parents.** You combine them for precision — `HEAD~2^2` means "go back two on the first-parent line, then take the second parent of *that* commit." Getting this right is exactly the kind of thing that separates people who picture the DAG from people who guess.
 
 ### Q10. Explain the difference between `A..B` and `A...B` ranges.
@@ -1054,6 +1420,77 @@ A---B---C         main
 main..feature   → D E F        (in feature, not main)
 feature..main   → C            (in main, not feature)
 main...feature  → C D E F      (in one or the other, not both)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Which commits each range selects when feature and main have diverged" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two dots, three dots in git log</text>
+  <circle cx="40" cy="96" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="40" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="105" cy="96" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="105" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,96.0 64.0,96.0"/>
+  <path d="M57.0,96.0L64.0,92.0L64.0,100.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="170" cy="96" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="170" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="155.0,96.0 129.0,96.0"/>
+  <path d="M122.0,96.0L129.0,92.0L129.0,100.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="170" cy="50" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="170" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="157.8,58.7 124.6,82.1"/>
+  <path d="M118.9,86.2L122.3,78.9L126.9,85.4Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="235" cy="50" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="235" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="220.0,50.0 194.0,50.0"/>
+  <path d="M187.0,50.0L194.0,46.0L194.0,54.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="300" cy="50" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="300" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="285.0,50.0 259.0,50.0"/>
+  <path d="M252.0,50.0L259.0,46.0L259.0,54.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="192" y="100" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <text x="322" y="54" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">feature</text>
+  <text x="10" y="141" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main..feature</text>
+  <rect x="130" y="124" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="149.0" y="140.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="173" y="124" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="192.0" y="140.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="216" y="124" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="235.0" y="140.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C</text>
+  <rect x="259" y="124" width="38" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="278.0" y="140.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="302" y="124" width="38" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="140.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <rect x="345" y="124" width="38" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="364.0" y="140.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <text x="10" y="171" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">feature..main</text>
+  <rect x="130" y="154" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="149.0" y="170.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="173" y="154" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="192.0" y="170.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="216" y="154" width="38" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="235.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="259" y="154" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="278.0" y="170.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D</text>
+  <rect x="302" y="154" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="321.0" y="170.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E</text>
+  <rect x="345" y="154" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="364.0" y="170.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F</text>
+  <text x="10" y="201" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main...feature</text>
+  <rect x="130" y="184" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="149.0" y="200.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A</text>
+  <rect x="173" y="184" width="38" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="192.0" y="200.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B</text>
+  <rect x="216" y="184" width="38" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="235.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="259" y="184" width="38" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="278.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="302" y="184" width="38" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <rect x="345" y="184" width="38" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="364.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two dots: in the second name, not in the first.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Three dots: in one or the other, not in both.</text>
+</svg>
 ```
 
 Practical uses:
@@ -1298,6 +1735,52 @@ cat .git/HEAD
 
 So there's a two-hop chain: `HEAD → refs/heads/main → <commit SHA>`. When you `git commit`, Git follows HEAD to `main`, writes the new commit, and advances `main`. When you `git switch feature`, Git rewrites `HEAD` to `ref: refs/heads/feature` and updates the working tree to match that branch's tip.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="HEAD normally points at a branch that points at a commit; detached, it points at a commit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HEAD: through a branch, or straight to a commit</text>
+  <text x="10" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">On a branch</text>
+  <rect x="14" y="50" width="56" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="42.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HEAD</text>
+  <rect x="104" y="50" width="122" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="165.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">refs/heads/main</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,63.0 97.0,63.0"/>
+  <path d="M104.0,63.0L97.0,67.0L97.0,59.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="226.0,63.0 340.0,63.0 340.0,84.0"/>
+  <path d="M340.0,91.0L336.0,84.0L344.0,84.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="200" cy="108" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="270" cy="108" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="270" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="255.0,108.0 224.0,108.0"/>
+  <path d="M217.0,108.0L224.0,104.0L224.0,112.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="340" cy="108" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="340" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="325.0,108.0 294.0,108.0"/>
+  <path d="M287.0,108.0L294.0,104.0L294.0,112.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="10" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Detached</text>
+  <rect x="14" y="152" width="56" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="42.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HEAD</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,165.0 270.0,165.0 270.0,186.0"/>
+  <path d="M270.0,193.0L266.0,186.0L274.0,186.0Z" fill="var(--accent)"/>
+  <rect x="316" y="146" width="48" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,172.0 340.0,186.0"/>
+  <path d="M340.0,193.0L336.0,186.0L344.0,186.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="200" cy="210" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="214.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="270" cy="210" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="270" y="214.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="255.0,210.0 224.0,210.0"/>
+  <path d="M217.0,210.0L224.0,206.0L224.0,214.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="340" cy="210" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="340" y="214.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="325.0,210.0 294.0,210.0"/>
+  <path d="M287.0,210.0L294.0,206.0L294.0,214.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">On a branch, a new commit moves the branch.</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Detached, no branch moves to hold it.</text>
+</svg>
+```
+
 The exception is **detached HEAD**, where `HEAD` holds a commit SHA directly (no branch in the middle) — covered below.
 
 ### Q3. What are refs, and where does Git store them?
@@ -1368,7 +1851,59 @@ git reflog                       # find the SHA of your last detached commit (e.
 git switch -c recovered 9a3f21c  # create a branch pointing at it
 ```
 
-Now a branch holds `X---Y` and they're safe. Unreachable objects survive until `git gc` prunes them (default: at least 2 weeks via `gc.reflogExpireUnreachable`), so you have a wide recovery window. The lesson interviewers want: **commits are immutable content-addressed objects; "losing" work is almost always just "no ref points at it yet."**
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="X and Y are held only by the reflog until a new branch points at Y" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Commits left behind by a detached HEAD</text>
+  <text x="10" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After switching back to main</text>
+  <circle cx="50" cy="66" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="120" cy="66" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,66.0 74.0,66.0"/>
+  <path d="M67.0,66.0L74.0,62.0L74.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="190" cy="66" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="190" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="175.0,66.0 144.0,66.0"/>
+  <path d="M137.0,66.0L144.0,62.0L144.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="212" y="70" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <rect x="176" y="94" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="190" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="177.1,100.3 140.6,78.3"/>
+  <path d="M134.6,74.7L142.6,74.9L138.5,81.8Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="246" y="94" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="260" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Y</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="245.0,108.0 214.0,108.0"/>
+  <path d="M207.0,108.0L214.0,104.0L214.0,112.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="10" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After git switch -c recovered &lt;sha of Y&gt;</text>
+  <circle cx="50" cy="172" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="176.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="120" cy="172" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="176.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,172.0 74.0,172.0"/>
+  <path d="M67.0,172.0L74.0,168.0L74.0,176.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="190" cy="172" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="190" y="176.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="175.0,172.0 144.0,172.0"/>
+  <path d="M137.0,172.0L144.0,168.0L144.0,176.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="212" y="176" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <circle cx="190" cy="214" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="190" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="177.1,206.3 140.6,184.3"/>
+  <path d="M134.6,180.7L142.6,180.9L138.5,187.8Z" fill="var(--accent)"/>
+  <circle cx="260" cy="214" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="260" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Y</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="245.0,214.0 214.0,214.0"/>
+  <path d="M207.0,214.0L214.0,210.0L214.0,218.0Z" fill="var(--accent)"/>
+  <text x="284" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">only the reflog</text>
+  <rect x="302" y="201" width="86" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345.0" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">recovered</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="302.0,214.0 284.0,214.0"/>
+  <path d="M277.0,214.0L284.0,210.0L284.0,218.0Z" fill="var(--accent)"/>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The commits never moved. They only needed a name.</text>
+</svg>
+```
+
+Now a branch holds `X---Y` and they're safe. Unreachable objects survive until `git gc` prunes them (default: their reflog entries last 30 days via `gc.reflogExpireUnreachable`), so you have a wide recovery window. The lesson interviewers want: **commits are immutable content-addressed objects; "losing" work is almost always just "no ref points at it yet."**
 
 ### Q8. Explain remote-tracking branches vs local tracking branches.
 
@@ -1383,6 +1918,30 @@ git branch --set-upstream-to=origin/main   # pair current branch with an upstrea
 echo @{upstream} / @{u}   # shorthand for the configured upstream
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="origin/main is your local record of the remote's main, and your main uses it as upstream" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two branches in your repo, one on the remote</text>
+  <rect x="8" y="32" width="112" height="142" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Remote</text>
+  <rect x="20" y="62" width="88" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <rect x="204" y="32" width="188" height="142" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your repo</text>
+  <rect x="218" y="62" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">origin/main</text>
+  <rect x="218" y="134" width="160" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="298.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.0,76.0 211.0,76.0"/>
+  <path d="M218.0,76.0L211.0,80.0L211.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="162" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">git fetch</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="298.0,134.0 298.0,97.0"/>
+  <path d="M298.0,90.0L302.0,97.0L294.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="306" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">upstream</text>
+  <text x="200" y="197" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">origin/main is as of your last fetch. You never commit to it.</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Ahead and behind compare main with origin/main.</text>
+</svg>
+```
+
 ### Q9. How does `git status` compute "ahead 2, behind 1"?
 
 It compares your current branch against its configured upstream (the remote-tracking branch), counting commits each side has that the other doesn't:
@@ -1391,7 +1950,7 @@ It compares your current branch against its configured upstream (the remote-trac
 - **behind M** — M commits on the upstream not yet on your local branch (need to pull/merge/rebase).
 
 ```text
-        o---o---o     origin/main (behind: 1)
+        o             origin/main (behind: 1)
        /
 ...---x
        \
@@ -1424,7 +1983,7 @@ git branch --no-merged     # branches with unmerged work
 Deleting a branch removes **only the pointer**. The commits stay in the object database. If no other ref (branch, tag) and no reachable history includes them, they become **unreachable** — but they're not gone:
 
 1. They remain recoverable via the **reflog** (`git reflog`, or `git reflog show <branch>` before deletion) and `git fsck --lost-found`.
-2. They're physically pruned only when `git gc` runs and their reflog entries have expired (typically ≥ 2 weeks for unreachable objects).
+2. They're physically pruned only when `git gc` runs and their reflog entries have expired (30 days by default for unreachable commits).
 
 ```bash
 git reflog                       # find the deleted branch's last SHA
@@ -1472,9 +2031,32 @@ An **orphan branch** starts with **no parent history** — a fresh root commit, 
 
 ```bash
 git switch --orphan gh-pages
-# working tree keeps files, but staging starts empty and there's no parent
-git rm -rf .          # usually you clear it out first
+# tracked files are removed, staging starts empty and there's no parent
+# ...add and stage the new files...
 git commit -m "Initial gh-pages root"
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 184" role="img" aria-label="main has three commits; gh-pages starts from its own root commit with no parent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An orphan branch is a second root</text>
+  <circle cx="60" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="140" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="140" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="125.0,60.0 84.0,60.0"/>
+  <path d="M77.0,60.0L84.0,56.0L84.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="220" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="220" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="205.0,60.0 164.0,60.0"/>
+  <path d="M157.0,60.0L164.0,56.0L164.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="244" y="64" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <circle cx="220" cy="112" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="220" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">R</text>
+  <text x="244" y="116" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">gh-pages</text>
+  <text x="194" y="116" text-anchor="end" font-size="11.5" fill="var(--accent)">no parent</text>
+  <text x="200" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No common ancestor, so a merge needs</text>
+  <text x="200" y="171" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">--allow-unrelated-histories.</text>
+</svg>
 ```
 
 Real uses: a `gh-pages` docs site that shouldn't carry your source history; a separate root for generated artifacts; or scrubbing a repo down to a clean single-commit history. Because it has no common ancestor with `main`, merging the two would be an unrelated-histories merge (needs `--allow-unrelated-histories`), which is usually not what you want — orphan branches are meant to stay independent.
@@ -1483,7 +2065,7 @@ Real uses: a `gh-pages` docs site that shouldn't carry your source history; a se
 
 Technically, nothing special distinguishes the default branch — it's an ordinary branch that happens to be the one HEAD points at in a fresh clone (recorded via `refs/remotes/origin/HEAD`). Git has no built-in "master" magic; the name is pure convention.
 
-Since ~2020 the community and Git itself moved the default from `master` to `main`. You set your local default for new repos with:
+Since ~2020 the community and the big hosts moved the default from `master` to `main`, and Git made it configurable. You set your local default for new repos with:
 
 ```bash
 git config --global init.defaultBranch main
@@ -1638,6 +2220,69 @@ git merge --ff-only feature   # fails loudly rather than diverging
 git merge --no-ff  feature     # forces a merge commit "Merge branch 'feature'"
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Fast-forward slides main to E; no-ff adds merge commit M with two parents" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Merging a feature when main has not moved</text>
+  <text x="10" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before</text>
+  <circle cx="50" cy="62" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="115" cy="62" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="115" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,62.0 74.0,62.0"/>
+  <path d="M67.0,62.0L74.0,58.0L74.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="137" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <circle cx="180" cy="92" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="166.4,85.7 136.8,72.1"/>
+  <path d="M130.4,69.1L138.5,68.4L135.1,75.7Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="245" cy="92" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="245" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,92.0 204.0,92.0"/>
+  <path d="M197.0,92.0L204.0,88.0L204.0,96.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="267" y="96" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">feature</text>
+  <text x="10" y="130" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">--ff-only: main slides to E</text>
+  <circle cx="50" cy="152" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="115" cy="152" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="115" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,152.0 74.0,152.0"/>
+  <path d="M67.0,152.0L74.0,148.0L74.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="180" cy="152" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,152.0 139.0,152.0"/>
+  <path d="M132.0,152.0L139.0,148.0L139.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="245" cy="152" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="245" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,152.0 204.0,152.0"/>
+  <path d="M197.0,152.0L204.0,148.0L204.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="267" y="156" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main, feature</text>
+  <text x="10" y="190" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">--no-ff: always a merge commit</text>
+  <circle cx="50" cy="212" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="216.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="115" cy="212" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="115" y="216.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,212.0 74.0,212.0"/>
+  <path d="M67.0,212.0L74.0,208.0L74.0,216.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="180" cy="244" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="248.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="166.5,237.4 136.5,222.6"/>
+  <path d="M130.3,219.5L138.3,219.0L134.8,226.2Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="245" cy="244" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="245" y="248.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,244.0 204.0,244.0"/>
+  <path d="M197.0,244.0L204.0,240.0L204.0,248.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="310" cy="212" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="310" y="216.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="295.0,212.0 139.0,212.0"/>
+  <path d="M132.0,212.0L139.0,208.0L139.0,216.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="296.5,218.6 266.5,233.4"/>
+  <path d="M260.3,236.5L264.8,229.8L268.3,237.0Z" fill="var(--accent)"/>
+  <text x="332" y="216" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <text x="267" y="256" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">feature</text>
+  <text x="200" y="279" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If main has its own new commits, --ff-only aborts.</text>
+</svg>
+```
+
 This is a **team policy** question. `--no-ff` keeps every feature grouped under one merge commit (easy to see and revert as a unit) at the cost of a bushier graph. `--ff-only` (often paired with rebase) keeps history flat and linear. Neither is "correct" — interviewers want you to articulate the tradeoff, not pick dogmatically.
 
 ### Q4. Explain the three-way merge algorithm.
@@ -1657,6 +2302,58 @@ When *both* branches have new commits since they split, Git can't fast-forward. 
 ```
 
 Git diffs base→ours and base→theirs. For each region: if only one side changed it, take that change; if both changed it identically, take it once; if both changed it *differently*, that's a **conflict**. The result is recorded as a merge commit with parents `ours` and `theirs`. "Three-way" refers to those three snapshots — using the base is what lets Git tell "someone added this line" apart from "someone deleted that line," which a naive two-way diff couldn't.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="For each region Git compares ours and theirs with the base to pick a result or report a conflict" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three-way merge, one region at a time</text>
+  <text x="49" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Base</text>
+  <text x="135" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ours</text>
+  <text x="221" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Theirs</text>
+  <text x="336" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Result</text>
+  <rect x="12" y="48" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x</text>
+  <rect x="98" y="48" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="135.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x</text>
+  <rect x="184" y="48" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="221.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <rect x="286" y="48" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="262.0,62.0 277.0,62.0"/>
+  <path d="M284.0,62.0L277.0,66.0L277.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="12" y="82" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="100.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x</text>
+  <rect x="98" y="82" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <rect x="184" y="82" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="221.0" y="100.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x</text>
+  <rect x="286" y="82" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="262.0,96.0 277.0,96.0"/>
+  <path d="M284.0,96.0L277.0,100.0L277.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="12" y="116" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="134.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x</text>
+  <rect x="98" y="116" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <rect x="184" y="116" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="221.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <rect x="286" y="116" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="262.0,130.0 277.0,130.0"/>
+  <path d="M284.0,130.0L277.0,134.0L277.0,126.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="12" y="150" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="168.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">x</text>
+  <rect x="98" y="150" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">y</text>
+  <rect x="184" y="150" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="221.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">z</text>
+  <rect x="286" y="150" width="100" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">conflict</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="262.0,164.0 277.0,164.0"/>
+  <path d="M284.0,164.0L277.0,168.0L277.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed: that side left the region alone.</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The base is how Git knows which side made the change.</text>
+</svg>
+```
 
 ### Q5. Why do merge conflicts happen?
 
@@ -1699,6 +2396,56 @@ If you get in over your head: `git merge --abort` returns you to the pre-merge s
 - During a **merge**: **ours** = the branch you're currently on (`HEAD`); **theirs** = the branch you're merging *in*.
 - During a **rebase**: they **flip**. Rebase replays *your* commits onto *their* base, so at conflict time "ours" is the branch you're replaying onto (the upstream) and "theirs" is your commit being reapplied.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Merging main, ours is your branch; rebasing onto main, ours is main and theirs is your commit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You are on feature. Which side is ours?</text>
+  <text x="10" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git merge main</text>
+  <circle cx="50" cy="64" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="120" cy="64" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,64.0 74.0,64.0"/>
+  <path d="M67.0,64.0L74.0,60.0L74.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="200" cy="64" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="185.0,64.0 144.0,64.0"/>
+  <path d="M137.0,64.0L144.0,60.0L144.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="200" cy="102" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="186.5,95.6 141.7,74.3"/>
+  <path d="M135.4,71.3L143.4,70.7L140.0,77.9Z" fill="var(--accent)"/>
+  <text x="222" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">main</text>
+  <text x="222" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your commit</text>
+  <rect x="310" y="51" width="70" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">theirs</text>
+  <rect x="310" y="89" width="70" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ours</text>
+  <text x="10" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git rebase main</text>
+  <circle cx="50" cy="166" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="120" cy="166" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,166.0 74.0,166.0"/>
+  <path d="M67.0,166.0L74.0,162.0L74.0,170.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="200" cy="166" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="185.0,166.0 144.0,166.0"/>
+  <path d="M137.0,166.0L144.0,162.0L144.0,170.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="200" cy="204" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="186.5,197.6 141.7,176.3"/>
+  <path d="M135.4,173.3L143.4,172.7L140.0,179.9Z" fill="var(--accent)"/>
+  <text x="222" y="170" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">main</text>
+  <text x="222" y="208" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your commit</text>
+  <rect x="310" y="153" width="70" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ours</text>
+  <rect x="310" y="191" width="70" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345.0" y="208.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">theirs</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rebase replays D onto C, so C's side is ours.</text>
+  <text x="200" y="255" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Read the code between the markers, not the labels.</text>
+</svg>
+```
+
 This reversal trips up nearly everyone, because it feels backwards during a rebase. The safe habit: don't rely on the words — look at the actual content in the markers and pick the right code. If you do use `-X ours`/`-X theirs`, mentally confirm which operation you're in first.
 
 ### Q8. What is `git merge --abort`?
@@ -1725,6 +2472,39 @@ git merge -s ours old-branch      # keep our tree, ignore theirs entirely
 git merge -X theirs feature       # normal merge; on conflicts, prefer theirs
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="The whole-tree ours strategy drops their clean changes; the X options only decide conflicting hunks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-s ours is not -X ours</text>
+  <text x="142" y="56" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">only ours</text>
+  <text x="230" y="56" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">only theirs</text>
+  <text x="330" y="56" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">both, differently</text>
+  <text x="230" y="39" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Who changed the hunk?</text>
+  <text x="12" y="85" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">-s ours</text>
+  <rect x="104" y="66" width="76" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="142.0" y="85.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ours</text>
+  <rect x="192" y="66" width="76" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="230.0" y="85.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">dropped</text>
+  <rect x="292" y="66" width="76" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="85.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ours</text>
+  <text x="12" y="123" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">-X ours</text>
+  <rect x="104" y="104" width="76" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="142.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ours</text>
+  <rect x="192" y="104" width="76" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="230.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">theirs</text>
+  <rect x="292" y="104" width="76" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ours</text>
+  <text x="12" y="161" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">-X theirs</text>
+  <rect x="104" y="142" width="76" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="142.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ours</text>
+  <rect x="192" y="142" width="76" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="230.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">theirs</text>
+  <rect x="292" y="142" width="76" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">theirs</text>
+  <text x="200" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">-s ours keeps our tree whole and records the merge anyway.</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">-X only settles the hunks that conflict.</text>
+</svg>
+```
+
 The trap: `-X theirs` applies to *every* conflict in the whole merge, so it can silently drop legitimate changes of yours. It's a bulk auto-resolver, not a per-file choice — reach for it only when you genuinely want one side to win every tie.
 
 ### Q10. What's the difference between `git merge` and `git merge --squash`?
@@ -1741,6 +2521,66 @@ git merge --squash feature
 git commit -m "Add login feature"   # one flat commit, no branch link
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="A merge commit has two parents; a squash commit has one and no link to the feature branch" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">merge ties the branches, --squash does not</text>
+  <text x="10" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git merge feature</text>
+  <circle cx="50" cy="64" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="120" cy="64" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,64.0 74.0,64.0"/>
+  <path d="M67.0,64.0L74.0,60.0L74.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="190" cy="64" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="190" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="175.0,64.0 144.0,64.0"/>
+  <path d="M137.0,64.0L144.0,60.0L144.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="190" cy="100" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="190" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="176.7,93.1 141.3,75.0"/>
+  <path d="M135.1,71.8L143.2,71.4L139.5,78.5Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="260" cy="100" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="260" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="245.0,100.0 214.0,100.0"/>
+  <path d="M207.0,100.0L214.0,96.0L214.0,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="330" cy="64" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="330" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="315.0,64.0 214.0,64.0"/>
+  <path d="M207.0,64.0L214.0,60.0L214.0,68.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="316.7,70.9 281.3,89.0"/>
+  <path d="M275.1,92.2L279.5,85.5L283.2,92.6Z" fill="var(--accent)"/>
+  <text x="352" y="68" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <text x="282" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">feature</text>
+  <text x="10" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git merge --squash feature, then commit</text>
+  <circle cx="50" cy="160" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="120" cy="160" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,160.0 74.0,160.0"/>
+  <path d="M67.0,160.0L74.0,156.0L74.0,164.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="190" cy="160" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="190" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="175.0,160.0 144.0,160.0"/>
+  <path d="M137.0,160.0L144.0,156.0L144.0,164.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="190" cy="196" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="190" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="176.7,189.1 141.3,171.0"/>
+  <path d="M135.1,167.8L143.2,167.4L139.5,174.5Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="260" cy="196" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="260" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="245.0,196.0 214.0,196.0"/>
+  <path d="M207.0,196.0L214.0,192.0L214.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="330" cy="160" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="330" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="315.0,160.0 214.0,160.0"/>
+  <path d="M207.0,160.0L214.0,156.0L214.0,164.0Z" fill="var(--accent)"/>
+  <text x="352" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <text x="282" y="208" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">feature</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">S holds all of D and E's changes as one flat commit.</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The graph has no record that feature was merged.</text>
+</svg>
+```
+
 `--squash` collapses everything the feature did into your working index as a single set of changes; you author one new ordinary commit on the current branch. Because there's **no parent pointer** to the feature, the graph won't record that the branch was ever merged — `--merged` won't list it, and you can't revert it as a single merge. It's great for landing a messy topic branch as one clean commit, bad if you need the integration point preserved.
 
 ### Q11. What is an octopus merge?
@@ -1751,6 +2591,37 @@ A merge of **more than two branches in a single commit** — the resulting merge
 git merge feature-a feature-b feature-c
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Merging three features into main at once gives a merge commit with four parents" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Octopus merge: one commit, many parents</text>
+  <text x="122" y="54" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <circle cx="146" cy="50" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="146" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="286.0,104.6 168.4,58.7"/>
+  <path d="M161.8,56.2L169.8,55.0L166.9,62.4Z" fill="var(--accent)"/>
+  <text x="122" y="94" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">feature-a</text>
+  <circle cx="146" cy="90" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="146" y="94.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="285.1,108.1 169.8,93.1"/>
+  <path d="M162.9,92.2L170.3,89.1L169.3,97.1Z" fill="var(--accent)"/>
+  <text x="122" y="134" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">feature-b</text>
+  <circle cx="146" cy="130" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="146" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Y</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="285.1,111.9 169.8,126.9"/>
+  <path d="M162.9,127.8L169.3,122.9L170.3,130.9Z" fill="var(--accent)"/>
+  <text x="122" y="174" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">feature-c</text>
+  <circle cx="146" cy="170" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="146" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Z</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="286.0,115.4 168.4,161.3"/>
+  <path d="M161.8,163.8L166.9,157.6L169.8,165.0Z" fill="var(--accent)"/>
+  <circle cx="300" cy="110" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="300" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <text x="322" y="107" text-anchor="start" font-size="11.5" fill="var(--accent)">4 parents</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Works only when no two branches conflict.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Otherwise merge them one at a time.</text>
+</svg>
+```
+
 Git's default strategy can do this as long as **no conflicts** arise; the moment two of the branches conflict, the octopus strategy refuses and you fall back to merging them one at a time. In practice octopus merges are rare and mostly cosmetic (e.g. integration branches that batch several trivially-independent topics). Interviewers ask mainly to check you know a merge commit can have *N* parents, not just two — reinforcing that "merge commit = commit with 2+ parents."
 
 ### Q12. Textual vs semantic conflicts — what's the difference and why does it matter?
@@ -1759,6 +2630,35 @@ Git's default strategy can do this as long as **no conflicts** arise; the moment
 - **Semantic conflict** — the merge applies with **zero textual conflicts** but the combined code is **logically broken**.
 
 Classic example: branch A renames `getUser()` to `fetchUser()` and updates all its callers; branch B, in parallel, adds a new call to `getUser()`. Both hunks apply cleanly — different lines, no overlap — so Git reports success. But the merged code calls a function that no longer exists. It compiles-or-fails only when you build it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="One branch renames a function, the other adds a call to the old name, and the merge is clean but broken" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A clean merge that does not work</text>
+  <rect x="10" y="32" width="180" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="52.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Branch A</text>
+  <text x="100.0" y="68.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">getUser() is now fetchUser()</text>
+  <rect x="210" y="32" width="180" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="52.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Branch B</text>
+  <text x="300.0" y="68.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">adds a call to getUser()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,78.0 100.0,101.0"/>
+  <path d="M100.0,108.0L96.0,101.0L104.0,101.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,78.0 300.0,101.0"/>
+  <path d="M300.0,108.0L296.0,101.0L304.0,101.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="40" y="108" width="320" height="62" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="125" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Merged code</text>
+  <text x="200" y="143" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">defines fetchUser()</text>
+  <text x="200" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">still calls getUser(), which is gone</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,170.0 110.0,187.0"/>
+  <path d="M110.0,194.0L106.0,187.0L114.0,187.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,170.0 290.0,187.0"/>
+  <path d="M290.0,194.0L286.0,187.0L294.0,187.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="30" y="194" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="110.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Git: no conflict</text>
+  <rect x="210" y="194" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="290.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Build or tests: fail</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The edits are on different lines, so Git sees no overlap.</text>
+</svg>
+```
 
 The lesson: **Git merges text, not meaning.** A clean merge is necessary but not sufficient. This is the entire justification for CI running the test suite on the *merge result*, not just on each branch — semantic conflicts are invisible to Git and only tests, type-checkers, or compilation catch them.
 
@@ -1995,6 +2895,42 @@ This is the everyday "keep my PR up to date with main" flow, and the linear resu
 
 Why: rebase **replaces** commits with new ones. If a teammate already has the originals and has built on them, your rewrite makes their base "disappear." When they next pull, Git sees two divergent histories, and reconciling it forces painful conflicts and often duplicated commits — you've effectively yanked the floor out from under them.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="A teammate built T on C; you replaced C with C prime, so their pull joins two copies of the change" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why rebasing shared commits hurts</text>
+  <circle cx="50" cy="106" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="130" cy="74" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="130" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">N</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.1,79.6 72.3,97.1"/>
+  <path d="M65.8,99.7L70.8,93.4L73.8,100.8Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="210" cy="74" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="210" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="195.0,74.0 154.0,74.0"/>
+  <path d="M147.0,74.0L154.0,70.0L154.0,78.0Z" fill="var(--accent)"/>
+  <circle cx="130" cy="138" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="130" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.1,132.4 72.3,114.9"/>
+  <path d="M65.8,112.3L73.8,111.2L70.8,118.6Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="210" cy="138" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="210" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="195.0,138.0 154.0,138.0"/>
+  <path d="M147.0,138.0L154.0,134.0L154.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="300" cy="106" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="300" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="285.9,101.0 232.6,82.0"/>
+  <path d="M226.0,79.7L234.0,78.3L231.3,85.8Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="285.9,111.0 232.6,130.0"/>
+  <path d="M226.0,132.3L231.3,126.2L234.0,133.7Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="210" y="50" text-anchor="middle" font-size="11.5" fill="var(--accent)">your rebase, force-pushed</text>
+  <text x="170" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">teammate's clone: T is built on C</text>
+  <text x="322" y="103" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">their next</text>
+  <text x="322" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pull</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C and C' are the same change, now in history twice.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rebase only commits that nobody else has built on.</text>
+</svg>
+```
+
 The safe exception is **your own** un-pushed work, or a **PR branch that's yours alone**, where rewriting is expected — you clean it up and push with `--force-with-lease`. The rule isn't "rebasing is dangerous"; it's "rewriting **shared** history is dangerous." Private history, rewrite freely.
 
 ### Q6. How do I resolve conflicts during a rebase?
@@ -2031,13 +2967,75 @@ After enabling, the first time you resolve a conflict Git memorises it; subseque
 
 ### Q8. What is `git pull --rebase` and when should I use it?
 
-Default `git pull` is `fetch` + **merge**, which — when you have local commits and the upstream advanced — creates a **merge commit** just to reconcile. `git pull --rebase` is `fetch` + **rebase**: it replays *your* local commits on top of the fetched upstream, keeping history **linear** and avoiding those noisy "Merge branch 'main'" commits.
+Plain `git pull` is traditionally `fetch` + **merge** (recent Git stops and asks you to choose if you have not configured it), which — when you have local commits and the upstream advanced — creates a **merge commit** just to reconcile. `git pull --rebase` is `fetch` + **rebase**: it replays *your* local commits on top of the fetched upstream, keeping history **linear** and avoiding those noisy "Merge branch 'main'" commits.
 
 ```bash
 git pull --rebase
 # or make it the default:
 git config --global pull.rebase true
 git config --global branch.autoSetupRebase always
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="git pull creates a merge commit M; git pull --rebase replays D on top of C" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Catching up when both sides have commits</text>
+  <text x="10" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After the fetch</text>
+  <circle cx="50" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="115" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="115" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,60.0 74.0,60.0"/>
+  <path d="M67.0,60.0L74.0,56.0L74.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="180" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,60.0 139.0,60.0"/>
+  <path d="M132.0,60.0L139.0,56.0L139.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="180" cy="94" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="98.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="166.7,87.0 136.3,71.1"/>
+  <path d="M130.1,67.9L138.1,67.6L134.4,74.7Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="202" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">origin/main</text>
+  <text x="202" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your main, not pushed</text>
+  <text x="10" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git pull (merge)</text>
+  <circle cx="50" cy="154" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="115" cy="154" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="115" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,154.0 74.0,154.0"/>
+  <path d="M67.0,154.0L74.0,150.0L74.0,158.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="180" cy="154" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,154.0 139.0,154.0"/>
+  <path d="M132.0,154.0L139.0,150.0L139.0,158.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="180" cy="188" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="166.7,181.0 136.3,165.1"/>
+  <path d="M130.1,161.9L138.1,161.6L134.4,168.7Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="250" cy="171" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="250" y="175.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="235.4,167.5 203.3,159.7"/>
+  <path d="M196.5,158.0L204.3,155.8L202.4,163.6Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="235.4,174.5 203.3,182.3"/>
+  <path d="M196.5,184.0L202.4,178.4L204.3,186.2Z" fill="var(--accent)"/>
+  <text x="272" y="175" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">extra merge commit</text>
+  <text x="10" y="226" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git pull --rebase</text>
+  <circle cx="50" cy="246" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="250.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="115" cy="246" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="115" y="250.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,246.0 74.0,246.0"/>
+  <path d="M67.0,246.0L74.0,242.0L74.0,250.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="180" cy="246" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="250.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,246.0 139.0,246.0"/>
+  <path d="M132.0,246.0L139.0,242.0L139.0,250.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="250" cy="246" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="250" y="250.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="235.0,246.0 204.0,246.0"/>
+  <path d="M197.0,246.0L204.0,242.0L204.0,250.0Z" fill="var(--accent)"/>
+  <text x="272" y="250" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">straight line</text>
+  <text x="200" y="282" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only your unpushed commit is rewritten.</text>
+</svg>
 ```
 
 Use it for the common case of "I have a couple of local commits, someone else pushed, I want to catch up." Caveat: it rewrites *your local un-pushed* commits (fine) — it never rewrites the shared upstream, so it doesn't violate the golden rule. Many teams set `pull.rebase true` globally for exactly this cleanliness.
@@ -2062,6 +3060,66 @@ before:  main---o
 git rebase --onto main wip feature
 
 after:   main---o---o'---o'    feature   (only feature's own commits, now on main)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Feature's own commits are cut from wip and replayed on main; wip's commits stay behind" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git rebase --onto main wip feature</text>
+  <text x="10" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before: feature sits on wip</text>
+  <circle cx="40" cy="62" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="40" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="105" cy="62" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="105" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,62.0 64.0,62.0"/>
+  <path d="M57.0,62.0L64.0,58.0L64.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="127" y="66" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <circle cx="105" cy="100" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="105" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">W1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.1,92.4 60.7,74.1"/>
+  <path d="M54.7,70.6L62.7,70.7L58.7,77.6Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="170" cy="100" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="170" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">W2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="155.0,100.0 129.0,100.0"/>
+  <path d="M122.0,100.0L129.0,96.0L129.0,104.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="250" cy="100" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="250" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="235.0,100.0 194.0,100.0"/>
+  <path d="M187.0,100.0L194.0,96.0L194.0,104.0Z" fill="var(--accent)"/>
+  <circle cx="315" cy="100" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="315" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,100.0 274.0,100.0"/>
+  <path d="M267.0,100.0L274.0,96.0L274.0,104.0Z" fill="var(--accent)"/>
+  <text x="282" y="78" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">feature</text>
+  <text x="170" y="128" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">wip</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="208.0,80.0 208.0,134.0"/>
+  <text x="216" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">replay what is after wip</text>
+  <text x="10" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After: only F1 and F2 move</text>
+  <circle cx="40" cy="186" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="40" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="105" cy="186" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="105" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,186.0 64.0,186.0"/>
+  <path d="M57.0,186.0L64.0,182.0L64.0,190.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="185" cy="186" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="185" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F1'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="170.0,186.0 129.0,186.0"/>
+  <path d="M122.0,186.0L129.0,182.0L129.0,190.0Z" fill="var(--accent)"/>
+  <circle cx="250" cy="186" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="250" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F2'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="235.0,186.0 209.0,186.0"/>
+  <path d="M202.0,186.0L209.0,182.0L209.0,190.0Z" fill="var(--accent)"/>
+  <text x="272" y="190" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">feature</text>
+  <circle cx="105" cy="222" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="105" y="226.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">W1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="91.9,214.7 61.0,197.6"/>
+  <path d="M54.9,194.2L62.9,194.1L59.1,201.1Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="170" cy="222" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="170" y="226.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">W2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="155.0,222.0 129.0,222.0"/>
+  <path d="M122.0,222.0L129.0,218.0L129.0,226.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="192" y="226" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">wip</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main is where they land, wip is where the cut is made.</text>
+</svg>
 ```
 
 `<upstream>` here (`wip`) defines the *lower cut* — "start replaying after these" — and `<newbase>` (`main`) is where they land. It's the tool for moving a feature off a mistaken parent or extracting a sub-range of commits.
@@ -2119,6 +3177,87 @@ By default, rebasing **flattens** your history — it replays individual commits
 git rebase --rebase-merges origin/main
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Plain rebase flattens the branch and drops the merge; --rebase-merges recreates it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rebasing a branch that contains a merge</text>
+  <text x="10" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before</text>
+  <circle cx="110" cy="52" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="110" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.7,56.5 62.9,66.8"/>
+  <path d="M56.2,68.9L61.7,63.0L64.1,70.6Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="40" cy="74" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="40" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <text x="132" y="56" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">main</text>
+  <circle cx="180" cy="84" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,82.9 63.9,75.7"/>
+  <path d="M57.0,75.2L64.2,71.7L63.7,79.7Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="245" cy="67" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="245" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.5,70.8 203.2,77.9"/>
+  <path d="M196.4,79.7L202.2,74.1L204.2,81.8Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="245" cy="101" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="245" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.5,97.2 203.2,90.1"/>
+  <path d="M196.4,88.3L204.2,86.2L202.2,93.9Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="310" cy="84" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="310" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="295.5,80.2 268.2,73.1"/>
+  <path d="M261.4,71.3L269.2,69.2L267.2,76.9Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="295.5,87.8 268.2,94.9"/>
+  <path d="M261.4,96.7L267.2,91.1L269.2,98.8Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="332" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">feature</text>
+  <text x="10" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git rebase main: flat, M is dropped</text>
+  <circle cx="40" cy="150" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="40" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="110" cy="150" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="110" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,150.0 64.0,150.0"/>
+  <path d="M57.0,150.0L64.0,146.0L64.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="180" cy="150" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="180" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="165.0,150.0 134.0,150.0"/>
+  <path d="M127.0,150.0L134.0,146.0L134.0,154.0Z" fill="var(--accent)"/>
+  <circle cx="245" cy="150" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="245" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="230.0,150.0 204.0,150.0"/>
+  <path d="M197.0,150.0L204.0,146.0L204.0,154.0Z" fill="var(--accent)"/>
+  <circle cx="310" cy="150" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="310" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="295.0,150.0 269.0,150.0"/>
+  <path d="M262.0,150.0L269.0,146.0L269.0,154.0Z" fill="var(--accent)"/>
+  <text x="332" y="154" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">feature</text>
+  <text x="10" y="194" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git rebase --rebase-merges main</text>
+  <circle cx="40" cy="226" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="40" y="230.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="110" cy="226" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="110" y="230.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,226.0 64.0,226.0"/>
+  <path d="M57.0,226.0L64.0,222.0L64.0,230.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="180" cy="226" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="180" y="230.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="165.0,226.0 134.0,226.0"/>
+  <path d="M127.0,226.0L134.0,222.0L134.0,230.0Z" fill="var(--accent)"/>
+  <circle cx="245" cy="209" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="245" y="213.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="230.5,212.8 203.2,219.9"/>
+  <path d="M196.4,221.7L202.2,216.1L204.2,223.8Z" fill="var(--accent)"/>
+  <circle cx="245" cy="243" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="245" y="247.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="230.5,239.2 203.2,232.1"/>
+  <path d="M196.4,230.3L204.2,228.2L202.2,235.9Z" fill="var(--accent)"/>
+  <circle cx="310" cy="226" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="310" y="230.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="295.5,222.2 268.2,215.1"/>
+  <path d="M261.4,213.3L269.2,211.2L267.2,218.9Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="295.5,229.8 268.2,236.9"/>
+  <path d="M261.4,238.7L267.2,233.1L269.2,240.8Z" fill="var(--accent)"/>
+  <text x="332" y="230" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">feature</text>
+  <text x="200" y="274" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Use it when the merge itself carries meaning.</text>
+  <text x="200" y="291" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">All of the replayed commits are new.</text>
+</svg>
+```
+
 Use it when your feature branch deliberately contains meaningful merges (e.g. you integrated a sub-topic) and you want to move the whole shape onto a newer base without losing those integration points. It replaced the older `--preserve-merges`. It's an advanced option — most day-to-day rebases *want* the flattening — but it's the right tool when the merge structure itself carries meaning.
 
 ### Q15. What is autosquash and how does it speed up cleanup?
@@ -2129,6 +3268,37 @@ Autosquash automates folding "fix a previous commit" commits into their targets 
 git commit --fixup=<sha>     # message becomes "fixup! <original subject>"
 # ...later...
 git rebase -i --autosquash origin/main
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="The fixup commit made last is moved to sit directly after its target and marked fixup" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What --autosquash does to the todo list</text>
+  <text x="82" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Commits, oldest first</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rebase todo list</text>
+  <rect x="10" y="52" width="144" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="82.0" y="69.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add model</text>
+  <rect x="10" y="86" width="144" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="82.0" y="103.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add service</text>
+  <rect x="10" y="120" width="144" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="82.0" y="137.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add tests</text>
+  <rect x="10" y="154" width="144" height="27" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="82.0" y="171.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fixup! Add model</text>
+  <text x="236" y="70" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">pick</text>
+  <rect x="244" y="52" width="146" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="317.0" y="69.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add model</text>
+  <text x="236" y="104" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">fixup</text>
+  <rect x="244" y="86" width="146" height="27" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="317.0" y="103.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fixup! Add model</text>
+  <text x="236" y="138" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">pick</text>
+  <rect x="244" y="120" width="146" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="317.0" y="137.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add service</text>
+  <text x="236" y="172" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">pick</text>
+  <rect x="244" y="154" width="146" height="27" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="317.0" y="171.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add tests</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="154.0,167.0 178.0,167.0 178.0,99.0 193.0,99.0"/>
+  <path d="M200.0,99.0L193.0,103.0L193.0,95.0Z" fill="var(--accent)"/>
+  <text x="200" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Result: three commits, with the fix inside Add model.</text>
+</svg>
 ```
 
 With `--autosquash`, Git automatically **reorders** each `fixup!`/`squash!` commit to sit right after its target and pre-marks it `fixup`/`squash` in the todo list — so you just save and the corrections melt into the right commits. Enable it permanently with `git config --global rebase.autosquash true`. It's the clean way to address review feedback: commit small `--fixup` corrections as you go, then one autosquash rebase produces a tidy final history. (This overlaps with the Interactive Rebase topic, where the todo-list editing lives.)
@@ -2282,6 +3452,37 @@ This is the most common remotes question. Get it crisp.
 | Working directory | Unchanged | Can change / conflict |
 | Safe / reversible | Always | Can create merge commits or conflicts |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="Fetch stops at origin/main; pull goes on to change your branch and files" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How far each command reaches</text>
+  <rect x="8" y="32" width="104" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="52.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Remote</text>
+  <text x="60.0" y="68.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main</text>
+  <rect x="148" y="32" width="104" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="52.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your repo</text>
+  <text x="200.0" y="68.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">origin/main</text>
+  <rect x="288" y="32" width="104" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="52.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your branch</text>
+  <text x="340.0" y="68.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main and files</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,55.0 141.0,55.0"/>
+  <path d="M148.0,55.0L141.0,59.0L141.0,51.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="252.0,55.0 281.0,55.0"/>
+  <path d="M288.0,55.0L281.0,59.0L281.0,51.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,82.0 60.0,168.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,82.0 200.0,116.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="340.0,82.0 340.0,168.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,110.0 191.0,110.0"/>
+  <path d="M198.0,110.0L191.0,114.0L191.0,106.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="130" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git fetch</text>
+  <text x="208" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stops here: always safe</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,160.0 331.0,160.0"/>
+  <path d="M338.0,160.0L331.0,164.0L331.0,156.0Z" fill="var(--accent)"/>
+  <text x="200" y="152" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git pull = fetch + merge or rebase</text>
+  <text x="200" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">After a fetch you can read what arrived first:</text>
+  <text x="200" y="212" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git log HEAD..origin/main</text>
+</svg>
+```
+
 **`git fetch`** downloads new commits and updates your remote-tracking branches (like `origin/main`) but leaves *your* branches and working directory untouched. It is always safe.
 
 **`git pull`** is `fetch` **plus** an integration step — by default a `merge` of `origin/main` into your current branch (or a `rebase` with `--rebase`).
@@ -2323,6 +3524,48 @@ git rebase origin/main    # replay D on top of C  → A-B-C-D'
 git push                  # now fast-forwards cleanly
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="The remote has C that you lack, so your D is refused until it is replayed on top of C" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rejected: non-fast-forward</text>
+  <text x="10" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Someone pushed C while you committed D</text>
+  <circle cx="50" cy="64" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="120" cy="64" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,64.0 74.0,64.0"/>
+  <path d="M67.0,64.0L74.0,60.0L74.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="190" cy="64" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="190" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="175.0,64.0 144.0,64.0"/>
+  <path d="M137.0,64.0L144.0,60.0L144.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="190" cy="104" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="190" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="177.0,96.6 140.8,75.9"/>
+  <path d="M134.8,72.4L142.8,72.4L138.9,79.4Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="212" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">remote main</text>
+  <text x="212" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your main: push refused</text>
+  <text x="200" y="144" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Moving the remote branch to D would drop C.</text>
+  <text x="10" y="178" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git fetch, then git rebase origin/main</text>
+  <circle cx="50" cy="202" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="206.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="120" cy="202" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="206.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,202.0 74.0,202.0"/>
+  <path d="M67.0,202.0L74.0,198.0L74.0,206.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="190" cy="202" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="190" y="206.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="175.0,202.0 144.0,202.0"/>
+  <path d="M137.0,202.0L144.0,198.0L144.0,206.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="260" cy="202" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="260" y="206.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="245.0,202.0 214.0,202.0"/>
+  <path d="M207.0,202.0L214.0,198.0L214.0,206.0Z" fill="var(--accent)"/>
+  <text x="282" y="206" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">push accepted</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D' comes after C, so the remote only moves forward.</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Not --force: that would delete C.</text>
+</svg>
+```
+
 ### Q5. What is a remote-tracking branch (like `origin/main`)?
 
 `origin/main` is a **local, read-only pointer** that records where the remote's `main` was *the last time you fetched*. It lives in your repo (under `refs/remotes/origin/`), not on the server.
@@ -2352,6 +3595,38 @@ git status                         # "Your branch is ahead of 'origin/main' by 2
 
 **Ahead** = local commits not yet pushed. **Behind** = remote commits not yet pulled. "Ahead 2, behind 3" means you both diverged — you'll need to merge or rebase before pushing.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 206" role="img" aria-label="From the shared commit, your branch has two commits of its own and the upstream has three" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ahead 2, behind 3</text>
+  <circle cx="30" cy="88" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="90" cy="88" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="75.0,88.0 54.0,88.0"/>
+  <path d="M47.0,88.0L54.0,84.0L54.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="160" cy="56" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="146.4,62.2 111.8,78.0"/>
+  <path d="M105.5,80.9L110.2,74.4L113.5,81.7Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="215" cy="56" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,56.0 184.0,56.0"/>
+  <path d="M177.0,56.0L184.0,52.0L184.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="270" cy="56" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="255.0,56.0 239.0,56.0"/>
+  <path d="M232.0,56.0L239.0,52.0L239.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="160" cy="120" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="146.4,113.8 111.8,98.0"/>
+  <path d="M105.5,95.1L113.5,94.3L110.2,101.6Z" fill="var(--accent)"/>
+  <circle cx="215" cy="120" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,120.0 184.0,120.0"/>
+  <path d="M177.0,120.0L184.0,116.0L184.0,124.0Z" fill="var(--accent)"/>
+  <text x="292" y="53" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">origin/main</text>
+  <text x="292" y="69" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">behind 3</text>
+  <text x="237" y="117" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">your main</text>
+  <text x="237" y="133" text-anchor="start" font-size="11.5" fill="var(--accent)">ahead 2</text>
+  <text x="200" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both moved on: merge or rebase before you push.</text>
+  <text x="200" y="181" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Counted against origin/main as last fetched,</text>
+  <text x="200" y="197" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so run git fetch for the true numbers.</text>
+</svg>
+```
+
 ### Q7. What is the difference between `git push --force` and `--force-with-lease`?
 
 Both overwrite the remote branch with your version, discarding remote commits that aren't in your history. The difference is safety.
@@ -2363,7 +3638,35 @@ Both overwrite the remote branch with your version, discarding remote commits th
 git push --force-with-lease origin feature/login
 ```
 
-The golden rule: after a rebase or amend on a branch *only you* use, force-push with **`--force-with-lease`**. Never plain-`--force` a shared branch. The lease turns "I clobbered my teammate's commit" into a harmless rejection. (Note: always `fetch` right before, or a stale lease can still let a blind overwrite through if your remote-tracking ref is up to date but you fetched *their* work into it.)
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Plain force overwrites a teammate's commit; force-with-lease notices the change and refuses" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The remote moved since your last fetch</text>
+  <rect x="60" y="32" width="280" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">You last saw the remote at commit B.</text>
+  <text x="200" y="67" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It is now at T, a teammate's commit.</text>
+  <rect x="10" y="112" width="180" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="131.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">--force</text>
+  <text x="100.0" y="147.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">does not look</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,76.0 100.0,105.0"/>
+  <path d="M100.0,112.0L96.0,105.0L104.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,156.0 100.0,179.0"/>
+  <path d="M100.0,186.0L96.0,179.0L104.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="186" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="204.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T is gone from the branch</text>
+  <rect x="210" y="112" width="180" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="131.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">--force-with-lease</text>
+  <text x="300.0" y="147.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">looks: B is not T</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,76.0 300.0,105.0"/>
+  <path d="M300.0,112.0L296.0,105.0L304.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,156.0 300.0,179.0"/>
+  <path d="M300.0,186.0L296.0,179.0L304.0,179.0Z" fill="var(--accent)"/>
+  <rect x="210" y="186" width="180" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="204.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">push refused, T is safe</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If the remote is still at B, both of them overwrite it.</text>
+</svg>
+```
+
+The golden rule: after a rebase or amend on a branch *only you* use, force-push with **`--force-with-lease`**. Never plain-`--force` a shared branch. The lease turns "I clobbered my teammate's commit" into a harmless rejection. (Note: a `fetch` renews the lease. If you fetched *their* work but did not integrate it, the push goes through and overwrites it, so look at what arrived before you force.)
 
 ### Q8. Walk me through the two main collaboration models.
 
@@ -2383,6 +3686,31 @@ git remote add upstream <orig-url>   # upstream = canonical repo
 git fetch upstream                   # keep in sync
 git rebase upstream/main             # update your branch onto latest
 git push origin feature/login        # push to YOUR fork, then open PR
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Fetch from upstream, push to your fork, and open a pull request from the fork to upstream" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fork and pull request</text>
+  <rect x="8" y="40" width="128" height="48" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72.0" y="61.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">upstream</text>
+  <text x="72.0" y="77.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">canonical repo</text>
+  <rect x="264" y="40" width="128" height="48" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="61.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">origin</text>
+  <text x="328.0" y="77.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">your fork</text>
+  <rect x="130" y="164" width="140" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="185.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your clone</text>
+  <text x="200.0" y="201.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">feature/login</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="264.0,64.0 143.0,64.0"/>
+  <path d="M136.0,64.0L143.0,60.0L143.0,68.0Z" fill="var(--accent)"/>
+  <text x="200" y="56" text-anchor="middle" font-size="11.5" fill="var(--accent)">pull request</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="72.0,88.0 72.0,188.0 123.0,188.0"/>
+  <path d="M130.0,188.0L123.0,192.0L123.0,184.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="80" y="130" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">git fetch upstream</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,188.0 328.0,188.0 328.0,95.0"/>
+  <path d="M328.0,88.0L332.0,95.0L324.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="320" y="130" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">git push origin</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">You need no write access to the canonical repo.</text>
+</svg>
 ```
 
 Shared-repo trusts contributors with write access; fork-and-PR lets anyone contribute without it. Both funnel through review before landing on `main`.
@@ -2657,6 +3985,47 @@ git reset HEAD~1           # same as --mixed (the default)
 git reset --hard HEAD~1    # uncommit AND throw away the changes entirely
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Soft reset moves only the branch, mixed also resets the index, hard also resets the working directory" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git reset HEAD~1: how far back it reaches</text>
+  <text x="161" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Branch</text>
+  <text x="253" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Index</text>
+  <text x="345" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Working dir</text>
+  <text x="14" y="72" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before</text>
+  <rect x="118" y="52" width="86" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="161.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">has change</text>
+  <rect x="210" y="52" width="86" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="253.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">has change</text>
+  <rect x="302" y="52" width="86" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">has change</text>
+  <text x="14" y="108" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">--soft</text>
+  <text x="14" y="123" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">still staged</text>
+  <rect x="118" y="94" width="86" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="161.0" y="114.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reset</text>
+  <rect x="210" y="94" width="86" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="253.0" y="114.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">has change</text>
+  <rect x="302" y="94" width="86" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="114.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">has change</text>
+  <text x="14" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">--mixed</text>
+  <text x="14" y="165" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">unstaged edits</text>
+  <rect x="118" y="136" width="86" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="161.0" y="156.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reset</text>
+  <rect x="210" y="136" width="86" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="253.0" y="156.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reset</text>
+  <rect x="302" y="136" width="86" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="156.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">has change</text>
+  <text x="14" y="192" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">--hard</text>
+  <text x="14" y="207" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">discarded</text>
+  <rect x="118" y="178" width="86" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="161.0" y="198.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reset</text>
+  <rect x="210" y="178" width="86" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="253.0" y="198.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reset</text>
+  <rect x="302" y="178" width="86" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345.0" y="198.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reset</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each mode resets one more place. Only --hard loses edits.</text>
+</svg>
+```
+
 Mental picture: `--soft` peels back only the commit; `--mixed` peels back the commit and the staging; `--hard` peels back the commit, the staging, *and* your file edits. Only `--hard` loses uncommitted work.
 
 ### Q3. I committed too early. How do I undo the last commit but keep my changes?
@@ -2757,7 +4126,7 @@ Restore just that path from a chosen commit, without moving your branch or touch
 
 ```bash
 git restore --source=HEAD~2 file.txt   # file as of 2 commits ago (modern)
-git checkout HEAD~2 -- file.txt        # legacy equivalent
+git checkout HEAD~2 -- file.txt        # legacy form; also stages the file
 git restore --source=<sha> file.txt    # from any specific commit
 ```
 
@@ -2785,6 +4154,50 @@ git revert -m 1 <merge-sha>    # -m 1 = keep parent 1 (usually the branch you me
 ```
 
 `-m 1` means "treat the first parent (e.g. `main`) as the mainline and undo the changes the *other* branch brought in."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="After a merge is reverted, merging the branch again adds nothing; reverting the revert brings the change back" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reverting a merge, then merging again</text>
+  <circle cx="40" cy="72" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="40" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="90" cy="128" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,116.8 56.0,89.9"/>
+  <path d="M51.3,84.7L59.0,87.2L53.0,92.6Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="145" cy="128" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="145" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Y</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,128.0 114.0,128.0"/>
+  <path d="M107.0,128.0L114.0,124.0L114.0,132.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="195" cy="72" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="195" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,72.0 64.0,72.0"/>
+  <path d="M57.0,72.0L64.0,68.0L64.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="185.0,83.2 161.0,110.1"/>
+  <path d="M156.3,115.3L158.0,107.4L164.0,112.8Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="275" cy="72" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="275" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">R</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="260.0,72.0 219.0,72.0"/>
+  <path d="M212.0,72.0L219.0,68.0L219.0,76.0Z" fill="var(--accent)"/>
+  <circle cx="355" cy="72" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="355" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">R2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,72.0 299.0,72.0"/>
+  <path d="M292.0,72.0L299.0,68.0L299.0,76.0Z" fill="var(--accent)"/>
+  <text x="195" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">merge</text>
+  <text x="275" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">revert M</text>
+  <text x="355" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">revert R</text>
+  <text x="26" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <text x="117" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">feature</text>
+  <text x="14" y="190" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Feature in the files?</text>
+  <rect x="169" y="174" width="52" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="249" y="174" width="52" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="275.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="329" y="174" width="52" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="355.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">At R, merging feature again does nothing:</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Y is already an ancestor. Reverting R re-lands the work.</text>
+</svg>
+```
 
 **The gotcha:** reverting a merge undoes its *changes* but the merge itself still happened in history. If you later try to merge that same feature branch again, Git thinks those commits are already merged and **won't re-introduce them** — because the branch's tip is still an ancestor. To actually re-land the feature you must **revert the revert** (or rebase the branch onto a fresh base) before re-merging. This surprises people constantly, so call it out in the interview.
 
@@ -2815,6 +4228,47 @@ git fetch origin
 git reset --hard origin/main    # local main becomes identical to origin/main
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="The local main pointer jumps from its own commits to the commit origin/main points at" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Making local main match origin/main</text>
+  <circle cx="60" cy="104" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">O</text>
+  <rect x="126" y="50" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="140" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.6,70.7 81.5,93.3"/>
+  <path d="M75.2,96.4L79.7,89.7L83.3,96.8Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="206" y="50" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="220" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="205.0,64.0 164.0,64.0"/>
+  <path d="M157.0,64.0L164.0,60.0L164.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="140" cy="148" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="140" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.9,140.8 81.0,115.6"/>
+  <path d="M74.9,112.2L83.0,112.1L79.1,119.1Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="220" cy="148" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="220" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="205.0,148.0 164.0,148.0"/>
+  <path d="M157.0,148.0L164.0,144.0L164.0,152.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="286" y="52" width="100" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="336.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main before</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="286.0,64.0 244.0,64.0"/>
+  <path d="M237.0,64.0L244.0,60.0L244.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="286" y="118" width="100" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main after</text>
+  <rect x="286" y="154" width="100" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">origin/main</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="286.0,130.0 242.8,141.2"/>
+  <path d="M236.0,143.0L241.8,137.4L243.8,145.1Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="286.0,166.0 242.8,154.8"/>
+  <path d="M236.0,153.0L243.8,150.9L241.8,158.6Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="336.0,76.0 336.0,111.0"/>
+  <path d="M336.0,118.0L332.0,111.0L340.0,111.0Z" fill="var(--accent)"/>
+  <text x="180" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">your local commits</text>
+  <text x="180" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">commits on the remote</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A and B leave the branch; the reflog keeps them for a while.</text>
+</svg>
+```
+
 This **discards all local commits and uncommitted changes** on the branch — a `--hard` reset to the remote-tracking ref. Fetch first so `origin/main` is current, or you'll reset to a stale snapshot.
 
 If you only want to drop uncommitted work but keep your local commits, use `git restore` / `git stash` instead. And remember any local commits you blow away here are still recoverable from the reflog for a while.
@@ -2838,7 +4292,7 @@ Rewriting shared history (`reset` + force-push) forces every teammate to reconci
 
 ### Q15. I ran `git reset --hard` and lost commits I needed. Can I get them back?
 
-Almost certainly yes — the commits are unreachable but not gone. Git keeps them for ~90 days and the **reflog** still points at them.
+Almost certainly yes — the commits are unreachable but not gone. Git keeps them for about 30 days by default and the **reflog** still points at them.
 
 ```bash
 git reflog                      # find the SHA the branch was at BEFORE the reset
@@ -2846,6 +4300,39 @@ git reflog                      # find the SHA the branch was at BEFORE the rese
 git reset --hard abc1234        # move the branch back to it
 # or, non-destructively:
 git branch recover abc1234      # save it on a new branch first
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The branch has moved back but the reflog entry HEAD@{1} still points at the lost commit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">After a hard reset, the commit still exists</text>
+  <circle cx="80" cy="92" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="80" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="180" cy="92" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,92.0 104.0,92.0"/>
+  <path d="M97.0,92.0L104.0,88.0L104.0,96.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="306" y="78" width="28" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="320" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,92.0 204.0,92.0"/>
+  <path d="M197.0,92.0L204.0,88.0L204.0,96.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="150" y="34" width="60" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="180.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,58.0 180.0,69.0"/>
+  <path d="M180.0,76.0L176.0,69.0L184.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="320" y="66" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no branch points here</text>
+  <text x="14" y="160" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Reflog</text>
+  <rect x="110" y="142" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="180.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HEAD@{0}: reset</text>
+  <rect x="260" y="142" width="128" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="324.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HEAD@{1}: commit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="180.0,142.0 180.0,116.0"/>
+  <path d="M180.0,109.0L184.0,116.0L176.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="320.0,142.0 320.0,116.0"/>
+  <path d="M320.0,109.0L324.0,116.0L316.0,116.0Z" fill="var(--accent)"/>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">git branch recover &lt;sha of C&gt; gives it a branch again.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Edits you never committed have no reflog entry:</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">those are gone.</text>
+</svg>
 ```
 
 The reflog records every position HEAD has held, so the pre-reset commit is right there under `HEAD@{1}`. This is why `reset --hard` on *committed* work is recoverable — but note it does **not** save *uncommitted* changes that the `--hard` wiped; those were never committed, so there's no reflog entry.
@@ -3018,6 +4505,38 @@ git stash -u           # include UNTRACKED files too (--include-untracked)
 git stash -a           # include untracked AND ignored files (--all)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 206" role="img" aria-label="Plain stash takes tracked changes, -u adds untracked files, -a adds ignored files too" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What each stash command picks up</text>
+  <text x="161" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tracked</text>
+  <text x="253" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Untracked</text>
+  <text x="345" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ignored</text>
+  <text x="14" y="71" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git stash</text>
+  <rect x="118" y="52" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="161.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stashed</text>
+  <rect x="210" y="52" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="253.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">left behind</text>
+  <rect x="302" y="52" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">left behind</text>
+  <text x="14" y="109" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git stash -u</text>
+  <rect x="118" y="90" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="161.0" y="108.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stashed</text>
+  <rect x="210" y="90" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="253.0" y="108.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stashed</text>
+  <rect x="302" y="90" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="108.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">left behind</text>
+  <text x="14" y="147" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git stash -a</text>
+  <rect x="118" y="128" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="161.0" y="146.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stashed</text>
+  <rect x="210" y="128" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="253.0" y="146.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stashed</text>
+  <rect x="302" y="128" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345.0" y="146.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stashed</text>
+  <text x="200" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A new file is untracked, so plain git stash leaves it</text>
+  <text x="200" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in the folder, and it follows you to the next branch.</text>
+</svg>
+```
+
 This surprises people who stash, switch branches, and find their new file "followed" them — because it was never stashed. Reach for `-u` when your change includes new files. Use `-a` sparingly; it sweeps in build artifacts and other ignored junk.
 
 ### Q5. How do I stash only some files, or interactively pick hunks?
@@ -3054,6 +4573,40 @@ This is genuinely useful: "oops, I started this work on the wrong branch." Stash
 
 ```bash
 git stash branch feature/recovered stash@{0}
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Popping on the moved-on branch may conflict; stash branch applies the stash on the commit it was made from" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git stash branch goes back to the base</text>
+  <circle cx="60" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="160" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="160" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="145.0,60.0 84.0,60.0"/>
+  <path d="M77.0,60.0L84.0,56.0L84.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="240" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="240" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="225.0,60.0 184.0,60.0"/>
+  <path d="M177.0,60.0L184.0,56.0L184.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="320" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="320" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,60.0 264.0,60.0"/>
+  <path d="M257.0,60.0L264.0,56.0L264.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="290" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">branch moved on</text>
+  <text x="160" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stashed here</text>
+  <rect x="110" y="164" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="160.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">stash@{0}</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="160.0,164.0 160.0,84.0"/>
+  <path d="M160.0,77.0L164.0,84.0L156.0,84.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="210.0,179.0 320.0,179.0 320.0,84.0"/>
+  <path d="M320.0,77.0L324.0,84.0L316.0,84.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="152" y="112" text-anchor="end" font-size="11.5" fill="var(--accent)">stash branch:</text>
+  <text x="152" y="128" text-anchor="end" font-size="11.5" fill="var(--accent)">applies cleanly</text>
+  <text x="312" y="112" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">stash pop:</text>
+  <text x="312" y="128" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">may conflict</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stash branch makes a new branch at B, applies the stash</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">there and drops it. You carry on from that branch.</text>
+</svg>
 ```
 
 Why it exists: if you stashed a while ago and the branch has since moved on, a plain `pop` might conflict because the base has changed. `stash branch` sidesteps that by rewinding to the *original* base commit, so the stash applies cleanly, then hands you a fresh branch to continue on. It's the clean way to turn a forgotten stash into real work.
@@ -3096,7 +4649,7 @@ git reset --soft HEAD~1             # un-commit and keep changes when ready
 
 Why a WIP commit wins:
 
-- A commit is a **first-class object in the reflog** — recoverable for ~90 days. A stash is a single ref that's easy to lose track of, accidentally `clear`, or forget.
+- A commit is a **first-class object in the reflog** — recoverable for at least 30 days by default. A stash is a single ref that's easy to lose track of, accidentally `clear`, or forget.
 - Stashes don't stack meaningfully in your history; they pile into an opaque `stash list`.
 - A WIP commit is tied to its branch and travels with it; a stash floats globally and can be popped onto the wrong branch.
 
@@ -3138,6 +4691,40 @@ The difference from `git log`:
 | Sees unreachable commits? | No | **Yes** |
 | Scope | Shared (part of history) | **Local only** — not cloned/pushed |
 | Ordering | By commit graph | By when you did the action |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Log follows parents from HEAD; reflog lists every position of HEAD including an unreachable commit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git log and git reflog see different things</text>
+  <rect x="22" y="58" width="104" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3a9f1c2</text>
+  <rect x="150" y="38" width="104" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="202.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">7b2e4d8</text>
+  <rect x="150" y="82" width="104" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="202.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">c4d5e6f</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,52.0 132.0,62.5"/>
+  <path d="M126.0,66.0L130.0,59.0L134.1,65.9Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,96.0 131.6,82.2"/>
+  <path d="M126.0,78.0L134.0,79.0L129.2,85.4Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="300" y="40" width="60" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HEAD</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,52.0 261.0,52.0"/>
+  <path d="M254.0,52.0L261.0,48.0L261.0,56.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="262" y="100" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">left by the reset</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git log</text>
+  <text x="170" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git reflog</text>
+  <rect x="14" y="146" width="130" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="162.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7b2e4d8</text>
+  <rect x="14" y="174" width="130" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3a9f1c2</text>
+  <rect x="170" y="146" width="216" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278.0" y="162.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HEAD@{0} 7b2e4d8 commit</text>
+  <rect x="170" y="174" width="216" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HEAD@{1} 3a9f1c2 reset</text>
+  <rect x="170" y="202" width="216" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="278.0" y="218.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HEAD@{2} c4d5e6f checkout</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Log walks parents from HEAD. Reflog lists where HEAD was.</text>
+</svg>
+```
 
 The killer distinction: `log` only shows commits **reachable** from where you are now, so a commit orphaned by a bad reset vanishes from `log` — but the reflog still has its SHA. That's what makes recovery possible.
 
@@ -3182,7 +4769,7 @@ git switch recover
 git cherry-pick 9f8e7d6
 ```
 
-For a **deleted branch**, its last commit still shows in the reflog (or via `git fsck --lost-found`); `git checkout -b <name> <sha>` resurrects it. The whole recovery hinges on one fact: Git doesn't delete commit objects immediately — the reflog keeps a pointer to them until garbage collection, typically ~90 days out.
+For a **deleted branch**, its last commit still shows in the reflog (or via `git fsck --lost-found`); `git checkout -b <name> <sha>` resurrects it. The whole recovery hinges on one fact: Git doesn't delete commit objects immediately — the reflog keeps a pointer to them until the entry expires, by default after 30 days for an unreachable commit.
 
 ### Q15. How long does the reflog keep things, and what's `git fsck --lost-found` for?
 
@@ -3190,6 +4777,29 @@ Reflog entries expire on a schedule, after which `git gc` can prune the now-unre
 
 - **Reachable reflog entries** — default expiry **90 days** (`gc.reflogExpire`).
 - **Unreachable entries** — default **30 days** (`gc.reflogExpireUnreachable`).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 214" role="img" aria-label="Unreachable entries expire after 30 days, reachable entries after 90 days" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How long a reflog entry lasts by default</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,150.0 365.0,150.0"/>
+  <path d="M372.0,150.0L365.0,154.0L365.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,146.0 30.0,154.0"/>
+  <text x="30.0" y="169" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="138.0,146.0 138.0,154.0"/>
+  <text x="138.0" y="169" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">30 days</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,146.0 246.0,154.0"/>
+  <text x="246.0" y="169" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">60 days</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="354.0,146.0 354.0,154.0"/>
+  <text x="354.0" y="169" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">90 days</text>
+  <text x="30" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Reachable entry</text>
+  <rect x="30" y="54" width="324.0" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="30" y="100" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Unreachable entry (a lost commit)</text>
+  <rect x="30" y="108" width="108.0" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="146.0" y="123" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">then only fsck, until gc prunes</text>
+  <text x="200" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Once the entry expires, git gc can prune the commit.</text>
+  <text x="200" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Before gc runs, git fsck --lost-found can still find it.</text>
+</svg>
+```
 
 Until then, lost commits are recoverable. If a commit has fallen out of the reflog but hasn't been GC'd yet, `fsck` can still find it:
 
@@ -3338,7 +4948,39 @@ squash 0j1k2l3 handle edge case
 Save. Git combines all four into one commit and — because of the `squash` lines — opens an editor to compose the final message (the `fixup` line contributes nothing to the message). You end with a single clean commit:
 
 ```
-A---B---C---D   (before)   →   A---E   (after: E = B+C+D squashed)
+A---B---C---D---E   (before)   →   A---F   (after: F = B+C+D+E squashed)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="A pick followed by squash and fixup lines becomes one commit holding all four changes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Four commits squashed into one</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Todo list</text>
+  <text x="244" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">message</text>
+  <rect x="14" y="50" width="54" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="41.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pick</text>
+  <text x="74" y="67" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">Implement payment flow</text>
+  <text x="244" y="67" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kept</text>
+  <rect x="14" y="82" width="54" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="41.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">squash</text>
+  <text x="74" y="99" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">wip</text>
+  <text x="244" y="99" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kept</text>
+  <rect x="14" y="114" width="54" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="41.0" y="131.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fixup</text>
+  <text x="74" y="131" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">fix typo</text>
+  <text x="244" y="131" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">dropped</text>
+  <rect x="14" y="146" width="54" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="41.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">squash</text>
+  <text x="74" y="163" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">handle edge case</text>
+  <text x="244" y="163" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kept</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="274.0,111.0 291.0,111.0"/>
+  <path d="M298.0,111.0L291.0,115.0L291.0,107.0Z" fill="var(--accent)"/>
+  <rect x="298" y="74" width="94" height="74" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One commit</text>
+  <text x="345" y="117" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all four</text>
+  <text x="345" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">changes</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">squash and fixup both meld into the commit above.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fixup also throws its message away.</text>
+</svg>
 ```
 
 Use `fixup` for every line if you just want the first commit's message verbatim.
@@ -3393,6 +5035,33 @@ This creates a commit whose subject is `fixup! Add login form`. Later:
 git rebase -i --autosquash HEAD~10
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 206" role="img" aria-label="The fixup commit at the end of the list is moved directly below the commit it fixes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">--autosquash moves the fix to its target</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">As you committed</text>
+  <text x="214" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Todo list you get</text>
+  <rect x="14" y="52" width="146" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="87.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Add login form</text>
+  <rect x="14" y="88" width="146" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="87.0" y="106.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">another commit</text>
+  <rect x="14" y="124" width="146" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="87.0" y="142.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fixup! Add login form</text>
+  <rect x="214" y="52" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="222" y="70" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">pick</text>
+  <text x="266" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Add login form</text>
+  <rect x="214" y="88" width="172" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="222" y="106" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">fixup</text>
+  <text x="266" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fixup! Add login…</text>
+  <rect x="214" y="124" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="222" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">pick</text>
+  <text x="266" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">another commit</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="160.0,138.0 187.0,138.0 187.0,102.0 207.0,102.0"/>
+  <path d="M214.0,102.0L207.0,106.0L207.0,98.0Z" fill="var(--accent)"/>
+  <text x="200" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">git commit --fixup=&lt;sha&gt; names the target in the subject,</text>
+  <text x="200" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the rebase can place the line for you.</text>
+</svg>
+```
+
 Git automatically moves each `fixup!`/`squash!` commit directly *below* its target and pre-sets the `fixup`/`squash` command. You just save and close — no manual reordering. Set `git config --global rebase.autosquash true` to make it the default for every interactive rebase.
 
 ### Q7. How do I reorder commits or reword commit messages?
@@ -3431,6 +5100,39 @@ It replaces `HEAD` with a new commit (new SHA) combining the old commit plus wha
 **Never rewrite history that others have based work on.** Concretely: don't rebase or amend commits that have been pushed to a shared branch (`main`, `develop`) that teammates pull from.
 
 Why it matters: rewriting creates *new* commits with new SHAs. If Alice pushed commits and Bob pulled them, then Alice rebases and force-pushes, the history Bob has no longer matches the remote. Bob's next pull creates a tangled mess — duplicated commits, spurious merge conflicts, and a real risk of losing work.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Bob still has the old commits while the remote now has rewritten copies, so the histories no longer match" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rewriting commits someone already pulled</text>
+  <circle cx="120" cy="96" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="120" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="210" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="210" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="196.1,65.6 142.3,87.1"/>
+  <path d="M135.8,89.7L140.8,83.4L143.8,90.8Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="290" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="290" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="275.0,60.0 234.0,60.0"/>
+  <path d="M227.0,60.0L234.0,56.0L234.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="210" cy="136" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="210" y="140.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="196.3,129.9 141.9,105.7"/>
+  <path d="M135.5,102.9L143.6,102.1L140.3,109.4Z" fill="var(--accent)"/>
+  <circle cx="290" cy="136" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="290" y="140.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C'</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="275.0,136.0 234.0,136.0"/>
+  <path d="M227.0,136.0L234.0,132.0L234.0,140.0Z" fill="var(--accent)"/>
+  <text x="14" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Bob's clone</text>
+  <text x="14" y="62" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pulled earlier</text>
+  <text x="14" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The remote</text>
+  <text x="14" y="152" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">after Alice's</text>
+  <text x="14" y="168" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">force-push</text>
+  <text x="316" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">old SHAs</text>
+  <text x="316" y="140" text-anchor="start" font-size="11.5" fill="var(--accent)">new SHAs</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bob's next pull has to join the two lines: duplicated</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">commits, spurious conflicts and a risk of losing work.</text>
+</svg>
+```
 
 The safe zone is **your own un-pushed commits** and **your own PR branch** that nobody else builds on. Rewriting those freely — squashing, reordering, amending — is not just allowed, it's good hygiene. When you do rewrite a pushed PR branch, use `--force-with-lease`, never plain `--force`.
 
@@ -3484,7 +5186,7 @@ git reset --hard HEAD@{6}
 git reset --hard 9x8y7z6
 ```
 
-Your branch is back exactly as it was pre-rebase. This works even if the rebase "lost" commits — they're unreachable but not deleted (garbage-collected only after ~90 days). The reflog is why you should rebase without fear: almost nothing is truly unrecoverable.
+Your branch is back exactly as it was pre-rebase. This works even if the rebase "lost" commits — they're unreachable but not deleted (garbage-collected only once their reflog entries expire, by default after 30 days). The reflog is why you should rebase without fear: almost nothing is truly unrecoverable.
 
 ### Q13. What is the `exec` command in a rebase todo list good for?
 
@@ -3516,6 +5218,32 @@ git push --force-with-lease     # overwrites ONLY if the remote is where you las
 
 `--force-with-lease` checks that the remote branch still points where your last `fetch` recorded. If a teammate pushed in the meantime, the lease is broken and the push is **rejected** — protecting their commits from being clobbered. Plain `--force` would silently destroy them.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 242" role="img" aria-label="The push goes through only if the remote branch is still where your last fetch recorded it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">--force-with-lease looks before it overwrites</text>
+  <rect x="90" y="30" width="220" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your last fetch saw commit B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,67.0"/>
+  <path d="M200.0,74.0L196.0,67.0L204.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="90" y="74" width="220" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Is the remote still at B?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,102.0 130.0,133.0"/>
+  <path d="M130.0,140.0L126.0,133.0L134.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,102.0 240.0,133.0"/>
+  <path d="M240.0,140.0L236.0,133.0L244.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="126" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="248" y="126" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no, a teammate pushed</text>
+  <rect x="20" y="140" width="170" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="160.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Push accepted</text>
+  <text x="105.0" y="176.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">remote takes your version</text>
+  <rect x="210" y="140" width="170" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="295.0" y="160.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Push rejected</text>
+  <text x="295.0" y="176.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">their commit is safe</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Plain --force never asks: it overwrites in both cases</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and would destroy the teammate's commit.</text>
+</svg>
+```
+
 Rule of thumb: on any branch, always reach for `--force-with-lease`. It has the same effect as `--force` when you're the only one pushing, and saves you the day someone else isn't.
 
 ### Q15. What is autostash and how does it help during rebase?
@@ -3536,6 +5264,84 @@ A plain rebase **flattens** history — it replays individual commits and discar
 
 ```bash
 git rebase --rebase-merges main
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 326" role="img" aria-label="A plain rebase flattens the merge into a line; --rebase-merges recreates the merge on the new base" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rebasing a branch that contains a merge</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before: main is at B</text>
+  <circle cx="30" cy="62" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="30" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="90" cy="62" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="75.0,62.0 54.0,62.0"/>
+  <path d="M47.0,62.0L54.0,58.0L54.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="90" cy="104" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X</text>
+  <circle cx="150" cy="104" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="150" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Y</text>
+  <circle cx="150" cy="142" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="150" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S</text>
+  <circle cx="210" cy="104" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="210" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="77.7,95.4 49.7,75.8"/>
+  <path d="M43.9,71.7L52.0,72.5L47.4,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="135.0,104.0 114.0,104.0"/>
+  <path d="M107.0,104.0L114.0,100.0L114.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="137.3,134.0 110.3,116.8"/>
+  <path d="M104.4,113.1L112.4,113.5L108.1,120.2Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="195.0,104.0 174.0,104.0"/>
+  <path d="M167.0,104.0L174.0,100.0L174.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="197.3,112.0 170.3,129.2"/>
+  <path d="M164.4,132.9L168.1,125.8L172.4,132.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="246" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">M merged S into Y</text>
+  <text x="14" y="182" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git rebase main</text>
+  <circle cx="30" cy="206" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="30" y="210.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="90" cy="206" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="210.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="75.0,206.0 54.0,206.0"/>
+  <path d="M47.0,206.0L54.0,202.0L54.0,210.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="150" cy="206" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="150" y="210.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X'</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="135.0,206.0 114.0,206.0"/>
+  <path d="M107.0,206.0L114.0,202.0L114.0,210.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="210" cy="206" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="210" y="210.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Y'</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="195.0,206.0 174.0,206.0"/>
+  <path d="M167.0,206.0L174.0,202.0L174.0,210.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="270" cy="206" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="270" y="210.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S'</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="255.0,206.0 234.0,206.0"/>
+  <path d="M227.0,206.0L234.0,202.0L234.0,210.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="294" y="210" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no merge left</text>
+  <text x="14" y="246" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git rebase --rebase-merges main</text>
+  <circle cx="30" cy="270" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="30" y="274.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="90" cy="270" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="274.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="75.0,270.0 54.0,270.0"/>
+  <path d="M47.0,270.0L54.0,266.0L54.0,274.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="150" cy="270" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="150" y="274.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">X'</text>
+  <circle cx="210" cy="270" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="210" y="274.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Y'</text>
+  <circle cx="210" cy="308" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="210" y="312.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S'</text>
+  <circle cx="270" cy="270" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="270" y="274.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M'</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="135.0,270.0 114.0,270.0"/>
+  <path d="M107.0,270.0L114.0,266.0L114.0,274.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="195.0,270.0 174.0,270.0"/>
+  <path d="M167.0,270.0L174.0,266.0L174.0,274.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="197.3,300.0 170.3,282.8"/>
+  <path d="M164.4,279.1L172.4,279.5L168.1,286.2Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="255.0,270.0 234.0,270.0"/>
+  <path d="M227.0,270.0L234.0,266.0L234.0,274.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="257.3,278.0 230.3,295.2"/>
+  <path d="M224.4,298.9L228.1,291.8L232.4,298.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="294" y="274" text-anchor="start" font-size="11.5" fill="var(--accent)">merge kept</text>
+</svg>
 ```
 
 This recreates the merge commits as part of the replay, keeping the branching shape intact rather than linearizing everything into a single line. It's the modern replacement for the old `--preserve-merges` (now removed). Most of the time you *want* the flattening — linear history is easier to read and bisect — so reach for `--rebase-merges` only when the merge structure is meaningful and worth keeping.
@@ -3699,9 +5505,47 @@ git cherry-pick a1b2c3d      # apply that fix onto the release branch
 
 ```
 main:     A---B---C---D        (D = the bug fix)
-release:  A---E---F            
-                   \
-                    F---D'     (D' = cherry-picked copy of D, new SHA)
+release:  A---E---F---D'       (D' = cherry-picked copy of D, new SHA)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 210" role="img" aria-label="Commit D on main is copied onto the release branch as a new commit D prime" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cherry-pick copies one commit's change</text>
+  <circle cx="100" cy="66" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="100" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="165" cy="66" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="165" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,66.0 124.0,66.0"/>
+  <path d="M117.0,66.0L124.0,62.0L124.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="230" cy="66" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="230" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="215.0,66.0 189.0,66.0"/>
+  <path d="M182.0,66.0L189.0,62.0L189.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="300" cy="66" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="300" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="285.0,66.0 254.0,66.0"/>
+  <path d="M247.0,66.0L254.0,62.0L254.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="165" cy="142" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="165" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="155.3,130.6 115.6,84.2"/>
+  <path d="M111.0,78.9L118.6,81.6L112.6,86.8Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="230" cy="142" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="230" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="215.0,142.0 189.0,142.0"/>
+  <path d="M182.0,142.0L189.0,138.0L189.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="300" cy="142" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="300" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D'</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="285.0,142.0 254.0,142.0"/>
+  <path d="M247.0,142.0L254.0,138.0L254.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="300.0,82.0 300.0,118.0"/>
+  <path d="M300.0,125.0L296.0,118.0L304.0,118.0Z" fill="var(--accent)"/>
+  <text x="14" y="70" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <text x="14" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">release/1.4</text>
+  <text x="308" y="107" text-anchor="start" font-size="11.5" fill="var(--accent)">same change</text>
+  <text x="300" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the bug fix</text>
+  <text x="300" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new SHA, new parent</text>
+  <text x="200" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only D's change is applied. B and C stay behind on main.</text>
+</svg>
 ```
 
 Common use cases:
@@ -3732,6 +5576,34 @@ git cherry-pick A^..B            # include A itself in the range
 - **`-n`** (`--no-commit`) applies the diff to your working tree and index but stops before committing, so you can combine several picks or tweak them into one commit.
 - **Ranges** let you transplant a sequence of commits at once. `A..B` is exclusive of `A` (Git's usual range semantics); use `A^..B` when you want `A` included too.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 206" role="img" aria-label="A..B leaves out A, while A^..B includes it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Which commits a range picks</text>
+  <circle cx="70" cy="56" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="70" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">…</text>
+  <circle cx="160" cy="56" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="160" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="145.0,56.0 94.0,56.0"/>
+  <path d="M87.0,56.0L94.0,52.0L94.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="250" cy="56" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="250" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="235.0,56.0 184.0,56.0"/>
+  <path d="M177.0,56.0L184.0,52.0L184.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="340" cy="56" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="340" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="325.0,56.0 274.0,56.0"/>
+  <path d="M267.0,56.0L274.0,52.0L274.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="228" y="90" width="134" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="295.0" y="109.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">picks M, B</text>
+  <text x="216" y="109" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">A..B</text>
+  <rect x="138" y="134" width="224" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="250.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">picks A, M, B</text>
+  <text x="126" y="153" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">A^..B</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The start of a range is left out, so A^..B starts one</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">commit earlier to include A.</text>
+</svg>
+```
+
 ### Q4. A cherry-pick hit a conflict. How do I handle it?
 
 Same rhythm as any conflict-producing operation — cherry-pick applies a diff, and if the target code has drifted, it conflicts:
@@ -3748,7 +5620,7 @@ git cherry-pick --abort    # give up, restore pre-pick state
 git cherry-pick --skip     # skip this commit (relevant mid-range)
 ```
 
-You resolve exactly as you would a merge conflict, then `--add` and `--continue`. If you're picking a range and one commit conflicts irreparably, `--skip` moves past it. `--abort` cleanly rewinds everything.
+You resolve exactly as you would a merge conflict, then `git add` and `--continue`. If you're picking a range and one commit conflicts irreparably, `--skip` moves past it. `--abort` cleanly rewinds everything.
 
 ### Q5. What is `git bisect` and how does it work?
 
@@ -3766,6 +5638,54 @@ git bisect bad                 # this one's broken → bug is older/here
 # ... converges ...
 # "abc123 is the first bad commit"
 git bisect reset               # return to where you started
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Sixteen candidate commits narrow to one in four tests, each test at the midpoint" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git bisect: each test halves the range</text>
+  <rect x="14" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="33" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="52" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="71" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="90" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="109" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="128" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="147" y="38" width="16" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="166" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="185" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="204" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="223" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="242" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="261" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="280" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="299" y="38" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <text x="324" y="55" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1: good</text>
+  <rect x="166" y="74" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="185" y="74" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="204" y="74" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="223" y="74" width="16" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="242" y="74" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="261" y="74" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="280" y="74" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="299" y="74" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="231" y="91" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <text x="324" y="91" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">2: bad</text>
+  <rect x="166" y="110" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="185" y="110" width="16" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="204" y="110" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="223" y="110" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="193" y="127" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <text x="324" y="127" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">3: good</text>
+  <rect x="204" y="146" width="16" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="223" y="146" width="16" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="212" y="163" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">T</text>
+  <text x="324" y="163" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">4: bad</text>
+  <rect x="204" y="182" width="16" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="191" y="199" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">first bad commit</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">T is the commit tested. Good: look later. Bad: look earlier.</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">16 commits take 4 tests; 1000 take about 10.</text>
+</svg>
 ```
 
 Over 1000 commits, bisect finds the culprit in ~10 tests. Each step you just answer "does the bug exist here?" and Git narrows the range until one commit remains — the one that flipped good to bad.
@@ -3848,6 +5768,37 @@ git log -G "process.*Payment"             # commits whose diff matches this REGE
 - **`-S <string>`** finds commits where the number of occurrences of the string changed — i.e. where it was **added or removed**. Perfect for "when did this function first appear?" or "which commit deleted this config key?".
 - **`-G <regex>`** finds commits whose diff *contains* a line matching the regex (broader — catches modifications, not just add/remove).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" role="img" aria-label="Minus S finds commits that add or remove the string; minus G also finds a commit that edits its line" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The pickaxe: -S counts, -G matches the diff</text>
+  <text x="312" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-S</text>
+  <text x="364" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-G</text>
+  <rect x="14" y="52" width="270" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="24" y="71" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">adds</text>
+  <text x="84" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">processPayment(a)</text>
+  <rect x="290" y="52" width="44" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="312.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">found</text>
+  <rect x="342" y="52" width="44" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="364.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">found</text>
+  <rect x="14" y="90" width="270" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="24" y="109" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">edits</text>
+  <text x="84" y="109" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">processPayment(a, b)</text>
+  <rect x="290" y="90" width="44" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="312.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="342" y="90" width="44" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="364.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">found</text>
+  <rect x="14" y="128" width="270" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="24" y="147" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">deletes</text>
+  <text x="84" y="147" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the whole line</text>
+  <rect x="290" y="128" width="44" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="312.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">found</text>
+  <rect x="342" y="128" width="44" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="364.0" y="147.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">found</text>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The edit leaves the count of processPayment unchanged,</text>
+  <text x="200" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so -S skips it. -G only needs a changed line to match.</text>
+</svg>
+```
+
 Contrast with `git log --grep="fix payment"`, which searches commit *messages*. Pickaxe searches the code itself — the tool for tracing the life and death of a specific line.
 
 ### Q11. How do I trace the entire history of a single function?
@@ -3866,10 +5817,40 @@ The `:funcname:file` form uses Git's function-detection to track a named functio
 ```bash
 git diff --stat                    # summary: files changed, insertions/deletions
 git diff --word-diff               # highlight changed WORDS, not whole lines
-git diff main..feature             # what feature changed relative to main
+git diff main..feature             # tip vs tip: also shows main's newer work, reversed
 git diff main...feature            # changes on feature since it diverged (from merge-base)
 git diff HEAD~3 HEAD -- app.js     # one file across a range
 git range-diff main old-feature new-feature   # compare two versions of a branch
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Two dots compares the branch tips; three dots compares the merge-base with the feature tip" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two dots or three in git diff</text>
+  <circle cx="90" cy="98" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="90" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">O</text>
+  <circle cx="200" cy="60" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="185.8,64.9 112.7,90.2"/>
+  <path d="M106.1,92.4L111.4,86.4L114.0,93.9Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="200" cy="136" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="140.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="185.8,131.1 112.7,105.8"/>
+  <path d="M106.1,103.6L114.0,102.1L111.4,109.6Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="38" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <text x="200" y="168" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">feature</text>
+  <text x="68" y="102" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">merge-base</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="224.0,60.0 240.0,60.0 240.0,136.0 224.0,136.0"/>
+  <path d="M217.0,136.0L224.0,132.0L224.0,140.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M217.0,60.0L224.0,56.0L224.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="250" y="94" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main..feature</text>
+  <text x="250" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">tip against tip</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="90.0,122.0 90.0,144.0 176.0,144.0"/>
+  <path d="M183.0,144.0L176.0,148.0L176.0,140.0Z" fill="var(--accent)"/>
+  <path d="M90.0,115.0L94.0,122.0L86.0,122.0Z" fill="var(--accent)"/>
+  <text x="40" y="162" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">main...feature</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two dots also shows main's newer work, as if undone.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Three dots shows only what feature changed since it split.</text>
+</svg>
 ```
 
 The standout is **`git range-diff`**: after you rebase or amend a branch, it compares the *old* series of commits against the *new* series, commit-by-commit, showing what actually changed between the two versions. Indispensable when a reviewer asks "what did you change since my last review?" on a force-pushed PR — it answers precisely, ignoring the noise of the rebase itself. `--word-diff` is great for prose/config where line-diffs are too coarse.
@@ -4054,6 +6035,42 @@ Git performs a **3-way merge**: it compares your branch (**ours**) and the incom
         D---E---F   main (ours)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" role="img" aria-label="A region changed on one side is taken automatically; a region changed on both sides is a conflict" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A 3-way merge, region by region</text>
+  <text x="56" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ours</text>
+  <text x="150" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Base</text>
+  <text x="244" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Theirs</text>
+  <text x="338" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Result</text>
+  <rect x="14" y="52" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">changed</text>
+  <rect x="108" y="52" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="150.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">original</text>
+  <rect x="202" y="52" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="244.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same</text>
+  <rect x="296" y="52" width="88" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">take ours</text>
+  <rect x="14" y="92" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="111.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same</text>
+  <rect x="108" y="92" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="150.0" y="111.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">original</text>
+  <rect x="202" y="92" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="244.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">changed</text>
+  <rect x="296" y="92" width="88" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="111.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">take theirs</text>
+  <rect x="14" y="132" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="151.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">changed</text>
+  <rect x="108" y="132" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="150.0" y="151.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">original</text>
+  <rect x="202" y="132" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="244.0" y="151.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">changed</text>
+  <rect x="296" y="132" width="88" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.0" y="151.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">conflict</text>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Base is the most recent common ancestor of the branches.</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two different changes to one region need your decision.</text>
+</svg>
+```
+
 Git auto-merges every non-overlapping change. A conflict is specifically the *overlap* — the same lines edited on both branches in incompatible ways. Beyond content overlaps, conflicts also arise from **add/add** (both branches created the same file differently), **modify/delete** (one side edited a file the other deleted), and **rename** clashes. The mental takeaway: conflicts mark exactly the spots where automatic reasoning is impossible — everything else Git handles silently.
 
 ### Q2. How do I read conflict markers?
@@ -4086,6 +6103,36 @@ const timeout = 1000;
 =======
 const timeout = 5000;
 >>>>>>> feature/login
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Both sides changed the timeout from the base value 1000, ours to 3000 and theirs to 5000" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The base section shows each side's intent</text>
+  <rect x="14" y="30" width="180" height="158" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="20" y="75" width="168" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="28" y="48.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</text>
+  <text x="28" y="69.5" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">timeout = 3000</text>
+  <text x="28" y="91.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">||||||| base</text>
+  <text x="28" y="112.5" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">timeout = 1000</text>
+  <text x="28" y="134.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">=======</text>
+  <text x="28" y="155.5" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">timeout = 5000</text>
+  <text x="28" y="177.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/login</text>
+  <rect x="280" y="92" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="325.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1000</text>
+  <rect x="280" y="36" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3000</text>
+  <rect x="280" y="148" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5000</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="325.0,92.0 325.0,71.0"/>
+  <path d="M325.0,64.0L329.0,71.0L321.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="325.0,120.0 325.0,141.0"/>
+  <path d="M325.0,148.0L321.0,141.0L329.0,141.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="270" y="54" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">ours</text>
+  <text x="270" y="110" text-anchor="end" font-size="11.5" fill="var(--accent)">base</text>
+  <text x="270" y="166" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">theirs</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The default markers show only 3000 and 5000.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With the base you can see that both sides raised it.</text>
+</svg>
 ```
 
 Now you can see the **intent** of each side: the base was `1000`; ours raised it to `3000`, theirs to `5000`. That context is hugely clarifying — you understand *what each side was trying to do* rather than guessing from two bare values. Enable it:
@@ -4137,6 +6184,34 @@ This is the single most confused point in Git, and a favorite interview trap:
 | During a **merge** | your current branch | the branch you're merging in |
 | During a **rebase** | the branch you're rebasing **onto** | your commits being replayed |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 216" role="img" aria-label="In a merge ours is your branch; in a rebase ours is the branch you rebase onto and theirs is your work" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ours and theirs swap in a rebase</text>
+  <text x="100" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git merge main</text>
+  <text x="300" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git rebase main</text>
+  <text x="42" y="78" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ours</text>
+  <text x="42" y="126" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">theirs</text>
+  <rect x="76" y="58" width="112" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="132.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">your branch</text>
+  <rect x="76" y="106" width="112" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="132.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="132.0,106.0 132.0,97.0"/>
+  <path d="M132.0,90.0L136.0,97.0L128.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="242" y="78" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ours</text>
+  <text x="242" y="126" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">theirs</text>
+  <rect x="276" y="58" width="112" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <rect x="276" y="106" width="112" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="332.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">your commits</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="332.0,106.0 332.0,97.0"/>
+  <path d="M332.0,90.0L336.0,97.0L328.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="132" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">merged into yours</text>
+  <text x="332" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">replayed onto main</text>
+  <text x="200" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Highlighted: your own work. In a rebase, checkout --ours</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">keeps main's version and discards yours.</text>
+</svg>
+```
+
 Why it flips: a **merge** keeps you on your branch and pulls the other in — so "ours" is naturally yours. A **rebase** replays *your* commits on top of the target branch. Under the hood Git checks out the target and re-applies your commits as if they were the incoming changes — so "ours" becomes the *target* branch, and "theirs" becomes *your own* work.
 
 Practical consequence: during `git rebase main`, if you reflexively run `git checkout --ours <file>` thinking "keep my changes", you'll actually keep *main's* version and **discard your own**. Always pause and remember which operation you're in.
@@ -4156,6 +6231,44 @@ git add package-lock.json
 
 ```bash
 git merge -X theirs feature/login    # on conflicts, prefer theirs; keep both elsewhere
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" role="img" aria-label="Checkout theirs loses an edit only you made; merge -X theirs keeps it and takes theirs only where both changed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">--theirs takes the file, -X theirs the hunks</text>
+  <text x="55.0" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ours</text>
+  <text x="145.0" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Theirs</text>
+  <text x="239.0" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">checkout</text>
+  <text x="239.0" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">--theirs</text>
+  <text x="339.0" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">merge</text>
+  <text x="339.0" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-X theirs</text>
+  <rect x="14" y="64" width="82" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="55.0" y="83.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">my edit</text>
+  <rect x="104" y="64" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="145.0" y="83.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">original</text>
+  <rect x="194" y="64" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="239.0" y="83.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">original</text>
+  <rect x="292" y="64" width="94" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="339.0" y="83.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">my edit</text>
+  <rect x="14" y="102" width="82" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="55.0" y="121.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">my edit</text>
+  <rect x="104" y="102" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="145.0" y="121.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">their edit</text>
+  <rect x="194" y="102" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="239.0" y="121.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">their edit</text>
+  <rect x="292" y="102" width="94" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="339.0" y="121.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">their edit</text>
+  <rect x="14" y="140" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="55.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">original</text>
+  <rect x="104" y="140" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="145.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">their edit</text>
+  <rect x="194" y="140" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="239.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">their edit</text>
+  <rect x="292" y="140" width="94" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="339.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">their edit</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Row 1 never conflicted, yet checkout --theirs drops it.</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Row 2 is the real clash: both commands drop your side.</text>
+</svg>
 ```
 
 The danger: both **silently discard** the losing side's changes. `checkout --theirs` throws away *all* of your edits to that file, not just the conflicting lines — easy to lose work you didn't mean to. They're safe for files where one side is authoritative (regenerated lockfiles, generated code) but reckless for hand-written logic, where you should resolve by hand. And remember the ours/theirs flip if you're mid-rebase.
@@ -4208,7 +6321,7 @@ git rm app.js              # honor the deletion, or
 git add app.js             # keep your modified version
 ```
 
-These structural conflicts don't have `<<<<<<<` markers inside a file — Git reports them in `git status` and you resolve by choosing to `git add` (keep) or `git rm` (delete) the path.
+Apart from add/add, which gets `<<<<<<<` markers in a text file like a content conflict, these structural conflicts usually have no markers inside a file — Git reports them in `git status` and you resolve by choosing to `git add` (keep) or `git rm` (delete) the path.
 
 ### Q10. How do I reduce the number and pain of merge conflicts?
 
@@ -4246,6 +6359,31 @@ Classic example: on your branch you rename a function `getUser` → `fetchUser` 
 your branch:   renamed getUser → fetchUser everywhere
 their branch:  added a new getUser() call
 merge result:  clean merge, but getUser() is now undefined → broken
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="One branch renames getUser, the other adds a new call to it, and the merge is clean but the call is undefined" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A clean merge that is still broken</text>
+  <rect x="14" y="34" width="176" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="54.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your branch</text>
+  <text x="102.0" y="70.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">getUser → fetchUser</text>
+  <rect x="210" y="34" width="176" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="54.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Their branch</text>
+  <text x="298.0" y="70.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">adds a call to getUser()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,80.0 102.0,103.0"/>
+  <path d="M102.0,110.0L98.0,103.0L106.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="298.0,80.0 298.0,103.0"/>
+  <path d="M298.0,110.0L294.0,103.0L302.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="60" y="110" width="280" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="128.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Merge: different lines, no conflict</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,138.0 200.0,153.0"/>
+  <path d="M200.0,160.0L196.0,153.0L204.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="60" y="160" width="280" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="180.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Result calls getUser()</text>
+  <text x="200.0" y="196.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">but only fetchUser() exists</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Git compares lines, not meaning.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The compiler and the tests are what catch this.</text>
+</svg>
 ```
 
 Git can't catch this because it only reasons about lines. The defense is **your test suite and compiler** — run them after every merge. This is *the* reason "it merged cleanly" never means "it works". Tests catch what merge can't.
@@ -4429,6 +6567,42 @@ git checkout -b release/1.4.0          # stabilise
 git checkout main && git merge release/1.4.0 && git tag v1.4.0
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="Feature branches join develop; release and hotfix branches are merged to both main and develop" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GitFlow: two long-lived branches</text>
+  <text x="10" y="60" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">main</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="84.0,56.0 392.0,56.0"/>
+  <text x="10" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">hotfix/*</text>
+  <text x="10" y="148" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">release/*</text>
+  <text x="10" y="192" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">develop</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="84.0,188.0 392.0,188.0"/>
+  <text x="10" y="236" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">feature/*</text>
+  <rect x="106" y="221" width="50" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,188.0 94.0,232.0 99.0,232.0"/>
+  <path d="M106.0,232.0L99.0,236.0L99.0,228.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="156.0,232.0 168.0,232.0 168.0,195.0"/>
+  <path d="M168.0,188.0L172.0,195.0L164.0,195.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="200" y="133" width="40" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="186.0,188.0 186.0,144.0 193.0,144.0"/>
+  <path d="M200.0,144.0L193.0,148.0L193.0,140.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,144.0 254.0,144.0 254.0,63.0"/>
+  <path d="M254.0,56.0L258.0,63.0L250.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="228.0,155.0 228.0,181.0"/>
+  <path d="M228.0,188.0L224.0,181.0L232.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="306" y="89" width="40" height="22" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="292.0,56.0 292.0,100.0 299.0,100.0"/>
+  <path d="M306.0,100.0L299.0,104.0L299.0,96.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="346.0,100.0 360.0,100.0 360.0,63.0"/>
+  <path d="M360.0,56.0L364.0,63.0L356.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="334.0,111.0 334.0,181.0"/>
+  <path d="M334.0,188.0L330.0,181.0L338.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="254" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tagged release</text>
+  <text x="360" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tagged</text>
+  <text x="200" y="268" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Features leave and rejoin develop. Release and hotfix</text>
+  <text x="200" y="285" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">branches each merge into both main and develop.</text>
+</svg>
+```
+
 **When it fits**: scheduled/versioned releases, multiple versions in support at once, or a shippable product (installers, mobile with slow review) where you genuinely need a stabilisation window. **Why it's fallen out of favour**: for continuous web delivery the ceremony is overhead — `develop` drifts from `main`, release branches rot, and the constant double-merging is friction. Its own author later noted it was never meant for continuous-delivery web apps.
 
 ### Q3. Explain GitHub Flow and why it suits continuous deployment.
@@ -4496,6 +6670,44 @@ else:
 
 Because the new code is *off* by default, you can **merge it to `main` while it's still incomplete** ("ship dark") without exposing it to users. This breaks the assumption that "merged = released": merge is now a code-integration event, release is a separate flag-flip.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Code is merged to main switched off, then a flag exposes it to more users step by step" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Merging and releasing become two events</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Merge: code reaches main, flag off</text>
+  <rect x="14" y="50" width="104" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">merge part 1</text>
+  <rect x="142" y="50" width="104" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="194.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">merge part 2</text>
+  <rect x="270" y="50" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">feature finished</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,64.0 135.0,64.0"/>
+  <path d="M142.0,64.0L135.0,68.0L135.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,64.0 263.0,64.0"/>
+  <path d="M270.0,64.0L263.0,68.0L263.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="328.0,78.0 328.0,97.0 54.0,97.0 54.0,123.0"/>
+  <path d="M54.0,130.0L50.0,123.0L58.0,123.0Z" fill="var(--accent)"/>
+  <text x="74" y="119" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Release: flip the flag</text>
+  <rect x="14" y="130" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="148.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">off for all</text>
+  <rect x="142" y="130" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="172.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1%</text>
+  <rect x="234" y="130" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="264.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">10%</text>
+  <rect x="326" y="130" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="356.0" y="148.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100%</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="94.0,144.0 135.0,144.0"/>
+  <path d="M142.0,144.0L135.0,148.0L135.0,140.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="202.0,144.0 227.0,144.0"/>
+  <path d="M234.0,144.0L227.0,148.0L227.0,140.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="294.0,144.0 319.0,144.0"/>
+  <path d="M326.0,144.0L319.0,148.0L319.0,140.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="356.0,158.0 356.0,176.0 54.0,176.0 54.0,165.0"/>
+  <path d="M54.0,158.0L58.0,165.0L50.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kill switch: flip it back, no redeploy</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Remove the flag once the feature is fully rolled out.</text>
+</svg>
+```
+
 That decoupling is what makes trunk-based development work at scale — a half-built feature can live on trunk safely, so nobody needs a long-lived branch. It also gives you **progressive rollout** (enable for 1% → 10% → 100%), instant **kill-switch** rollback (flip the flag, no redeploy), and A/B testing. The cost is flag hygiene: flags are tech debt and must be removed once a feature is fully rolled out, or the codebase fills with dead conditionals.
 
 ### Q8. How do release branches and maintaining old versions work?
@@ -4509,6 +6721,40 @@ git tag v2.3.0
 git checkout release/2.3
 git cherry-pick <sha-of-fix-on-main>
 git tag v2.3.1
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A fix lands on main and is cherry-picked onto the release branch, which is tagged v2.3.1" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fix on main first, then backport</text>
+  <circle cx="110" cy="66" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="110" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="180" cy="66" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,66.0 134.0,66.0"/>
+  <path d="M127.0,66.0L134.0,62.0L134.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="250" cy="66" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="250" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="235.0,66.0 204.0,66.0"/>
+  <path d="M197.0,66.0L204.0,62.0L204.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="320" cy="66" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="320" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,66.0 274.0,66.0"/>
+  <path d="M267.0,66.0L274.0,62.0L274.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="320" cy="142" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="320" y="146.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F'</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="305.0,142.0 110.0,142.0 110.0,90.0"/>
+  <path d="M110.0,83.0L114.0,90.0L106.0,90.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="320.0,82.0 320.0,118.0"/>
+  <path d="M320.0,125.0L316.0,118.0L324.0,118.0Z" fill="var(--accent)"/>
+  <text x="312" y="110" text-anchor="end" font-size="11.5" fill="var(--accent)">cherry-pick</text>
+  <text x="10" y="70" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <text x="10" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">release/2.3</text>
+  <text x="320" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the fix</text>
+  <text x="110" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tag v2.3.0</text>
+  <text x="320" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tag v2.3.1</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The release gets the fix but not B or C, and main</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">keeps the fix when the release branch is retired.</text>
+</svg>
 ```
 
 You need this when you **support multiple versions at once** — e.g. customers on 2.3 who can't upgrade to 3.0 yet still need security patches. The pattern is **fix-forward, then backport**: land the fix on `main` first, then `cherry-pick` it onto each supported release branch, so nothing is lost when those branches are eventually retired. Teams doing pure continuous deployment of a single web app usually *don't* need release branches at all — there's only ever one live version.
@@ -4543,6 +6789,39 @@ git clone git@github.com:alice/acme.git
 git remote add upstream git@github.com:acme/acme.git
 git checkout -b fix/typo
 git push origin fix/typo          # origin = your fork
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="You clone your fork, push to it, open a pull request to upstream, and fetch from upstream to stay current" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fork workflow: three copies of the repo</text>
+  <rect x="14" y="40" width="130" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">upstream</text>
+  <text x="79.0" y="76.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the main repo</text>
+  <rect x="256" y="40" width="130" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="321.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">origin</text>
+  <text x="321.0" y="76.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">your fork</text>
+  <rect x="130" y="160" width="140" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="180.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">your clone</text>
+  <text x="200.0" y="196.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">on your machine</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="144.0,54.0 249.0,54.0"/>
+  <path d="M256.0,54.0L249.0,58.0L249.0,50.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="47" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. fork</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="256.0,74.0 151.0,74.0"/>
+  <path d="M144.0,74.0L151.0,70.0L151.0,78.0Z" fill="var(--accent)"/>
+  <text x="200" y="91" text-anchor="middle" font-size="11.5" fill="var(--accent)">4. pull request</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,86.0 290.0,130.0 230.0,130.0 230.0,153.0"/>
+  <path d="M230.0,160.0L226.0,153.0L234.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="236" y="122" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">2. clone</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="270.0,183.0 350.0,183.0 350.0,93.0"/>
+  <path d="M350.0,86.0L354.0,93.0L346.0,93.0Z" fill="var(--accent)"/>
+  <text x="342" y="199" text-anchor="end" font-size="11.5" fill="var(--accent)">3. push</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,86.0 70.0,183.0 123.0,183.0"/>
+  <path d="M130.0,183.0L123.0,187.0L123.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="78" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fetch, to</text>
+  <text x="78" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stay current</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">You usually cannot push to upstream, so maintainers</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">review every change before it touches the main repo.</text>
+</svg>
 ```
 
 Keeping the fork current is the recurring chore — sync from upstream regularly to avoid drift:
@@ -4584,6 +6863,45 @@ Two ways to get code from dev to prod:
 
 - **Environment branches**: `staging` and `production` branches; you *merge code* forward to deploy. Simple to visualise but the environments can diverge, and you're rebuilding per branch — the thing tested in staging isn't bit-for-bit the thing in prod.
 - **Artifact promotion**: build **one** immutable artifact (container image, bundle) once, then **promote that same artifact** through environments via config. What you tested is exactly what ships.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Environment branches build separately for each environment; artifact promotion sends one build through all of them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rebuild per branch, or promote one build</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Environment branches</text>
+  <rect x="60" y="52" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">staging</text>
+  <rect x="60" y="94" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="105.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">own build</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,78.0 105.0,87.0"/>
+  <path d="M105.0,94.0L101.0,87.0L109.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="250" y="52" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="295.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">production</text>
+  <rect x="250" y="94" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="295.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">own build</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="295.0,78.0 295.0,87.0"/>
+  <path d="M295.0,94.0L291.0,87.0L299.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,65.0 243.0,65.0"/>
+  <path d="M250.0,65.0L243.0,69.0L243.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">merge</text>
+  <text x="200" y="111" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not identical</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,134.0 386.0,134.0"/>
+  <text x="14" y="156" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Artifact promotion</text>
+  <rect x="14" y="168" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="64.0" y="187.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">build once</text>
+  <rect x="155" y="168" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="187.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">staging</text>
+  <rect x="296" y="168" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="187.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">production</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="114.0,183.0 148.0,183.0"/>
+  <path d="M155.0,183.0L148.0,187.0L148.0,179.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="245.0,183.0 289.0,183.0"/>
+  <path d="M296.0,183.0L289.0,187.0L289.0,179.0Z" fill="var(--accent)"/>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+ its config</text>
+  <text x="341" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+ its config</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With promotion, what you tested is exactly what ships.</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only the configuration differs between environments.</text>
+</svg>
+```
 
 Modern CD strongly prefers **artifact promotion**: "build once, deploy many", with environment differences expressed as configuration, not as divergent branches. Environment branches (the GitLab Flow style) are a reasonable stepping stone, but the moment you care about "is prod running exactly what we tested?", promote a single build artifact instead of merging between branches.
 
@@ -4750,6 +7068,42 @@ git push -u origin feature/webhooks     # push the branch
 6. **Delete the branch** — it's short-lived; its job is done.
 7. Optionally the merge triggers **deploy** (continuous deployment).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Open, CI, review with a loop back for changes, approve, merge, delete the branch" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The life of a pull request</text>
+  <rect x="14" y="40" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Open PR</text>
+  <rect x="150" y="40" width="100" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CI runs</text>
+  <rect x="286" y="40" width="100" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Review</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,56.0 143.0,56.0"/>
+  <path d="M150.0,56.0L143.0,60.0L143.0,52.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,56.0 279.0,56.0"/>
+  <path d="M286.0,56.0L279.0,60.0L279.0,52.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="310.0,72.0 310.0,104.0 200.0,104.0 200.0,79.0"/>
+  <path d="M200.0,72.0L204.0,79.0L196.0,79.0Z" fill="var(--accent)"/>
+  <text x="255" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">push changes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="350.0,72.0 350.0,133.0"/>
+  <path d="M350.0,140.0L346.0,133.0L354.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="286" y="140" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Approve</text>
+  <rect x="150" y="140" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Merge</text>
+  <rect x="14" y="140" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Delete branch</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="286.0,156.0 257.0,156.0"/>
+  <path d="M250.0,156.0L257.0,152.0L257.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,156.0 121.0,156.0"/>
+  <path d="M114.0,156.0L121.0,152.0L121.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,172.0 200.0,189.0"/>
+  <path d="M200.0,196.0L196.0,189.0L204.0,189.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="194" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">may trigger a deploy</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every push runs CI again. Merging waits for green</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">checks and for the required reviewers to sign off.</text>
+</svg>
+```
+
 The whole loop should be *fast and small*: a tight PR moves through this in hours, not days, which is why keeping branches short matters.
 
 ### Q3. Fork-and-PR vs shared-repo branches — when do you use each?
@@ -4809,10 +7163,10 @@ These are what actually *enforce* your branching strategy and connect it to CI �
 
 ```
 # path            owners
+*                 @acme/maintainers   # fallback
 *.tsx             @acme/frontend
 /infra/           @acme/platform
 /payments/        @alice @bob
-*                 @acme/maintainers   # fallback
 ```
 
 It solves two problems: **routing** (the right experts see changes to their area automatically) and **governance** (critical directories can't be changed without their owners' sign-off). Later matches override earlier ones, so order matters. It's the standard way large teams keep review load targeted instead of spamming everyone on every PR.
@@ -4877,6 +7231,35 @@ main ── PR1 (branch A) ── PR2 (branch B on A) ── PR3 (branch C on B)
 
 Instead of one giant PR, you split a large feature into a sequence of small, individually reviewable PRs where each depends on the one below it. PR1 targets `main`, PR2 targets `branch A`, PR3 targets `branch B`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Three branches built on each other, each opened as a small pull request against the branch below" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stacked PRs: each targets the one below</text>
+  <rect x="14" y="172" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="191.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <rect x="14" y="128" width="110" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="69.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">branch A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="69.0,158.0 69.0,165.0"/>
+  <path d="M69.0,172.0L65.0,165.0L73.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="140" y="141" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">PR1 into main</text>
+  <text x="140" y="156" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reviews only the work in A</text>
+  <rect x="14" y="84" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">branch B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="69.0,114.0 69.0,121.0"/>
+  <path d="M69.0,128.0L65.0,121.0L73.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="140" y="97" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">PR2 into branch A</text>
+  <text x="140" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reviews only the work in B</text>
+  <rect x="14" y="40" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">branch C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="69.0,70.0 69.0,77.0"/>
+  <path d="M69.0,84.0L65.0,77.0L73.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="140" y="53" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">PR3 into branch B</text>
+  <text x="140" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reviews only the work in C</text>
+  <text x="318" y="141" text-anchor="start" font-size="11.5" fill="var(--accent)">merge first</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Reviewers see small layers. Merge from the bottom up:</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">after PR1 lands, rebase the rest of the stack onto main.</text>
+</svg>
+```
+
 They're useful when a change is genuinely large but you still want **small reviews** — reviewers approve each layer independently, and you merge bottom-up. The cost is coordination: when PR1 merges, you have to rebase the rest of the stack onto `main`. Tools like Graphite, `git-town`, or Gerrit's change chains automate the restacking. It's a power-user pattern to preserve reviewability without one unreviewable mega-PR.
 
 ### Q11. What is a merge queue and what problem does it solve?
@@ -4888,6 +7271,43 @@ The queue fixes it by taking approved PRs one at a time, **rebasing/testing each
 ```
 Queue: [PR-A] → test on latest main → merge
        [PR-B] → test on (main+A)    → merge
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Two pull requests each pass alone but break together; the queue tests the second on top of the first" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A merge queue tests what main will become</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Without a queue</text>
+  <rect x="14" y="50" width="170" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A passes on old main</text>
+  <rect x="14" y="82" width="170" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B passes on old main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="184.0,63.0 229.1,71.7"/>
+  <path d="M236.0,73.0L228.4,75.6L229.9,67.8Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="184.0,95.0 229.1,86.3"/>
+  <path d="M236.0,85.0L229.9,90.2L228.4,82.4Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="66" width="150" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="83.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main + A + B breaks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,122.0 386.0,122.0"/>
+  <text x="14" y="144" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">With a queue</text>
+  <rect x="14" y="152" width="170" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">test main + A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="184.0,165.0 229.0,165.0"/>
+  <path d="M236.0,165.0L229.0,169.0L229.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="159" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">pass</text>
+  <rect x="236" y="152" width="150" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">merge A</text>
+  <rect x="14" y="200" width="170" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="99.0" y="217.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">test main + A + B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,178.0 311.0,189.0 99.0,189.0 99.0,193.0"/>
+  <path d="M99.0,200.0L95.0,193.0L103.0,193.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="184.0,213.0 229.0,213.0"/>
+  <path d="M236.0,213.0L229.0,217.0L229.0,209.0Z" fill="var(--accent)"/>
+  <text x="208" y="207" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">fail</text>
+  <rect x="236" y="200" width="150" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="217.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B is kicked out</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each PR is tested on the latest main before it merges,</text>
+  <text x="200" y="263" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the clash shows up in the queue and not on main.</text>
+</svg>
 ```
 
 If a PR fails when tested against the updated `main`, it's kicked out instead of breaking `main`. This is essential on busy repos where many PRs merge per hour. It's a recap from the CI/CD world: the merge queue is how you keep continuous integration *actually* continuous without a broken trunk. The tradeoff is throughput — merges are serialised — which hosts mitigate by batching and testing several queued PRs together.
@@ -5110,6 +7530,40 @@ git push origin --tags        # push all local tags
 git push --follow-tags        # push branch + annotated tags reachable from it
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" role="img" aria-label="Three push commands and which kinds of tag each one sends to the remote" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Which tags does each push send?</text>
+  <text x="214" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">your</text>
+  <text x="214" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">branch</text>
+  <text x="282" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">annotated</text>
+  <text x="282" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tags</text>
+  <text x="354" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lightweight</text>
+  <text x="354" y="54" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tags</text>
+  <rect x="8" y="64" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git push</text>
+  <rect x="188" y="66" width="52" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="214.0" y="82.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sent</text>
+  <text x="282" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="354" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="8" y="100" width="172" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="94.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git push --follow-tags</text>
+  <rect x="188" y="102" width="52" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="214.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sent</text>
+  <rect x="256" y="102" width="52" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="282.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sent</text>
+  <text x="354" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="8" y="136" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git push origin --tags</text>
+  <text x="214" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="256" y="138" width="52" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="282.0" y="154.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sent</text>
+  <rect x="328" y="138" width="52" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="154.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sent</text>
+  <text x="200" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">--follow-tags sends annotated tags your commits reach.</text>
+  <text x="200" y="203" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One tag on its own: git push origin v1.2.0</text>
+</svg>
+```
+
 To delete a tag on the remote (deleting locally isn't enough):
 
 ```bash
@@ -5146,7 +7600,7 @@ Extensions:
 
 ```bash
 git tag -a v2.0.0-rc.1 -m "Release candidate"
-git tag --sort=-v:refname          # version-aware sort respects SemVer
+git -c versionsort.suffix=- tag --sort=-v:refname   # version-aware; the suffix setting orders rc before its final release
 ```
 
 The **`v`-prefix** (`v1.2.0`) is a widespread convention that makes version tags visually distinct and easy to match in tooling. SemVer's payoff is that consumers can reason about upgrade risk from the number alone — a patch bump is safe, a major bump means "read the migration guide".
@@ -5174,6 +7628,36 @@ v1.2.0-14-gabc1234
 ```
 
 Read that as: the nearest tag is `v1.2.0`, you are **14 commits** past it, and the current commit's short SHA is `abc1234` (the `g` prefix means "git"). If you're exactly on a tag, it just prints the tag name.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="The output v1.2.0-14-gabc1234 split into nearest tag, commits since it, and short SHA" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reading git describe</text>
+  <rect x="20" y="34" width="106" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v1.2.0</text>
+  <text x="141" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-</text>
+  <rect x="156" y="34" width="70" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="191.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">14</text>
+  <text x="241" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">-</text>
+  <rect x="256" y="34" width="124" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="318.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">gabc1234</text>
+  <text x="73" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nearest tag</text>
+  <text x="191" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">commits past it</text>
+  <text x="318" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">g, then short SHA</text>
+  <circle cx="73" cy="134" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="86.0,134.0 128.0,134.0"/>
+  <circle cx="134" cy="134" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,134.0 162.0,134.0"/>
+  <circle cx="168" cy="134" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="194" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">...</text>
+  <circle cx="222" cy="134" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="228.0,134.0 305.0,134.0"/>
+  <circle cx="318" cy="134" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="73" y="165" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tagged v1.2.0</text>
+  <text x="318" y="165" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">this build</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Exactly on a tag, it prints only the tag name.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Any build can be traced to its commit.</text>
+</svg>
+```
 
 Its main use is **build/version stamping**: CI embeds `git describe` output into a binary or `--version` string so any build — even an untagged dev build between releases — has a precise, traceable identifier. You can immediately tell how far a build is from a known release and exactly which commit it came from.
 
@@ -5206,7 +7690,7 @@ fix: correct rounding error      → PATCH bump
 feat!: drop Node 16 support      → MAJOR bump (the ! / BREAKING CHANGE)
 ```
 
-On merge to `main`, the tool scans commits since the last tag, computes the next SemVer number from the commit *types*, generates a changelog, creates the **annotated tag**, and publishes a **Release** — all without a human choosing the version. `feat` → minor, `fix` → patch, `BREAKING CHANGE`/`!` → major.
+On merge to `main`, the tool scans commits since the last tag, computes the next SemVer number from the commit *types*, generates a changelog, creates the **tag**, and publishes a **Release** — all without a human choosing the version. `feat` → minor, `fix` → patch, `BREAKING CHANGE`/`!` → major.
 
 This is a direct recap-tie to the CI/CD primer: the automation runs *in* the pipeline, so the version, tag, changelog, and release are a byproduct of merging well-formatted commits. The payoff is consistency (no human misjudges the bump) and traceability (every release maps to specific commits). The prerequisite is discipline: the whole thing only works if the team writes Conventional Commit messages.
 
@@ -5224,6 +7708,35 @@ on:
 
 So the flow is: merge to `main` → decide to release → create an annotated tag → **push the tag** → the tag-triggered pipeline builds, tests, signs, and publishes the artifacts / creates the Release. The tag is the **explicit release signal**, separate from the every-commit CI that runs on `main`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Merge, create a tag, push it; only the push starts the release pipeline" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The tag push is the release signal</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">On your machine</text>
+  <rect x="14" y="48" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pull merged main</text>
+  <rect x="14" y="104" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Create tag v1.2.0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,78.0 89.0,97.0"/>
+  <path d="M89.0,104.0L85.0,97.0L93.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="89.0,134.0 89.0,157.0"/>
+  <path d="M89.0,164.0L85.0,157.0L93.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="164" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="89.0" y="183.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Forgot to push it</text>
+  <text x="89" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing ships</text>
+  <text x="311" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CI, watching v* tags</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,119.0 229.0,119.0"/>
+  <path d="M236.0,119.0L229.0,123.0L229.0,115.0Z" fill="var(--accent)"/>
+  <text x="200" y="109" text-anchor="middle" font-size="11.5" fill="var(--accent)">push tag</text>
+  <rect x="236" y="48" width="150" height="146" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311" y="76" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Release pipeline</text>
+  <text x="311" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">build</text>
+  <text x="311" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">test</text>
+  <text x="311" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sign</text>
+  <text x="311" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">publish</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A plain git push does not send the tag, so CI never sees it.</text>
+</svg>
+```
+
 This is exactly why "tags don't push by default" is such a common gotcha here: if you tag locally but forget `git push origin v1.2.0`, the release pipeline never fires and nothing ships. In this model the tag is both a historical marker *and* the trigger — one action records the version and launches the release.
 
 ### Q13. Why must you never move a published tag?
@@ -5233,6 +7746,42 @@ Because a tag is a **promise that a name maps to an exact commit**, and people a
 - Teammates who fetched `v1.2.0` have one commit; if you retag it to a different commit, their `v1.2.0` and the remote's now silently disagree.
 - Build systems, package managers, and Docker images pinned to `v1.2.0` will pull *different code* than before — a reproducibility and security nightmare.
 - Anyone who verified a signed `v1.2.0` now has a tag whose meaning changed under them.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="After a tag is moved, a teammate's v1.2.0 and the remote's v1.2.0 name different commits" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Moving a published tag splits its meaning</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Teammate, fetched earlier</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,100.0 137.0,100.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="163.0,100.0 227.0,100.0"/>
+  <circle cx="60" cy="100" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="150" cy="100" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="150" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="240" cy="100" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="240" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="116" y="52" width="68" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="150.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v1.2.0</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="150.0,72.0 150.0,80.0"/>
+  <path d="M150.0,87.0L146.0,80.0L154.0,80.0Z" fill="var(--accent)"/>
+  <text x="272" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">builds B</text>
+  <text x="14" y="132" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Remote, after the move</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,190.0 137.0,190.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="163.0,190.0 227.0,190.0"/>
+  <circle cx="60" cy="190" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="150" cy="190" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="150" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="240" cy="190" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="240" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="206" y="142" width="68" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="240.0" y="156.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v1.2.0</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="240.0,162.0 240.0,170.0"/>
+  <path d="M240.0,177.0L236.0,170.0L244.0,170.0Z" fill="var(--accent)"/>
+  <text x="272" y="194" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">builds C</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same name, different code, and nobody is told.</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix a bad release with a new tag: v1.2.1.</text>
+</svg>
+```
 
 Git even resists it: a `git pull` won't fast-forward a moved tag; consumers must force-update, and many won't notice they need to. The correct fix for a bad release is **never retag** — cut a **new version** (`v1.2.1`) with the correction. The only defensible time to delete/replace a tag is within seconds of creating it, before anyone has fetched it. Once published, treat a tag as **immutable**. Tag protection rules can enforce this at the host level.
 
@@ -5274,6 +7823,36 @@ You can inspect and build here, but any commits you make belong to **no branch**
 
 ```bash
 git checkout -b hotfix/1.4.1 v1.4.0
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A branch hotfix/1.4.1 starts at the commit tagged v1.4.0 while main has moved on" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Start a hotfix from the tag</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="63.0,92.0 117.0,92.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="143.0,92.0 197.0,92.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="223.0,92.0 277.0,92.0"/>
+  <circle cx="50" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="50" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="130" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="130" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="210" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="210" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <circle cx="290" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="290" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="96" y="38" width="68" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="53.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v1.4.0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,60.0 130.0,72.0"/>
+  <path d="M130.0,79.0L126.0,72.0L134.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="310" y="96" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.8,99.3 199.2,138.7"/>
+  <circle cx="210" cy="146" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="210" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <text x="230" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">hotfix/1.4.1</text>
+  <rect x="14" y="176" width="372" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="193.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">git checkout -b hotfix/1.4.1 v1.4.0</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Check out only the tag and HEAD is detached:</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a commit made there belongs to no branch.</text>
+</svg>
 ```
 
 That's the safe pattern: tags are read-only anchors; branch off them before doing work.
@@ -5365,7 +7944,7 @@ Everything Git stores is one of four immutable, content-addressed objects:
 
 - **blob** — the raw contents of a file. No filename, no permissions, no timestamp — just the bytes. Two files with identical content share one blob.
 - **tree** — a directory. A list of entries, each `mode type SHA name`, pointing at blobs (files) and other trees (subdirectories). This is where filenames live.
-- **commit** — a snapshot. Points at exactly one root **tree**, one or more **parent** commit SHAs, plus author, committer, timestamps, and the message.
+- **commit** — a snapshot. Points at exactly one root **tree**, zero or more **parent** commit SHAs (none for the root commit, two or more for a merge), plus author, committer, timestamps, and the message.
 - **tag** — an *annotated* tag object: points at another object (usually a commit) with a tagger, date, and message. (Lightweight tags are just refs, not objects.)
 
 They compose bottom-up: blobs → trees → commit → (optionally) tag. A commit + its reachable trees + blobs *is* the complete project at that point in time.
@@ -5387,6 +7966,56 @@ commit 9a3f...
        └─ tree 7c1a...  src/
             ├─ blob 55ef...  index.js
             └─ blob 90cd...  util.js
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Two commits; the second has a new blob, src tree, root tree and commit, and reuses the other blobs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Edit src/util.js: what is new?</text>
+  <rect x="20" y="32" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="75.0" y="49.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">commit 1</text>
+  <rect x="270" y="32" width="110" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="325.0" y="49.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">commit 2</text>
+  <rect x="20" y="88" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="75.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">root tree</text>
+  <rect x="270" y="88" width="110" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="325.0" y="105.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">root tree</text>
+  <rect x="20" y="144" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="75.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">src tree</text>
+  <rect x="270" y="144" width="110" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="325.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">src tree</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="75.0,58.0 75.0,81.0"/>
+  <path d="M75.0,88.0L71.0,81.0L79.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="75.0,114.0 75.0,137.0"/>
+  <path d="M75.0,144.0L71.0,137.0L79.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="75.0,170.0 75.0,199.0"/>
+  <path d="M75.0,206.0L71.0,199.0L79.0,199.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="325.0,58.0 325.0,81.0"/>
+  <path d="M325.0,88.0L321.0,81.0L329.0,81.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="325.0,114.0 325.0,137.0"/>
+  <path d="M325.0,144.0L321.0,137.0L329.0,137.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="325.0,170.0 325.0,199.0"/>
+  <path d="M325.0,206.0L321.0,199.0L329.0,199.0Z" fill="var(--accent)"/>
+  <rect x="152" y="88" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="105.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">README.md</text>
+  <rect x="152" y="144" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">index.js</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,101.0 145.0,101.0"/>
+  <path d="M152.0,101.0L145.0,105.0L145.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="270.0,101.0 255.0,101.0"/>
+  <path d="M248.0,101.0L255.0,97.0L255.0,105.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,157.0 145.0,157.0"/>
+  <path d="M152.0,157.0L145.0,161.0L145.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="270.0,157.0 255.0,157.0"/>
+  <path d="M248.0,157.0L255.0,153.0L255.0,161.0Z" fill="var(--accent)"/>
+  <text x="200" y="80" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reused</text>
+  <text x="200" y="136" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reused</text>
+  <rect x="20" y="206" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="75.0" y="223.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">util.js, old</text>
+  <rect x="270" y="206" width="110" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="325.0" y="223.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">util.js, new</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only the path from the changed file to the root is new.</text>
+  <text x="200" y="273" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each commit still points at a complete snapshot.</text>
+</svg>
 ```
 
 Because directories are just trees pointing at content by hash, an unchanged subdirectory across two commits is the *same tree object*, reused. Only the path from the changed file up to the root gets new objects.
@@ -5416,6 +8045,30 @@ echo -n 'hello world' | git hash-object --stdin   # 95d09f2b10159347eece71399a7e
 printf 'blob 11\0hello world' | sha1sum            # same hash — proving the header formula
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="A header of type and length is put before the content, and SHA-1 of both gives the object ID" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What git hash-object really hashes</text>
+  <rect x="20" y="36" width="150" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="95.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">blob 11\0</text>
+  <rect x="170" y="36" width="210" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="275.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hello world</text>
+  <text x="95" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">header: type, length</text>
+  <text x="275" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">content: 11 bytes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,96.0 20.0,104.0 380.0,104.0 380.0,96.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,104.0 200.0,117.0"/>
+  <path d="M200.0,124.0L196.0,117.0L204.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="150" y="124" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SHA-1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,152.0 200.0,167.0"/>
+  <path d="M200.0,174.0L196.0,167.0L204.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="100" y="174" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">95d09f2b...3df4f</text>
+  <text x="310" y="192" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">object ID</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sha1sum of the bare file leaves out the header,</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so it gives a different hash.</text>
+</svg>
+```
+
 Content-addressing gives three properties at once: **deduplication** (same content → same key), **integrity** (re-hash and compare to detect corruption), and **immutability** (change any byte → different key → a different object).
 
 ### Q5. Why does content-addressing make history tamper-evident and immutable?
@@ -5424,6 +8077,50 @@ Because a commit's hash depends on its content, which *includes* its tree SHA an
 
 ```
 A ← B ← C ← D   (each arrow = "parent is")
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="Each commit stores its parent's SHA, so changing B forces new versions of C and D" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Change B and every later SHA changes</text>
+  <text x="14" y="60" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">before</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">after</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="165.0,56.0 122.0,56.0"/>
+  <path d="M115.0,56.0L122.0,52.0L122.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="245.0,56.0 202.0,56.0"/>
+  <path d="M195.0,56.0L202.0,52.0L202.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="325.0,56.0 282.0,56.0"/>
+  <path d="M275.0,56.0L282.0,52.0L282.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="100" cy="56" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="100" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="180" cy="56" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="260" cy="56" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="260" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <circle cx="340" cy="56" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="340" y="60.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="165.0,130.0 122.0,130.0"/>
+  <path d="M115.0,130.0L122.0,126.0L122.0,134.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="245.0,130.0 202.0,130.0"/>
+  <path d="M195.0,130.0L202.0,126.0L202.0,134.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="325.0,130.0 282.0,130.0"/>
+  <path d="M275.0,130.0L282.0,126.0L282.0,134.0Z" fill="var(--accent)"/>
+  <circle cx="100" cy="130" r="15" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="100" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="180" cy="130" r="15" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="180" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B'</text>
+  <circle cx="260" cy="130" r="15" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="260" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C'</text>
+  <circle cx="340" cy="130" r="15" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="340" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D'</text>
+  <text x="180" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">edited</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="180.0,95.0 180.0,108.0"/>
+  <path d="M180.0,115.0L176.0,108.0L184.0,108.0Z" fill="var(--accent)"/>
+  <text x="180" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new content</text>
+  <text x="260" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new parent</text>
+  <text x="340" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new parent</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each arrow is the parent's SHA, stored in the child.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">So one SHA vouches for all the history behind it.</text>
+</svg>
 ```
 
 Tamper with `B` and you must rewrite `B C D`, producing entirely new SHAs. That's exactly what a history rewrite (rebase, `filter-repo`) does — and why everyone downstream must re-clone. It also means a commit SHA is a cryptographic fingerprint of *all* history reachable from it: if two people have the same commit SHA, they provably have the same tree and the same ancestry. SHA-256 migration hardens this against deliberate collisions.
@@ -5457,6 +8154,36 @@ A useful drill: `git cat-file -p HEAD` shows the commit (its tree + parents); `g
 cat .git/HEAD                  # ref: refs/heads/main
 cat .git/refs/heads/main       # the tip SHA
 git symbolic-ref HEAD          # refs/heads/main
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Normally HEAD names a branch file that holds a SHA; detached, HEAD holds the SHA itself" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HEAD: on a branch, or detached</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">On branch main</text>
+  <rect x="14" y="52" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="59.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HEAD</text>
+  <rect x="160" y="52" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="210.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <rect x="316" y="52" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">commit</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,66.0 153.0,66.0"/>
+  <path d="M160.0,66.0L153.0,70.0L153.0,62.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,66.0 309.0,66.0"/>
+  <path d="M316.0,66.0L309.0,70.0L309.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="96" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">ref: refs/heads/main</text>
+  <text x="210" y="96" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">a file with a SHA</text>
+  <text x="14" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">A new commit moves main; HEAD still names main.</text>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Detached HEAD</text>
+  <rect x="14" y="164" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="59.0" y="182.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HEAD</text>
+  <rect x="316" y="164" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351.0" y="182.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">commit</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,178.0 309.0,178.0"/>
+  <path d="M316.0,178.0L309.0,182.0L309.0,174.0Z" fill="var(--accent)"/>
+  <text x="14" y="208" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">a raw SHA</text>
+  <text x="210" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no branch in between</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A branch is just a small file, so making one is cheap.</text>
+</svg>
 ```
 
 For efficiency Git also stores many refs together in `.git/packed-refs` (a single file) rather than thousands of tiny loose files.
@@ -5496,11 +8223,84 @@ git fsck --unreachable         # list unreachable objects
 git fsck --lost-found          # dump dangling commits/blobs for recovery
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Commits reached from a branch, a tag or the reflog are kept; one that nothing reaches can be pruned" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What can garbage collection remove?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,92.0 127.0,92.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="153.0,92.0 207.0,92.0"/>
+  <circle cx="60" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="140" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="140" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="220" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="220" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="188" y="36" width="64" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="220.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="220.0,60.0 220.0,72.0"/>
+  <path d="M220.0,79.0L216.0,72.0L224.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="108" y="36" width="64" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="140.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tag v1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,60.0 140.0,72.0"/>
+  <path d="M140.0,79.0L136.0,72.0L144.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.8,99.3 129.2,138.7"/>
+  <circle cx="140" cy="146" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="140" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <rect x="220" y="134" width="70" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="255.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">reflog</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="220.0,146.0 160.0,146.0"/>
+  <path d="M153.0,146.0L160.0,142.0L160.0,150.0Z" fill="var(--accent)"/>
+  <text x="300" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">kept for now</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="67.7,102.4 132.3,189.6"/>
+  <circle cx="140" cy="200" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="140" y="204.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <text x="164" y="204" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing reaches it: can be pruned</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">D is on no branch, but the reflog still lists it.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">E goes once it is older than the grace window.</text>
+</svg>
+```
+
 The reflog is what keeps "unreachable" from meaning "immediately gone" — it holds references to recent tips, giving you a recovery window before GC actually deletes anything.
 
 ### Q11. What is the index (staging area) at the file level?
 
 The index is a single **binary file** at `.git/index`. It's a sorted list of entries — path, blob SHA, mode, and cached stat data (size, mtime, inode) — that describes the tree your *next* commit will record. It sits between the working directory and HEAD (the "three trees").
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="git add writes a blob and updates the index entry; git commit turns the index into a tree and a commit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What add and commit do with the index</text>
+  <rect x="8" y="36" width="104" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Working files</text>
+  <rect x="148" y="36" width="104" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Index</text>
+  <rect x="288" y="36" width="104" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Branch tip</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="112.0,53.0 141.0,53.0"/>
+  <path d="M148.0,53.0L141.0,57.0L141.0,49.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="252.0,53.0 281.0,53.0"/>
+  <path d="M288.0,53.0L281.0,57.0L281.0,49.0Z" fill="var(--accent)"/>
+  <text x="130" y="90" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git add</text>
+  <text x="270" y="90" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git commit</text>
+  <rect x="8" y="146" width="384" height="64" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="20" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Object store</text>
+  <rect x="100" y="178" width="60" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">blob</text>
+  <rect x="208" y="178" width="56" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="236.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tree</text>
+  <rect x="284" y="178" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="322.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">commit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="284.0,190.0 271.0,190.0"/>
+  <path d="M264.0,190.0L271.0,186.0L271.0,194.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,97.0 130.0,171.0"/>
+  <path d="M130.0,178.0L126.0,171.0L134.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,97.0 270.0,118.0 236.0,118.0 236.0,171.0"/>
+  <path d="M236.0,178.0L232.0,171.0L240.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="270.0,118.0 322.0,118.0 322.0,171.0"/>
+  <path d="M322.0,178.0L318.0,171.0L326.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="122" y="126" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">writes content</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The index maps each path to a blob SHA:</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">it describes the tree your next commit will record.</text>
+</svg>
+```
 
 - `git add` writes the working-tree version of a file into the object store as a blob and updates that file's index entry to point at it.
 - `git commit` turns the current index into a tree (or reuses existing trees), creates a commit pointing at it, and moves the branch.
@@ -5746,6 +8546,33 @@ git submodule add https://example.com/acme/libfoo.git vendor/libfoo
 # creates .gitmodules and a gitlink at vendor/libfoo pointing at libfoo's current commit
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="The parent repo stores a gitlink holding one commit SHA of a separate repo" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A submodule is a pinned pointer</text>
+  <rect x="8" y="34" width="176" height="142" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Parent repo</text>
+  <rect x="20" y="66" width="152" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="82.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">its own files</text>
+  <rect x="20" y="98" width="152" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="114.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">.gitmodules: URL</text>
+  <rect x="20" y="130" width="152" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="96.0" y="151.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">vendor/libfoo</text>
+  <rect x="226" y="34" width="166" height="142" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="309" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">libfoo repo</text>
+  <circle cx="330" cy="82" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="330" cy="114" r="11" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="330" cy="147" r="11" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,93.0 330.0,103.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,125.0 330.0,136.0"/>
+  <text x="312" y="86" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">newest</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="172.0,147.0 312.0,147.0"/>
+  <path d="M319.0,147.0L312.0,151.0L312.0,143.0Z" fill="var(--accent)"/>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gitlink: mode 160000 and one commit SHA</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The parent holds no copy of libfoo's files.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">New libfoo commits change nothing until you move the pin.</text>
+</svg>
+```
+
 Use a submodule when you want to **vendor a dependency at source level, pinned and separately versioned**: shared internal library, a plugin, a spec repo consumed by several projects. You get exact reproducibility (the parent records the precise commit) while the submodule keeps its own independent history and can be developed in isolation. The cost is workflow friction (next question). In many cases a package/artifact dependency is simpler — reach for a submodule only when you specifically need the source pinned in-tree.
 
 ### Q2. What are the main pain points with submodules?
@@ -5759,6 +8586,33 @@ Use a submodule when you want to **vendor a dependency at source level, pinned a
 git clone --recurse-submodules <url>
 git submodule update --init --recursive
 git config submodule.recurse true          # make pull/checkout recurse by default
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Commit and push inside the submodule, then commit the moved pointer in the parent" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Updating a submodule takes two commits</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Inside the submodule</text>
+  <rect x="14" y="52" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Commit the change</text>
+  <rect x="226" y="52" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Push it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,67.0 219.0,67.0"/>
+  <path d="M226.0,67.0L219.0,71.0L219.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="306.0,82.0 306.0,102.0 150.0,102.0 150.0,131.0"/>
+  <path d="M150.0,138.0L146.0,131.0L154.0,131.0Z" fill="var(--accent)"/>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">In the parent</text>
+  <rect x="14" y="138" width="160" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="94.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Commit new pin</text>
+  <rect x="226" y="138" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. Push the parent</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,153.0 219.0,153.0"/>
+  <path d="M226.0,153.0L219.0,157.0L219.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="196" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Skip 2:</text>
+  <text x="68" y="196" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the pin names a commit others cannot fetch.</text>
+  <text x="14" y="216" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Skip 3:</text>
+  <text x="68" y="216" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">teammates stay on the old pin.</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">After a pull: git submodule update --init --recursive</text>
+</svg>
 ```
 
 None of this is fatal, but it's why teams often prefer a package manager or subtree.
@@ -5858,6 +8712,37 @@ git sparse-checkout set apps/web libs/shared     # only these paths appear on di
 git sparse-checkout list
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The repo tracks every project, but only apps/web and libs/shared are written to disk" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sparse-checkout: only your paths on disk</text>
+  <text x="92" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tracked by the repo</text>
+  <text x="308" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">On your disk</text>
+  <rect x="20" y="52" width="144" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="92.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">apps/web</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,65.0 229.0,65.0"/>
+  <path d="M236.0,65.0L229.0,69.0L229.0,61.0Z" fill="var(--accent)"/>
+  <rect x="236" y="52" width="144" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="308.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">apps/web</text>
+  <rect x="20" y="86" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="103.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">another project</text>
+  <rect x="236" y="86" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="308.0" y="103.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not written</text>
+  <rect x="20" y="120" width="144" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="92.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">libs/shared</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,133.0 229.0,133.0"/>
+  <path d="M236.0,133.0L229.0,137.0L229.0,129.0Z" fill="var(--accent)"/>
+  <rect x="236" y="120" width="144" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="308.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">libs/shared</text>
+  <rect x="20" y="154" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">another project</text>
+  <rect x="236" y="154" width="144" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="308.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not written</text>
+  <text x="92" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">... and the rest of 500</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">git status, checkout and builds touch only your slice.</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With a partial clone, the other blobs never download.</text>
+</svg>
+```
+
 The index still knows about all files, but Git skips writing the excluded ones to disk, so `status`, `checkout`, and builds only touch your slice. Combined with **partial clone** (`--filter=blob:none`), you never even download the blobs for paths you don't check out — the two together are what make a multi-gigabyte monorepo usable on a laptop. "Cone" mode restricts patterns to directory prefixes, which keeps performance predictable versus arbitrary gitignore-style patterns.
 
 ### Q10. What is Git LFS and what problem does it solve?
@@ -5869,6 +8754,30 @@ git lfs install
 git lfs track "*.psd" "*.mp4" "*.bin"    # writes rules into .gitattributes
 git add .gitattributes design/hero.psd
 git commit -m "Add hero asset via LFS"
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="On commit the big file is swapped for a small pointer in Git and its bytes go to the LFS store" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Git LFS: a pointer in Git, bytes elsewhere</text>
+  <rect x="12" y="92" width="116" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hero.psd</text>
+  <text x="70" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">your working copy</text>
+  <rect x="232" y="44" width="156" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pointer: OID, size</text>
+  <text x="310" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in Git history</text>
+  <rect x="232" y="136" width="156" height="60" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">the real bytes</text>
+  <text x="310" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in the LFS store</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="128.0,104.0 180.0,104.0 180.0,64.0 225.0,64.0"/>
+  <path d="M232.0,64.0L225.0,68.0L225.0,60.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="135.0,124.0 180.0,124.0 180.0,166.0 225.0,166.0"/>
+  <path d="M232.0,166.0L225.0,170.0L225.0,162.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M128.0,124.0L135.0,120.0L135.0,128.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="172" y="58" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">commit</text>
+  <text x="172" y="186" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">fetched on checkout</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every clone gets all the pointers, which are tiny,</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and downloads the big content only on demand.</text>
+</svg>
 ```
 
 The problem it solves: Git history is immutable and every clone gets every version of every file *forever*. Commit a 200 MB binary and edit it ten times, and every clone downloads ~2 GB of dead weight permanently. LFS breaks that by versioning only small pointers in Git while the heavy content sits in a store that fetches on demand (and can be pruned locally). Use it from day one for design assets, media, datasets, compiled artifacts — anything big and binary.
@@ -5892,7 +8801,7 @@ The result is a repo that's slow to clone and never gets smaller on its own. The
 *.mp4  filter=lfs diff=lfs merge=lfs -text
 ```
 
-`filter=lfs` runs the clean/smudge filters that convert file↔pointer; `-text` marks them binary so Git won't try line-ending conversion or textual diffs.
+`filter=lfs` runs the clean/smudge filters that convert file↔pointer; `-text` stops Git converting their line endings, and `diff=lfs` and `merge=lfs` keep it from treating them as text in diffs and merges.
 
 `.gitattributes` also controls non-LFS behavior: line-ending normalization (`* text=auto`, `*.sh text eol=lf`), marking files binary (`*.png binary`), custom diff/merge drivers, and `export-ignore` for `git archive`. It's tracked in the repo so every clone gets the same rules — important, because LFS only works if everyone shares the same tracking config.
 
@@ -6129,8 +9038,10 @@ git filter-repo --path config/secrets.env --invert-paths
 # or redact just the string, keeping the file
 git filter-repo --replace-text <(echo 'AKIA1234EXAMPLE==>REDACTED')
 
-git push --force-with-lease --all
-git push --force-with-lease --tags
+git remote add origin <url>          # filter-repo removes the origin remote
+git fetch origin                     # the lease needs remote-tracking refs
+git push --force-with-lease --all origin
+git push --force --tags origin       # tags have no tracking ref for a lease to check
 ```
 
 **3. Coordinate the fallout.** Every SHA changed, so tell the team to re-clone (or hard-reset to the rewritten remote). Delete stale forks/branches that still contain the secret, and check that CI logs, caches, and any mirrors don't retain it.
@@ -6147,6 +9058,34 @@ A---B---C---D   (D "removes" secrets.env)
     files still present in the trees of B and C
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 212" role="img" aria-label="Commits B and C still point at the blob with the secret after D removes the file" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Deleting a file only changes the new commit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,60.0 137.0,60.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="163.0,60.0 227.0,60.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="253.0,60.0 317.0,60.0"/>
+  <circle cx="60" cy="60" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="150" cy="60" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="150" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="240" cy="60" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="240" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <circle cx="330" cy="60" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="330" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <text x="330" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">deletes the file</text>
+  <rect x="120" y="122" width="150" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.0" y="141.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">secrets.env</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="150.0,73.0 150.0,115.0"/>
+  <path d="M150.0,122.0L146.0,115.0L154.0,115.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="240.0,73.0 240.0,115.0"/>
+  <path d="M240.0,122.0L236.0,115.0L244.0,115.0Z" fill="var(--accent)"/>
+  <text x="330" y="92" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not in D</text>
+  <text x="280" y="141" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">in every clone</text>
+  <text x="200" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Anyone can run: git show B:secrets.env</text>
+  <text x="200" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">To purge it, rewrite B and everything after it.</text>
+</svg>
+```
+
 Anyone can `git show B:secrets.env` or check out commit `C` and read it. The blob remains in the object database, reachable through those old commits, and ships in every clone. To *truly* remove it you must rewrite every commit that ever contained it (`git filter-repo`), which produces new SHAs for those commits and everything after — followed by a force-push, a team re-clone, and (for a secret) rotation.
 
 ### Q8. What are the consequences of rewriting shared history?
@@ -6156,6 +9095,32 @@ Because rewriting produces **new SHAs** for every affected commit, the rewritten
 ```
 before:  A---B---C           (everyone has this)
 after:   A---B'---C'         (you rewrote B and C → new commits)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="After you rewrite B and C, a teammate still holds the old ones, so the two histories split at A" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rewriting shared history: two versions</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="71.7,100.3 138.3,67.7"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="71.7,111.7 138.3,144.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="163.0,62.0 227.0,62.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="163.0,150.0 227.0,150.0"/>
+  <circle cx="60" cy="106" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="150" cy="62" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="150" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B'</text>
+  <circle cx="240" cy="62" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="240" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C'</text>
+  <circle cx="150" cy="150" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="150" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="240" cy="150" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="240" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="262" y="59" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">you and the remote,</text>
+  <text x="262" y="74" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">after a force-push</text>
+  <text x="262" y="147" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">every teammate,</text>
+  <text x="262" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">until they re-sync</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">New SHAs: to Git, B and B' are different commits.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Teammates must re-clone, or hard reset to the remote.</text>
+</svg>
 ```
 
 - You can only publish it with a **force-push** (the histories aren't fast-forwardable).
@@ -6174,6 +9139,36 @@ Both overwrite the remote branch, but lease adds a safety check.
 
 ```bash
 git push --force-with-lease origin feature/login   # refuses if origin/feature/login advanced
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="The remote moved after your last fetch: a plain force overwrites it, a lease push is rejected" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">--force-with-lease checks before it writes</text>
+  <rect x="8" y="36" width="180" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You last saw: B</text>
+  <rect x="212" y="36" width="180" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Remote is now: C</text>
+  <text x="98" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">your remote-tracking ref</text>
+  <text x="302" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a teammate pushed C</text>
+  <rect x="8" y="106" width="180" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="125.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">--force</text>
+  <rect x="212" y="106" width="180" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="302.0" y="125.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">--force-with-lease</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,136.0 98.0,157.0"/>
+  <path d="M98.0,164.0L94.0,157.0L102.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="302.0,136.0 302.0,157.0"/>
+  <path d="M302.0,164.0L298.0,157.0L306.0,157.0Z" fill="var(--accent)"/>
+  <text x="108" y="154" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no check</text>
+  <text x="312" y="154" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">B is not C</text>
+  <rect x="8" y="164" width="180" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="98.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C is overwritten</text>
+  <rect x="212" y="164" width="180" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="302.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Push rejected</text>
+  <text x="98" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">their work goes, silently</text>
+  <text x="302" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fetch, look, then decide</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A background git fetch updates what you last saw,</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the check then passes on work you never read.</text>
+</svg>
 ```
 
 Always prefer `--force-with-lease`. It turns "I destroyed a teammate's commit" into "push rejected, let me fetch and look." It's not a substitute for coordination — it protects against the *unknown* push, but you should still announce a shared-history rewrite. (Note: `--force-with-lease` needs an accurate remote-tracking ref, so don't pair it with a background `git fetch` that would update the lease behind your back.)
@@ -6214,6 +9209,35 @@ git reflog                       # find the entry just before the reset
 git reset --hard HEAD@{1}        # move your branch back to it
 # or, non-destructively:
 git branch recovered d4e5f6      # create a branch at the lost tip
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="The branch moved back to A, but the reflog still lists C, so the branch can be pointed at C again" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Undoing a bad reset with the reflog</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,92.0 127.0,92.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="153.0,92.0 207.0,92.0"/>
+  <circle cx="60" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="140" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="140" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="220" cy="92" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="220" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="28" y="40" width="64" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,64.0 60.0,72.0"/>
+  <path d="M60.0,79.0L56.0,72.0L64.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="102" y="56" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">after git reset --hard HEAD~2</text>
+  <text x="242" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no branch here now</text>
+  <text x="14" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">git reflog</text>
+  <rect x="14" y="144" width="278" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="153.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HEAD@{0}  reset: moving to HEAD~2</text>
+  <rect x="14" y="172" width="278" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="153.0" y="188.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HEAD@{1}  commit: Important work</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="292.0,184.0 340.0,184.0 340.0,122.0 220.0,122.0 220.0,112.0"/>
+  <path d="M220.0,105.0L224.0,112.0L216.0,112.0Z" fill="var(--accent)"/>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">git reset --hard HEAD@{1} puts main back on C.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Edits that were never added or committed do not return.</text>
+</svg>
 ```
 
 Caveat: `reset --hard` also discards **uncommitted** working-tree changes, and those were never in the object store, so they're genuinely gone (unless you'd `git add`-ed them — staged blobs can sometimes be found via `git fsck --lost-found`). Anything that was **committed** is recoverable via the reflog within the GC window. Once you've confirmed the recovery, you're back to normal.
@@ -6294,6 +9318,32 @@ Recovery works because unreachable objects linger before pruning — but there's
 - **`gc.reflogExpireUnreachable`** (default **30 days**) — how long reflog entries for *unreachable* commits (the ones you'd recover) are kept.
 
 `git gc` (run automatically when loose objects accumulate) expires reflog entries past these windows and then prunes objects that nothing — no ref, no reflog — reaches, subject to `gc.pruneExpire` (default ~2 weeks). So in practice you usually have **weeks** to recover a lost commit, not minutes.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Default windows: reflog entries for unreachable commits 30 days, reachable 90 days, prune grace about two weeks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How long a lost commit lasts</text>
+  <text x="24" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Reflog entry, unreachable commit</text>
+  <rect x="24" y="48" width="117.3" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="149.33333333333331" y="59" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">30 days</text>
+  <text x="24" y="88" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Reflog entry, reachable commit</text>
+  <rect x="24" y="94" width="352.0" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <text x="376" y="88" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">90 days</text>
+  <text x="24" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Object that no ref or reflog reaches</text>
+  <rect x="24" y="140" width="54.8" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <text x="86.75555555555556" y="151" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">about 2 weeks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,172.0 376.0,172.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,172.0 24.0,177.0"/>
+  <text x="24.0" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="141.3,172.0 141.3,177.0"/>
+  <text x="141.33333333333331" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">30</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.7,172.0 258.7,177.0"/>
+  <text x="258.66666666666663" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">60</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="376.0,172.0 376.0,177.0"/>
+  <text x="376.0" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">90</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Days, by default. Pruning happens when git gc runs.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">git gc --prune=now skips the two-week grace.</text>
+</svg>
+```
 
 Two caveats: a manual `git gc --prune=now` or `git reflog expire --expire=now --all` collapses the window to *zero* and can destroy recoverable commits immediately — don't run those while trying to recover. And even after your local objects are gone, a **teammate's clone** or the **server's refs/reflog** may still hold the commits. Until GC actually runs, `git fsck --lost-found` remains your backstop for orphaned objects.
 ## Configuration, Hooks & Attributes
@@ -6429,7 +9479,7 @@ git config --global fetch.prune true             # drop deleted remote branches 
 git config --global diff.colorMoved zebra        # highlight moved lines
 ```
 
-On Windows add `core.autocrlf=true`; on macOS/Linux `input` (or rely on `.gitattributes`). Set `credential.helper` per-platform (Q11). This is the "senior clones onto a fresh laptop" answer — identity + sane pull/push + conflict ergonomics.
+On Windows add `core.autocrlf=true`; on macOS/Linux `input` (or rely on `.gitattributes`). Set `credential.helper` per-platform (Q14). This is the "senior clones onto a fresh laptop" answer — identity + sane pull/push + conflict ergonomics.
 
 ### Q3. How do git aliases work? Give useful examples.
 
@@ -6473,6 +9523,35 @@ Because `.gitignore` **only applies to untracked files**. Once a file is committ
 git rm --cached secrets.env      # stop tracking, keep the local file
 echo "secrets.env" >> .gitignore
 git commit -m "Stop tracking secrets.env"
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Git checks whether a file is tracked first; only untracked files are tested against .gitignore" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why .gitignore did not stop tracking it</text>
+  <rect x="120" y="32" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">secrets.env</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,75.0"/>
+  <path d="M200.0,82.0L196.0,75.0L204.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="120" y="82" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="101.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Already tracked?</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="120.0,97.0 83.0,97.0 83.0,135.0"/>
+  <path d="M83.0,142.0L79.0,135.0L87.0,135.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="280.0,97.0 317.0,97.0 317.0,135.0"/>
+  <path d="M317.0,142.0L313.0,135.0L321.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="102" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="298" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="8" y="142" width="150" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="83.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Still tracked</text>
+  <rect x="242" y="142" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="317.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ignored</text>
+  <text x="83" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">.gitignore has no say</text>
+  <text x="317" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">.gitignore applies</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="158.0,157.0 235.0,157.0"/>
+  <path d="M242.0,157.0L235.0,161.0L235.0,153.0Z" fill="var(--accent)"/>
+  <text x="200" y="138" text-anchor="middle" font-size="11.5" fill="var(--accent)">rm --cached</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">git rm --cached drops it from the index, keeps it on disk.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Commit that, and the ignore rule starts to work.</text>
+</svg>
 ```
 
 For a whole directory: `git rm -r --cached build/`. This is a top-3 real-world Git gotcha. The mnemonic: **`.gitignore` prevents adds, `git rm --cached` undoes a past add.** (If it was a *secret*, also rotate it and consider history rewrite — see the secrets playbook.)
@@ -6532,15 +9611,43 @@ Because it's committed, it applies **consistently for everyone**, unlike `core.a
 
 Windows uses CRLF (`\r\n`) line endings; macOS/Linux use LF (`\n`). In a mixed team, files flip-flop and every commit shows spurious whole-file diffs ("Bob changed 400 lines" = just line endings).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="The repo stores LF; Windows checks out CRLF and macOS or Linux checks out LF" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">* text=auto: LF inside, native outside</text>
+  <rect x="130" y="38" width="140" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="57" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Repository</text>
+  <text x="200" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">always LF</text>
+  <rect x="20" y="146" width="140" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90" y="165" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Windows clone</text>
+  <text x="90" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CRLF on disk</text>
+  <rect x="240" y="146" width="140" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310" y="165" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">macOS, Linux clone</text>
+  <text x="310" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">LF on disk</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="154.8,86.7 95.2,141.3"/>
+  <path d="M90.0,146.0L92.5,138.3L97.9,144.2Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M160.0,82.0L157.5,89.7L152.1,83.8Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="245.2,86.7 304.8,141.3"/>
+  <path d="M310.0,146.0L302.1,144.2L307.5,138.3Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M240.0,82.0L247.9,83.8L242.5,89.7Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="108" y="110" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">converted</text>
+  <text x="292" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">as is</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No more whole-file diffs that are only line endings.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">.gitattributes is committed, so every clone follows it.</text>
+</svg>
+```
+
 Two mechanisms:
 
 - **`core.autocrlf`** (per-machine config): `true` on Windows (checkout CRLF, commit LF), `input` on Unix (commit LF, leave checkout alone), `false` (do nothing). The problem: it's a *local* setting, so it's easy for one teammate to have it wrong.
 - **`.gitattributes` with `text=auto`** (versioned): the *right* answer. `* text=auto` tells every clone to store LF in the repo and check out native line endings, regardless of anyone's local config.
 
 ```gitattributes
-* text=auto          # normalize: LF in repo, native on checkout
-*.sh   text eol=lf   # always LF (shell scripts break with CRLF)
-*.bat  text eol=crlf # always CRLF (Windows batch)
+# normalize: LF in repo, native on checkout
+* text=auto
+# always LF (shell scripts break with CRLF)
+*.sh   text eol=lf
+# always CRLF (Windows batch)
+*.bat  text eol=crlf
 ```
 
 Senior answer: **commit a `.gitattributes`** so normalization is a repo property, not a per-developer footgun. To fix an already-polluted repo, add the file then `git add --renormalize .`.
@@ -6548,6 +9655,49 @@ Senior answer: **commit a `.gitattributes`** so normalization is a repo property
 ### Q10. What are git hooks and what's the difference between client-side and server-side hooks?
 
 Hooks are executable scripts in `.git/hooks/` (or `core.hooksPath`) that Git fires at lifecycle events. A non-zero exit from a "pre-" hook **aborts** the operation.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Client hooks run before commit and push on your machine, server hooks run when the remote receives a push" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where each hook fires</text>
+  <rect x="8" y="30" width="184" height="202" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your machine</text>
+  <rect x="208" y="30" width="184" height="202" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server</text>
+  <rect x="24" y="62" width="152" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="79.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pre-commit</text>
+  <rect x="24" y="104" width="152" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="121.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">commit-msg</text>
+  <rect x="24" y="146" width="152" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="100.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">commit is made</text>
+  <rect x="24" y="194" width="152" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="211.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pre-push</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,88.0 100.0,97.0"/>
+  <path d="M100.0,104.0L96.0,97.0L104.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,130.0 100.0,139.0"/>
+  <path d="M100.0,146.0L96.0,139.0L104.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,172.0 100.0,187.0"/>
+  <path d="M100.0,194.0L96.0,187.0L104.0,187.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="224" y="62" width="152" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="79.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pre-receive</text>
+  <rect x="224" y="104" width="152" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="121.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">update, per ref</text>
+  <rect x="224" y="146" width="152" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="300.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">push is accepted</text>
+  <rect x="224" y="194" width="152" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="211.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">post-receive</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,88.0 300.0,97.0"/>
+  <path d="M300.0,104.0L296.0,97.0L304.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,130.0 300.0,139.0"/>
+  <path d="M300.0,146.0L296.0,139.0L304.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,172.0 300.0,187.0"/>
+  <path d="M300.0,194.0L296.0,187.0L304.0,187.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="176.0,207.0 200.0,207.0 200.0,75.0 217.0,75.0"/>
+  <path d="M224.0,75.0L217.0,79.0L217.0,71.0Z" fill="var(--accent)"/>
+  <text x="100" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">can be skipped</text>
+  <text x="300" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">binds everyone</text>
+  <text x="200" y="275" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A non-zero exit from a pre- hook stops the operation.</text>
+</svg>
+```
 
 **Client-side** (run on the developer's machine):
 - `pre-commit` — before the commit is created; lint/format/run fast tests. Non-zero aborts.
@@ -6600,6 +9750,35 @@ Layered defence — fast local feedback *plus* an un-skippable backstop:
    - **Branch protection** on `main`: require PRs, require passing status checks, require review, block force-push.
    - **CI checks** that re-run lint/format/tests and validate commit messages/PR titles — a required status check means the merge button stays greyed until they pass.
    - Optionally a **pre-receive hook** on a self-hosted server to reject non-compliant pushes outright.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="A commit can bypass client hooks, but a required CI check still stops it from merging" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fast feedback first, then a real gate</text>
+  <rect x="20" y="34" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="52.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bad commit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,62.0 80.0,81.0"/>
+  <path d="M80.0,88.0L76.0,81.0L84.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="88" width="150" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95" y="106" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client hooks</text>
+  <text x="95" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lint, format, message</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,130.0 80.0,153.0"/>
+  <path d="M80.0,160.0L76.0,153.0L84.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="170.0,48.0 220.0,48.0 220.0,153.0"/>
+  <path d="M220.0,160.0L216.0,153.0L224.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="230" y="98" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">--no-verify</text>
+  <text x="230" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">goes round the hooks</text>
+  <rect x="20" y="160" width="230" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="135" y="178" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CI on the pull request</text>
+  <text x="135" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs the checks again</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,181.0 285.0,181.0"/>
+  <path d="M292.0,181.0L285.0,185.0L285.0,177.0Z" fill="var(--accent)"/>
+  <rect x="292" y="160" width="96" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340" y="178" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main</text>
+  <text x="340" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">only if green</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Branch protection makes the CI check required,</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so skipping the hooks gains nothing.</text>
+</svg>
+```
 
 The interview-winning sentence: *"Client hooks make the right thing easy; CI and branch protection make the wrong thing impossible."* Never answer this with "add a pre-commit hook" alone — that shows you don't know `--no-verify` exists.
 
@@ -6751,6 +9930,35 @@ A shallow clone has no deep history, so anything that walks the commit graph mis
 - **merge-base ops** (`git diff origin/main...HEAD`) — no common ancestor available.
 - **SonarQube / coverage-diff tools** — need history to compute new-code blame.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="A shallow clone holds only the tip commit, so the tag, the merge-base and older authors are out of reach" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">--depth 1: the past is missing</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="63.0,92.0 112.0,92.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="138.0,92.0 187.0,92.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="213.0,92.0 262.0,92.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="288.0,92.0 337.0,92.0"/>
+  <circle cx="50" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="125" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="200" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="275" cy="92" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="350" cy="92" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="91" y="38" width="68" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.0" y="53.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">v1.2.0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="125.0,60.0 125.0,72.0"/>
+  <path d="M125.0,79.0L121.0,72.0L129.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="350" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tip</text>
+  <text x="162" y="124" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not fetched</text>
+  <text x="350" y="124" text-anchor="middle" font-size="11.5" fill="var(--accent)">fetched</text>
+  <text x="14" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">describe:</text>
+  <text x="94" y="152" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cannot find the nearest tag</text>
+  <text x="14" y="171" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">blame:</text>
+  <text x="94" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pins older lines on the boundary commit</text>
+  <text x="14" y="190" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">A...B diff:</text>
+  <text x="94" y="190" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">has no common ancestor to compare with</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fetch more history only for the jobs that need it.</text>
+</svg>
+```
+
 Fixes — fetch more history:
 
 ```bash
@@ -6788,6 +9996,42 @@ docker push acme/app:$SHA
 # deploy references the SHA, so a rollback = redeploy the previous SHA's image
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="app:main now names the newest image, while each SHA tag keeps naming its own build" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A branch tag moves, a SHA tag does not</text>
+  <rect x="12" y="98" width="116" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">image 1</text>
+  <rect x="12" y="160" width="116" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="70.0" y="177.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app:git-a1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,160.0 70.0,139.0"/>
+  <path d="M70.0,132.0L74.0,139.0L66.0,139.0Z" fill="var(--accent)"/>
+  <rect x="142" y="98" width="116" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">image 2</text>
+  <rect x="142" y="160" width="116" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="177.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app:git-b2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,160.0 200.0,139.0"/>
+  <path d="M200.0,132.0L204.0,139.0L196.0,139.0Z" fill="var(--accent)"/>
+  <rect x="272" y="98" width="116" height="34" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">image 3</text>
+  <rect x="272" y="160" width="116" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.0" y="177.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app:git-c3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="330.0,160.0 330.0,139.0"/>
+  <path d="M330.0,132.0L334.0,139.0L326.0,139.0Z" fill="var(--accent)"/>
+  <rect x="272" y="38" width="116" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">app:main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,64.0 330.0,91.0"/>
+  <path d="M330.0,98.0L326.0,91.0L334.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="272.0,51.0 70.0,51.0 70.0,91.0"/>
+  <path d="M70.0,98.0L66.0,91.0L74.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,51.0 200.0,91.0"/>
+  <path d="M200.0,98.0L196.0,91.0L204.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="135" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">earlier</text>
+  <text x="340" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">now</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Roll back by deploying app:git-b2 again.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app:main does not say which build it used to be.</text>
+</svg>
+```
+
 Benefits: exact traceability (image ↔ source commit), safe rollback (redeploy an old SHA), and immutability (the same SHA always means the same code). You can *also* push a moving `:latest`/`:main` for convenience, but the **SHA tag is the source of truth**. This is the reproducible-deploy backbone: pin the SHA everywhere.
 
 ### Q5. What triggers a CI pipeline from Git, and how do those events differ?
@@ -6800,9 +10044,46 @@ Three main Git events, each a different intent:
 
 ```yaml
 on:
-  push:        { branches: [main] }
+  push:         { branches: [main], tags: ['v*'] }   # main, plus releases on version tags
   pull_request: { branches: [main] }
-  push:        { tags: ['v*'] }     # release on version tags
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="A pull request checks a merge preview, a push checks real history, a tag starts the release" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three Git events, three jobs for CI</text>
+  <text x="61" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">event</text>
+  <text x="201" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CI works on</text>
+  <text x="338" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">purpose</text>
+  <rect x="8" y="52" width="106" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="61.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pull request</text>
+  <rect x="134" y="52" width="134" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="201.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a merge preview</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="114.0,68.0 127.0,68.0"/>
+  <path d="M134.0,68.0L127.0,72.0L127.0,64.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="268.0,68.0 279.0,68.0"/>
+  <path d="M286.0,68.0L279.0,72.0L279.0,64.0Z" fill="var(--accent)"/>
+  <text x="291" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">gates the merge</text>
+  <rect x="8" y="98" width="106" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="61.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Push to main</text>
+  <rect x="134" y="98" width="134" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="201.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">commits that landed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,114.0 127.0,114.0"/>
+  <path d="M134.0,114.0L127.0,118.0L127.0,110.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="268.0,114.0 279.0,114.0"/>
+  <path d="M286.0,114.0L279.0,118.0L279.0,110.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="291" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">build and test</text>
+  <rect x="8" y="144" width="106" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="61.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tag v1.2.0</text>
+  <rect x="134" y="144" width="134" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="201.0" y="164.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the tagged commit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,160.0 127.0,160.0"/>
+  <path d="M134.0,160.0L127.0,164.0L127.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="268.0,160.0 279.0,160.0"/>
+  <path d="M286.0,160.0L279.0,164.0L279.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="291" y="164" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">publish a release</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A pull request build tests a merge that has not happened.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The other two run on history that already exists.</text>
+</svg>
 ```
 
 The distinction matters: PR builds validate a *hypothetical* merge (so they need the merge-base), push builds validate *actual* history, and tag builds are your release gate. Signed tags (Q10) add supply-chain verification on the release path.
@@ -6871,6 +10152,29 @@ In GitHub Actions: `actions/checkout` with `submodules: recursive`. For **privat
 - Use a token/deploy key/GitHub App with access to *all* the submodule repos.
 - Or rewrite submodule URLs to use the CI token: `git config url."https://x:$TOKEN@github.com/".insteadOf "https://github.com/"`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="The CI token can read the parent repo but is refused by the private submodule repo" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Private submodule: the token falls short</text>
+  <rect x="8" y="92" width="100" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CI job</text>
+  <rect x="232" y="44" width="156" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="66.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Parent repo</text>
+  <rect x="232" y="144" width="156" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Private submodule</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="108.0,104.0 180.0,104.0 180.0,62.0 225.0,62.0"/>
+  <path d="M232.0,62.0L225.0,66.0L225.0,58.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="108.0,120.0 180.0,120.0 180.0,162.0 225.0,162.0"/>
+  <path d="M232.0,162.0L225.0,166.0L225.0,158.0Z" fill="var(--accent)"/>
+  <text x="172" y="66" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">repo token: allowed</text>
+  <text x="172" y="166" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">same token: refused</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="310.0,80.0 310.0,137.0"/>
+  <path d="M310.0,144.0L306.0,137.0L314.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="318" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pins a SHA</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Give CI a token, deploy key or app that can read</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">every submodule repo, then clone recursively.</text>
+</svg>
+```
+
 Pin submodules by SHA (that's how they work) so builds are reproducible; a submodule that tracks a branch is a reproducibility hazard. Missing-submodule-credentials is the single most common private-monorepo CI failure.
 
 ### Q10. How do you verify signed commits or tags in CI, and why?
@@ -6917,7 +10221,7 @@ The principle: **branches and tags move; only the SHA is forever.** A reproducib
 
 When a repo has millions of commits/files, base Git commands get slow; several features/tools speed them up:
 
-- **commit-graph** (`git commit-graph write`, on by default via `fetch.writeCommitGraph`) — an on-disk cache of the commit DAG; makes `git log`, merge-base, and `--graph` fast.
+- **commit-graph** (`git commit-graph write`, written by `git gc` by default via `gc.writeCommitGraph`) — an on-disk cache of the commit DAG; makes `git log`, merge-base, and `--graph` fast.
 - **fsmonitor** (`core.fsmonitor=true`) — a filesystem watcher so `git status` doesn't scan the whole tree.
 - **partial clone + sparse-checkout** (Q6, Q7) — don't download/materialise what you don't need.
 - **`git maintenance`** (`git maintenance start`) — background repacking, commit-graph, prefetch.
@@ -7063,6 +10367,59 @@ after:   A          main
                B---C  feature/login
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Create the feature branch at C, then move main back to A; the commits themselves do not move" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Move commits by moving the pointers</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before: B and C are on main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,98.0 137.0,98.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="163.0,98.0 227.0,98.0"/>
+  <circle cx="60" cy="98" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="150" cy="98" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="150" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="240" cy="98" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="240" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="210" y="50" width="60" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="240.0" y="65.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,72.0 240.0,78.0"/>
+  <path d="M240.0,85.0L236.0,78.0L244.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1. git branch feature/login</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,184.0 137.0,184.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="163.0,184.0 227.0,184.0"/>
+  <circle cx="60" cy="184" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="188.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="150" cy="184" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="150" y="188.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="240" cy="184" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="240" y="188.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="210" y="136" width="60" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="240.0" y="151.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="240.0,158.0 240.0,164.0"/>
+  <path d="M240.0,171.0L236.0,164.0L244.0,164.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="284" y="173" width="104" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="188.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">feature/login</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,184.0 260.0,184.0"/>
+  <path d="M253.0,184.0L260.0,180.0L260.0,188.0Z" fill="var(--accent)"/>
+  <text x="14" y="212" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2. git reset --hard origin/main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,270.0 137.0,270.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="163.0,270.0 227.0,270.0"/>
+  <circle cx="60" cy="270" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="60" y="274.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="150" cy="270" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="150" y="274.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="240" cy="270" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="240" y="274.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="30" y="222" width="60" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="237.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,244.0 60.0,250.0"/>
+  <path d="M60.0,257.0L56.0,250.0L64.0,250.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="284" y="259" width="104" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="274.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">feature/login</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,270.0 260.0,270.0"/>
+  <path d="M253.0,270.0L260.0,266.0L260.0,274.0Z" fill="var(--accent)"/>
+</svg>
+```
+
 If it's just one or two commits, **cherry-pick** instead:
 
 ```bash
@@ -7085,7 +10442,9 @@ Two mandatory steps — and the order matters:
 git filter-repo --invert-paths --path secrets.env      # remove the file from ALL history
 # or scrub a string from every file:
 git filter-repo --replace-text <(echo 'AKIAEXAMPLE==>REDACTED')
-git push --force-with-lease --all                       # rewrite the remote
+git remote add origin <url>                            # filter-repo removes the origin remote
+git fetch origin                                       # the lease needs remote-tracking refs
+git push --force-with-lease --all origin               # rewrite the remote
 ```
 
 Then rotate collaborators' clones (everyone must re-clone; old clones still contain it). Add the path to `.gitignore` so it can't recur. Danger flags: `filter-repo` **rewrites every commit SHA** (shared-history nuke — coordinate with the team), and it's irreversible. But the headline is: **rewriting history is cleanup; rotating the secret is the actual fix.**
@@ -7136,6 +10495,43 @@ If it's **pushed** (shared), revert the merge commit, specifying which parent is
 git revert -m 1 <merge-sha>    # -m 1 keeps parent 1 (the branch you merged INTO)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="After a merge is reverted, merging the branch again brings only the new commit G, not F" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Why re-merging a reverted branch skips work</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="43.0,68.0 87.0,68.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="113.0,68.0 167.0,68.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="193.0,68.0 257.0,68.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="39.7,76.6 90.3,121.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.3,122.0 169.7,76.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="113.0,130.0 257.0,130.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="283.0,68.0 337.0,68.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="280.3,122.0 339.7,76.0"/>
+  <circle cx="30" cy="68" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="30" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="100" cy="68" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="100" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="180" cy="68" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="180" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <circle cx="270" cy="68" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="270" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">R</text>
+  <circle cx="100" cy="130" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="100" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">F</text>
+  <circle cx="270" cy="130" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="270" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">G</text>
+  <circle cx="350" cy="68" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="350" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">N</text>
+  <text x="180" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">merge</text>
+  <text x="270" y="44" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">revert of M</text>
+  <text x="350" y="44" text-anchor="middle" font-size="11.5" fill="var(--accent)">re-merge</text>
+  <text x="100" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">first work</text>
+  <text x="270" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">later fix</text>
+  <rect x="110" y="176" width="180" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">N has G, but not F</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">F is already in main's history, so Git skips it.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Revert R first, then merge: F and G are both there.</text>
+</svg>
+```
+
 **The gotcha:** reverting a merge tells Git those changes are now "undone," so if you later fix the feature branch and try to merge it again, Git thinks its commits are *already present* and skips them — you get an incomplete re-merge. To re-merge cleanly you must **revert the revert** first (`git revert <revert-sha>`), or rebase the feature branch onto a fresh base. This is the single most misunderstood recovery in Git — always flag it when reverting a merge.
 
 ### Q6. How do I recover a deleted branch or lost commits after a bad reset/rebase?
@@ -7155,7 +10551,7 @@ git reflog output:
   d4e5f6a HEAD@{1}: commit: add validation    <- the work you want back
 ```
 
-If it's not even in the reflog (e.g. reflog expired), fall back to `git fsck --lost-found` (Q13). Danger flag: `reset --hard` to recover will itself discard current uncommitted work — stash first. This is *the* answer to demonstrate reflog-first thinking: **nothing HEAD touched in the last ~90 days is truly gone.**
+If it's not even in the reflog (e.g. reflog expired), fall back to `git fsck --lost-found` (Q13). Danger flag: `reset --hard` to recover will itself discard current uncommitted work — stash first. This is *the* answer to demonstrate reflog-first thinking: **no commit HEAD touched in the last ~30 days is truly gone.**
 
 ### Q7. Someone force-pushed and clobbered main. How do I recover it?
 
@@ -7264,7 +10660,7 @@ Save, then edit the combined message. Result: a clean, reviewable history. This 
 
 ### Q12. My pull keeps creating ugly merge commits. How do I stop that?
 
-Because a default `git pull` does fetch + **merge**, creating a merge commit every time your local and remote both moved. Switch to rebase or fast-forward-only:
+Because your `git pull` is set to fetch + **merge** (`pull.rebase false`, or the default in Git before 2.33), creating a merge commit every time your local and remote both moved. Switch to rebase or fast-forward-only:
 
 ```bash
 git pull --rebase                          # replay your local commits on top of remote — linear
@@ -7277,6 +10673,42 @@ merge pull:   ...---o---M   (M = noise merge commit)
                   \     /
                    your commits
 rebase pull:  ...---o---A'---B'   (your commits replayed, linear, no merge commit)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="A merge pull joins your commits with a merge commit M; a rebase pull replays them after the remote's" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pull with merge, or pull with rebase</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Merge pull: an extra commit M</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,76.0 127.0,76.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="153.0,76.0 297.0,76.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="71.3,82.5 128.7,115.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="153.0,122.0 207.0,122.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="231.6,116.1 298.4,81.9"/>
+  <circle cx="60" cy="76" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="140" cy="76" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="140" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">R</text>
+  <circle cx="140" cy="122" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="140" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="220" cy="122" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="220" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="310" cy="76" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="310" y="80.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M</text>
+  <text x="242" y="128" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">your commits</text>
+  <text x="160" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">from the remote</text>
+  <text x="14" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Rebase pull: one straight line</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="73.0,196.0 127.0,196.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="153.0,196.0 207.0,196.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="233.0,196.0 287.0,196.0"/>
+  <circle cx="60" cy="196" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="140" cy="196" r="13" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="140" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">R</text>
+  <circle cx="220" cy="196" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="220" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A'</text>
+  <circle cx="300" cy="196" r="13" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="300" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B'</text>
+  <text x="260" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">replayed, with new SHAs</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rebase only commits you have not shared.</text>
+</svg>
 ```
 
 Rebase gives a clean linear history; `ff-only` refuses to create a merge and errors if you've diverged (forcing an explicit choice). Danger flag: `pull --rebase` rewrites *your local, unpushed* commits — that's fine (local history), but don't rebase commits you've already shared. Set `pull.rebase true` once and forget it.
@@ -7363,11 +10795,54 @@ git bisect good   # or: git bisect bad
 git bisect reset                  # return to where you started
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Suspect commits left after each test, falling from 1000 to 1 in ten tests" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">git bisect: each test halves the search</text>
+  <text x="34" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">suspect commits left</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="28.0,196.0 384.0,196.0"/>
+  <rect x="34" y="66.0" width="22" height="130.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="45" y="61.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">1000</text>
+  <text x="45" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="66" y="131.0" width="22" height="65.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="77" y="126.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">500</text>
+  <text x="77" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="98" y="163.5" width="22" height="32.5" fill="currentColor" fill-opacity="0.3"/>
+  <text x="109" y="158.5" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">250</text>
+  <text x="109" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="130" y="179.75" width="22" height="16.25" fill="currentColor" fill-opacity="0.3"/>
+  <text x="141" y="174.75" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">125</text>
+  <text x="141" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="162" y="187.81" width="22" height="8.19" fill="currentColor" fill-opacity="0.3"/>
+  <text x="173" y="182.81" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">63</text>
+  <text x="173" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="194" y="191.84" width="22" height="4.16" fill="currentColor" fill-opacity="0.3"/>
+  <text x="205" y="186.84" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">32</text>
+  <text x="205" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="226" y="193.92" width="22" height="2.08" fill="currentColor" fill-opacity="0.3"/>
+  <text x="237" y="188.92" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">16</text>
+  <text x="237" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">6</text>
+  <rect x="258" y="194.5" width="22" height="1.5" fill="currentColor" fill-opacity="0.3"/>
+  <text x="269" y="189.5" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">8</text>
+  <text x="269" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">7</text>
+  <rect x="290" y="194.5" width="22" height="1.5" fill="currentColor" fill-opacity="0.3"/>
+  <text x="301" y="189.5" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="301" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">8</text>
+  <rect x="322" y="194.5" width="22" height="1.5" fill="currentColor" fill-opacity="0.3"/>
+  <text x="333" y="189.5" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="333" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">9</text>
+  <rect x="354" y="194.5" width="22" height="1.5" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="365" y="189.5" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="365" y="211" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">10</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tests run</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1000 suspects take about 10 tests, not 1000.</text>
+</svg>
+```
+
 Automate it with a test script — `git bisect run` does the whole search hands-off:
 
 ```bash
 git bisect start HEAD v1.2.0      # bad=HEAD, good=v1.2.0
-git bisect run ./test.sh          # exit 0 = good, non-0 = bad; Git finds the culprit
+git bisect run ./test.sh          # exit 0 = good, 1-127 = bad (125 = skip); Git finds the culprit
 ```
 
 Over 1000 commits that's ~10 tests instead of 1000. `git bisect run` is the senior answer — it turns "which of these hundreds of commits broke it" into an automated binary search. Note it needs enough history (a full clone, not shallow — CI topic).

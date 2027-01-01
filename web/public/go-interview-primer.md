@@ -106,6 +106,45 @@ Each answer is interview-shaped: 2–6 sentences, code where useful, no textbook
 
 `go build` runs a multi-stage compile entirely ahead of time. The compiler (`gc`) parses each package, type-checks it, runs escape analysis and inlining decisions, lowers to SSA, optimizes, and emits machine code per package into archive files. The linker then stitches those objects together with the runtime and produces one statically linked native executable — no external VM, no separate JIT.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Go compiles and links to native code before the program runs, the JVM compiles bytecode while it runs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where the compiling happens</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="272.0,28.0 272.0,196.0"/>
+  <text x="264" y="38" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">build time</text>
+  <text x="280" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">run time</text>
+  <text x="14" y="60" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Go</text>
+  <rect x="14" y="68" width="66" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">.go</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,83.0 93.0,83.0"/>
+  <path d="M100.0,83.0L93.0,87.0L93.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="100" y="68" width="72" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="136.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">compile</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="172.0,83.0 185.0,83.0"/>
+  <path d="M192.0,83.0L185.0,87.0L185.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="192" y="68" width="66" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="225.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">link</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="258.0,83.0 283.0,83.0"/>
+  <path d="M290.0,83.0L283.0,87.0L283.0,79.0Z" fill="var(--accent)"/>
+  <rect x="290" y="68" width="98" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="339.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">native code</text>
+  <text x="225" y="114" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+ Go runtime</text>
+  <text x="339" y="114" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full speed at once</text>
+  <text x="14" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Java</text>
+  <rect x="14" y="154" width="66" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">.java</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,169.0 93.0,169.0"/>
+  <path d="M100.0,169.0L93.0,173.0L93.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="100" y="154" width="158" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="179.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bytecode</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,169.0 283.0,169.0"/>
+  <path d="M290.0,169.0L283.0,173.0L283.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="290" y="154" width="98" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="339.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">JVM + JIT</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Go decides escape, inlining and devirtualization up front.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HotSpot optimizes from what it sees while running.</text>
+</svg>
+```
+
 The key contrast with the JVM: Java compiles to bytecode, ships that, and the JVM interprets-then-JIT-compiles to native at runtime, doing profile-guided optimization while the app runs. Go decides stack-vs-heap placement, inlining, and devirtualization at *compile* time. There's no warm-up curve and no class loading; the binary starts at full speed. The tradeoff is Go can't use runtime profiles for hot-path specialization the way HotSpot does — though Go 1.21+ added PGO (profile-guided optimization) where you feed a `default.pgo` pprof profile back into `go build` to guide inlining at compile time. That's PGO done statically, not a runtime JIT.
 
 ```bash
@@ -154,6 +193,45 @@ s = append(s, 1, 2)      // fits: same backing array
 s = append(s, 3)         // cap exceeded: new array, copied, doubled cap
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Appending within capacity reuses the array, appending past it copies to a bigger one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">append: write in place, or move to a new array</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">make([]int, 0, 2)</text>
+  <rect x="160" y="28" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="200" y="28" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="326" y="46" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">len 0, cap 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,56.0 200.0,79.0"/>
+  <path d="M200.0,86.0L196.0,79.0L204.0,79.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="75" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">append(s, 1, 2): fits</text>
+  <text x="14" y="104" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">same array</text>
+  <rect x="160" y="86" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="180.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="200" y="86" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="220.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <text x="326" y="104" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">len 2, cap 2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,114.0 200.0,147.0"/>
+  <path d="M200.0,154.0L196.0,147.0L204.0,147.0Z" fill="var(--accent)"/>
+  <text x="208" y="131" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">append(s, 3): full, so</text>
+  <text x="208" y="147" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">allocate bigger, copy, write</text>
+  <text x="14" y="172" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">new array</text>
+  <rect x="160" y="154" width="40" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="180.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="200" y="154" width="40" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="220.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="240" y="154" width="40" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="260.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="280" y="154" width="40" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="326" y="172" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">len 3, cap 4</text>
+  <text x="14" y="212" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">old array</text>
+  <rect x="160" y="194" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="180.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="200" y="194" width="40" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="220.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <text x="252" y="212" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">untouched</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The pointer can change, so always write s = append(s, x).</text>
+</svg>
+```
+
 If you know the final size, preallocate with `make([]T, 0, n)` to skip the copy churn — a real hot-loop win that `pprof` will show you as `runtime.growslice`.
 
 ### Q4. Explain slice aliasing and the re-slice gotcha (sharing backing arrays). Show a bug and the fix.
@@ -171,6 +249,48 @@ all := []int{1, 2, 3, 4}   // len 4, cap 4
 first := all[:2]           // len 2, cap 4  <- cap reaches into 'all'
 first = addID(first, 99)   // append fits in cap -> overwrites all[2]!
 // all is now [1 2 99 4]  -- surprise mutation of the original
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Appending to a sub-slice overwrites the parent's third element unless capacity is capped" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Spare capacity reaches into the parent</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">first := all[:2]   then append 99</text>
+  <text x="14" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">all</text>
+  <rect x="110" y="54" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="160" y="54" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="185.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="210" y="54" width="50" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="235.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">99</text>
+  <rect x="260" y="54" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,92.0 110.0,98.0 210.0,98.0 210.0,92.0"/>
+  <text x="160" y="114" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">first, len 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="214.0,92.0 214.0,98.0 310.0,98.0 310.0,92.0"/>
+  <text x="262" y="114" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">spare cap</text>
+  <text x="318" y="72" text-anchor="start" font-size="11.5" fill="var(--accent)">all[2] lost</text>
+  <text x="14" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">first := all[:2:2]   then append 99</text>
+  <text x="14" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">all</text>
+  <rect x="110" y="160" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="160" y="160" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="185.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="210" y="160" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="235.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="260" y="160" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,198.0 110.0,204.0 210.0,204.0 210.0,198.0"/>
+  <text x="160" y="220" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">first, len 2</text>
+  <text x="318" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">all is safe</text>
+  <rect x="222" y="200" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="244.0" y="217.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="266" y="200" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="288.0" y="217.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="310" y="200" width="44" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="332.0" y="217.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">99</text>
+  <text x="288" y="242" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">first gets a new array</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The third index caps capacity, so append must allocate.</text>
+</svg>
 ```
 
 `first` had `cap 4`, so `append` wrote into `all[2]` instead of allocating. The fix is the **three-index slice** to cap the capacity at the length, forcing the next `append` to reallocate:
@@ -191,7 +311,7 @@ The same trap bites with sub-slices held long-term: a tiny `s[:1]` of a 1GB slic
 
 ### Q5. How do maps work in Go? Iteration order, the comma-ok idiom, and why you cannot take the address of a map element.
 
-A Go map is a hash table: keys are hashed into buckets, each bucket holds up to 8 key/value pairs, and overflow buckets chain when a bucket fills. As the map grows past a load factor, it incrementally rehashes into a bigger bucket array, migrating buckets a few at a time during writes so there's no single giant stall. You create one with `make(map[K]V)` (or a literal); the zero value is `nil` and is read-only.
+A Go map is a hash table. Up to Go 1.23 (1.24 switched to Swiss tables), keys are hashed into buckets, each bucket holds up to 8 key/value pairs, and overflow buckets chain when a bucket fills. As the map grows past a load factor, it incrementally rehashes into a bigger bucket array, migrating buckets a few at a time during writes so there's no single giant stall. You create one with `make(map[K]V)` (or a literal); the zero value is `nil` and is read-only.
 
 Iteration order is **deliberately randomized** — the runtime picks a random starting bucket and offset each `range`. This isn't an accident or a hash artifact; it's intentional so code can never depend on order. If you need stable order, collect and sort the keys:
 
@@ -232,6 +352,27 @@ func (b *Big) String() string { return b.s }   // pointer receiver
 
 var _ Stringer = &Big{}   // OK: *Big has String
 var _ Stringer = Big{}    // COMPILE ERROR: Big's method set lacks String
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="The method set of T holds only value-receiver methods, that of *T holds both kinds" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The method set of *T contains that of T</text>
+  <rect x="14" y="30" width="372" height="116" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="26" y="48" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">method set of *T</text>
+  <rect x="26" y="58" width="160" height="76" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="106" y="78" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">method set of T</text>
+  <text x="106" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">value receivers</text>
+  <text x="106" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">func (t T) M()</text>
+  <text x="286" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pointer receivers</text>
+  <text x="286" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">func (t *T) M()</text>
+  <text x="14" y="170" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Big has func (b *Big) String()</text>
+  <rect x="14" y="180" width="170" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="198.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stringer = &amp;Big{}</text>
+  <text x="194" y="198" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">compiles: *Big has String</text>
+  <rect x="14" y="212" width="170" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="99.0" y="229.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stringer = Big{}</text>
+  <text x="194" y="229" text-anchor="start" font-size="11.5" fill="var(--accent)">error: Big's set lacks String</text>
+</svg>
 ```
 
 The practical bite: people store values in a slice and try to use them as an interface.
@@ -307,6 +448,43 @@ func bad(paths []string) error {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Files pile up when defer sits in the loop, and stay at one when each iteration has its own function" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Open files when a loop defers Close</text>
+  <text x="100" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">defer in the loop</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,60.0 14.0,164.0 186.0,164.0"/>
+  <rect x="24" y="142" width="28" height="22" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="38" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="38" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">#1</text>
+  <rect x="64" y="120" width="28" height="44" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="78" y="115" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <text x="78" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">#2</text>
+  <rect x="104" y="98" width="28" height="66" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="118" y="93" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <text x="118" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">#3</text>
+  <rect x="144" y="76" width="28" height="88" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="158" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <text x="158" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">#4</text>
+  <text x="300" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">defer in a closure</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,60.0 214.0,164.0 386.0,164.0"/>
+  <rect x="224" y="142" width="28" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="238" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="238" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">#1</text>
+  <rect x="264" y="142" width="28" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="278" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="278" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">#2</text>
+  <rect x="304" y="142" width="28" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="318" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="318" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">#3</text>
+  <rect x="344" y="142" width="28" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <text x="358" y="137" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="358" y="180" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">#4</text>
+  <text x="100" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all close when bad() returns</text>
+  <text x="300" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">each closes in its iteration</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Files open during each iteration, for four paths.</text>
+</svg>
+```
+
 With thousands of files you exhaust file descriptors. The fix is to give each iteration its own function scope so the `defer` fires per iteration:
 
 ```go
@@ -359,7 +537,7 @@ func do() error {
 }
 ```
 
-The senior tell here is understanding *why* `errors.Is`/`errors.As` and the `if err != nil` idiom can't save you: they operate on the interface value you handed them, and you handed them a non-nil one. `vet`'s `nilness` pass and `staticcheck` (SA4023) catch some shapes of this, but not all — the discipline of returning untyped `nil` from error paths is the real defense.
+The senior tell here is understanding *why* `errors.Is`/`errors.As` and the `if err != nil` idiom can't save you: they operate on the interface value you handed them, and you handed them a non-nil one. The `nilness` analyzer (in `x/tools`, not in the default `go vet`) and `staticcheck` (SA4023) catch some shapes of this, but not all — the discipline of returning untyped `nil` from error paths is the real defense.
 
 ### Q107. Explain Go's escape analysis: what decides whether a value lands on the stack or the heap, and how do you actually inspect and act on it in production?
 
@@ -395,7 +573,39 @@ type Good struct { // 16 bytes
 }
 ```
 
-Rule of thumb: order fields from widest alignment to narrowest. `go vet`'s `fieldalignment` analyzer (or `betteralign`) flags and even auto-fixes these. It matters when you have *many* instances — millions of structs in a cache, a slice of records, hot-path message types — where 8 wasted bytes per element multiplies into real memory and worse cache-line utilization. For a handful of long-lived structs, don't bother; readability wins.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Byte layout of two structs: padding makes one 24 bytes and the other 16" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same three fields, 24 bytes or 16</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Bad: bool, int64, bool</text>
+  <text x="46" y="68" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="54" y="50" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="74.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <rect x="94" y="50" width="280" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="234.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">padding</text>
+  <text x="46" y="96" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <rect x="54" y="78" width="320" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="214.0" y="95.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">b int64</text>
+  <text x="46" y="124" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">16</text>
+  <rect x="54" y="106" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="74.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">c</text>
+  <rect x="94" y="106" width="280" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="234.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">padding</text>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Good: int64, bool, bool</text>
+  <text x="46" y="180" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="54" y="162" width="320" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="214.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">b int64</text>
+  <text x="46" y="208" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">8</text>
+  <rect x="54" y="190" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="74.0" y="207.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">a</text>
+  <rect x="94" y="190" width="40" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="114.0" y="207.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">c</text>
+  <rect x="134" y="190" width="240" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="254.0" y="207.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">padding</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each row is 8 bytes. Order fields widest first.</text>
+</svg>
+```
+
+Rule of thumb: order fields from widest alignment to narrowest. The `fieldalignment` analyzer from `x/tools` (or `betteralign`) flags and even auto-fixes these. It matters when you have *many* instances — millions of structs in a cache, a slice of records, hot-path message types — where 8 wasted bytes per element multiplies into real memory and worse cache-line utilization. For a handful of long-lived structs, don't bother; readability wins.
 
 Two senior caveats. First, struct *order is observable* — never blindly reorder a struct that's serialized field-by-field, mapped to a C layout via cgo, or whose layout a test asserts. Second, false sharing: an empty struct or atomically-updated counter shared across goroutines can sit on the same 64-byte cache line as another hot field, causing cross-core invalidation. The fix is deliberate *over*-padding — Go 1.19 added `sync/atomic` types and the idiom of a `_ [64]byte` pad (or aligning to `cpu.CacheLinePad`) to push contended fields onto separate cache lines, the opposite of packing for size. Knowing both directions — pack to save memory, pad to avoid false sharing — is what separates the senior answer from the textbook one.
 
@@ -495,7 +705,7 @@ func do() error {
 
 func main() {
     if err := do(); err != nil {
-        fmt.Println("got error", err) // THIS FIRES, then panics on use
+        fmt.Println("got error", err) // THIS FIRES, although nothing failed
     }
 }
 ```
@@ -597,7 +807,7 @@ func Max[T Ordered](a, b T) T {
 
 `comparable` is a built-in constraint for types usable with `==` and `!=` — required for map keys and set membership. Since Go 1.20, `comparable` also admits interface types (which compare at runtime and can panic if the dynamic type isn't comparable), a subtle relaxation; for strict compile-time guarantees you sometimes still want a narrower constraint.
 
-**Type inference** lets you usually omit the type arguments: `Max(3, 5)` infers `T = int` from the arguments. Inference flows from function arguments to type parameters; it does *not* infer from the return type or from constraint type sets. When inference fails — common with `Map` where `U` only appears in the function value's return — you supply arguments explicitly: `Map[int, string](xs, strconv.Itoa)`. The standard library now ships `slices` and `maps` (1.21) built on this: `slices.Sort`, `slices.Contains`, `maps.Keys`. Reach for those before hand-rolling. Implementation note: the compiler uses **GC-shape stenciling** — it generates one instantiation per distinct memory layout, so all pointer types share a stencil; this is neither full monomorphization nor full type erasure, and it has measurable (usually small) call overhead versus a hand-written concrete function.
+**Type inference** lets you usually omit the type arguments: `Max(3, 5)` infers `T = int` from the arguments. Inference flows from function arguments to type parameters; it does *not* infer from how the result is used. `Map(xs, strconv.Itoa)` infers both types, because the function value's own type fixes `U`. When a type parameter appears only in the results, you supply it explicitly: `Zero[int]()`. The standard library now ships `slices` and `maps` (1.21) built on this: `slices.Sort`, `slices.Contains`, `maps.Clone`. Reach for those before hand-rolling. Implementation note: the compiler uses **GC-shape stenciling** — it generates one instantiation per distinct memory layout, so all pointer types share a stencil; this is neither full monomorphization nor full type erasure, and it has measurable (usually small) call overhead versus a hand-written concrete function.
 
 ### Q14. When should you use generics vs interfaces? What can generics NOT do (e.g. no method-level type params, no specialization)?
 
@@ -639,6 +849,45 @@ Practical consequences: declare interfaces with the fewest methods your consumer
 
 When you assign a concrete value `T` to an interface, the runtime builds an `iface` (or `eface` for `any`) consisting of two words: a pointer to the `itab` (type descriptor + method dispatch table) and a *data word*. The data word must be a pointer, so any non-pointer value has to live somewhere the data word can point at. If the value can't be proven to stay on the stack, the compiler calls `runtime.convT*` (e.g. `convT64`, `convTstring`, `convTslice`) which **heap-allocates a copy** — this is the "boxing" allocation people get bitten by in hot loops.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Where the data word of an interface points decides whether boxing allocates" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Boxing a value: does it allocate?</text>
+  <rect x="14" y="30" width="90" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">itab</text>
+  <rect x="104" y="30" width="90" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="149.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">data word</text>
+  <text x="204" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">must point at the value</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="149.0,58.0 149.0,71.0"/>
+  <path d="M149.0,78.0L145.0,71.0L153.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="78" width="210" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="119.0" y="97.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Small integer, 0 to 255?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,93.0 255.0,93.0"/>
+  <path d="M262.0,93.0L255.0,97.0L255.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="242" y="87" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="268" y="91" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">static table</text>
+  <text x="268" y="106" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no allocation</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="149.0,108.0 149.0,125.0"/>
+  <path d="M149.0,132.0L145.0,125.0L153.0,125.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="157" y="124" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="132" width="210" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="119.0" y="151.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Provably stays on the stack?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="224.0,147.0 255.0,147.0"/>
+  <path d="M262.0,147.0L255.0,151.0L255.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="242" y="141" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="268" y="145" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">stack slot</text>
+  <text x="268" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no allocation</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="149.0,162.0 149.0,179.0"/>
+  <path d="M149.0,186.0L145.0,179.0L153.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="157" y="178" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="186" width="210" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="119.0" y="205.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">runtime.convT*</text>
+  <text x="234" y="199" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">copies it to the heap:</text>
+  <text x="234" y="214" text-anchor="start" font-size="11.5" fill="var(--accent)">one allocation</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fmt.Println(x) boxes through ...any and almost</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">always ends in the last case.</text>
+</svg>
+```
+
 There are real escape hatches. Small integers in `[0,255]` come from a static `stastaticbytes` table, the empty string and zero-length values are interned, and if escape analysis proves the boxed value doesn't outlive the conversion, the backing storage stays on the stack and there's no `convT*` call at all. The classic production footgun is `fmt.Println(x)`: passing anything through `...any` forces a boxing conversion, and because `fmt` uses reflection the value almost always escapes. Run `go build -gcflags=-m` and you'll see `x escapes to heap` on the conversion line — that's the allocation, not the print.
 
 ```go
@@ -649,7 +898,7 @@ func sum(xs []int) any {
 }
 ```
 
-The other half is dispatch cost. A method call through an interface is an indirect call via the `itab`, so it can't be inlined and defeats further optimization. Since Go 1.20 the compiler does **devirtualization**: if it can prove the concrete type at the call site (e.g. the interface was just assigned a known concrete type locally), it rewrites the dynamic call into a static one that *can* then be inlined. With **PGO** (profile-guided optimization, stable since 1.21), the compiler uses profile data to devirtualize the *most common* concrete type at a call site even across function boundaries, emitting a type check plus a fast static path and falling back to the dynamic call otherwise. The senior takeaway: don't preemptively swap interfaces for concrete types "for speed" — measure with `pprof`, and reach for PGO before contorting your API. Where it actually matters is allocation in tight loops, which `-gcflags=-m` and a heap profile will expose far more reliably than intuition.
+The other half is dispatch cost. A method call through an interface is an indirect call via the `itab`, so it can't be inlined and defeats further optimization. The compiler does **devirtualization**: if it can prove the concrete type at the call site (e.g. the interface was just assigned a known concrete type locally), it rewrites the dynamic call into a static one that *can* then be inlined. With **PGO** (profile-guided optimization, stable since 1.21), the compiler uses profile data to devirtualize the *most common* concrete type at a call site even across function boundaries, emitting a type check plus a fast static path and falling back to the dynamic call otherwise. The senior takeaway: don't preemptively swap interfaces for concrete types "for speed" — measure with `pprof`, and reach for PGO before contorting your API. Where it actually matters is allocation in tight loops, which `-gcflags=-m` and a heap profile will expose far more reliably than intuition.
 
 ### Q110. A type's methods use pointer receivers. Explain precisely why `var x SomeInterface = T{}` can fail to compile while `&T{}` works, how this interacts with map elements and slices, and the addressability rule behind it.
 
@@ -809,6 +1058,52 @@ v, ok := <-ch // ok == false once drained → channel closed
 for v := range ch { /* loops until ch is closed and drained */ }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Four channel states and whether the sender or receiver blocks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">When does a send or receive wait?</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Unbuffered: a rendezvous</text>
+  <text x="94" y="67" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">sender</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="100.0,63.0 283.0,63.0"/>
+  <path d="M290.0,63.0L283.0,67.0L283.0,59.0Z" fill="var(--accent)"/>
+  <text x="195" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">both ready at once</text>
+  <text x="296" y="67" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">receiver</text>
+  <text x="14" y="98" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Buffered, room left: send returns at once</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,119.0 142.0,119.0"/>
+  <path d="M149.0,119.0L142.0,123.0L142.0,115.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="94" y="123" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">sender</text>
+  <rect x="149" y="106" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="166.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v</text>
+  <rect x="183" y="106" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v</text>
+  <rect x="217" y="106" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="251.0,119.0 283.0,119.0"/>
+  <path d="M290.0,119.0L283.0,123.0L283.0,115.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="296" y="123" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">receiver</text>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Buffer full: send blocks</text>
+  <text x="88" y="179" text-anchor="end" font-size="11.5" fill="var(--accent)">sender waits</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="94.0,175.0 142.0,175.0"/>
+  <path d="M149.0,175.0L142.0,179.0L142.0,171.0Z" fill="var(--accent)"/>
+  <rect x="149" y="162" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="166.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v</text>
+  <rect x="183" y="162" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v</text>
+  <rect x="217" y="162" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="234.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="251.0,175.0 283.0,175.0"/>
+  <path d="M290.0,175.0L283.0,179.0L283.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="296" y="179" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">receiver</text>
+  <text x="14" y="210" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Closed: drain, then zero value</text>
+  <text x="88" y="235" text-anchor="end" font-size="11.5" fill="var(--accent)">send panics</text>
+  <rect x="149" y="218" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="166.0" y="235.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v</text>
+  <rect x="183" y="218" width="34" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="235.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="217.0,231.0 253.0,231.0"/>
+  <path d="M260.0,231.0L253.0,235.0L253.0,227.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="266" y="235" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">v, v, then 0, false</text>
+</svg>
+```
+
 Rules that bite people: sending on a closed channel **panics**, closing an already-closed channel **panics**, closing a `nil` channel **panics**. Send/receive on a `nil` channel block forever (useful for disabling a `select` case). Convention: the **sender** closes, never the receiver, and only one goroutine should own closing. If multiple senders exist, coordinate closure separately (e.g. a `sync.WaitGroup` plus a single closer goroutine).
 
 ### Q18. The `select` statement — how it works, default case, and how to implement timeouts.
@@ -846,7 +1141,7 @@ case <-time.After(2 * time.Second):
 }
 ```
 
-Two cautions. First, `time.After` allocates a `Timer` that isn't collected until it fires; in a hot loop or a long-lived `select`, create a `time.NewTimer` once and reset/stop it, or prefer a `context` deadline. Second, prefer `ctx.Done()` over `time.After` when the deadline is request-scoped — it composes with the rest of your cancellation chain:
+Two cautions. First, before Go 1.23 `time.After` allocates a `Timer` that isn't collected until it fires; in a hot loop or a long-lived `select`, create a `time.NewTimer` once and reset/stop it, or prefer a `context` deadline. Second, prefer `ctx.Done()` over `time.After` when the deadline is request-scoped — it composes with the rest of your cancellation chain:
 
 ```go
 select {
@@ -873,6 +1168,35 @@ defer cancel() // always — releases resources, prevents leak
 ```
 
 Cancelling a parent cancels all descendants. The convention is to pass `ctx` as the **first parameter** of every function that does I/O or spawns work, never store it in a struct, and never pass `nil` (use `context.TODO()` if you genuinely don't have one yet).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A context tree in which cancelling one node cancels everything below it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cancel a parent, cancel its descendants</text>
+  <rect x="135" y="30" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Background()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,58.0 116.3,84.9"/>
+  <path d="M110.0,88.0L114.5,81.3L118.0,88.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,58.0 303.4,85.5"/>
+  <path d="M310.0,88.0L302.0,89.3L304.9,81.8Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="40" y="88" width="140" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="110.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">WithCancel</text>
+  <rect x="244" y="88" width="132" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">WithTimeout</text>
+  <text x="310" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not affected</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="80.0,116.0 68.3,149.4"/>
+  <path d="M66.0,156.0L64.5,148.1L72.1,150.7Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.0,116.0 178.8,151.3"/>
+  <path d="M184.0,156.0L176.1,154.3L181.5,148.3Z" fill="var(--accent)"/>
+  <text x="34" y="84" text-anchor="start" font-size="11.5" fill="var(--accent)">cancel()</text>
+  <rect x="14" y="156" width="104" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="66.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">worker 1</text>
+  <rect x="134" y="156" width="104" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="186.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">worker 2</text>
+  <text x="126" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Done() closes in all three</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cooperative: each worker must select on ctx.Done()</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and return by itself. Nothing is killed.</text>
+</svg>
+```
 
 A worker watches `Done()` in its `select` and bails out:
 
@@ -958,6 +1282,41 @@ func merge(cs ...<-chan int) <-chan int {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Three goroutines read one input channel and a merge step joins their outputs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fan-out, then fan-in</text>
+  <rect x="10" y="92" width="64" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="42.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">input</text>
+  <rect x="330" y="92" width="60" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="360.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">out</text>
+  <rect x="128" y="44" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="63.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">worker 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,107.0 100.0,59.0 121.0,59.0"/>
+  <path d="M128.0,59.0L121.0,63.0L121.0,55.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="212.0,59.0 270.0,59.0 270.0,107.0"/>
+  <rect x="128" y="92" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">worker 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,107.0 121.0,107.0"/>
+  <path d="M128.0,107.0L121.0,111.0L121.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="212.0,107.0 323.0,107.0"/>
+  <path d="M330.0,107.0L323.0,111.0L323.0,103.0Z" fill="var(--accent)"/>
+  <rect x="128" y="140" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">worker 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,107.0 100.0,155.0 121.0,155.0"/>
+  <path d="M128.0,155.0L121.0,159.0L121.0,151.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="212.0,155.0 270.0,155.0 270.0,107.0"/>
+  <text x="100" y="36" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fan-out</text>
+  <text x="270" y="36" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fan-in: merge</text>
+  <rect x="230" y="180" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">wg.Wait(); close(out)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="360.0,180.0 360.0,129.0"/>
+  <path d="M360.0,122.0L364.0,129.0L356.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="192" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Workers share one input,</text>
+  <text x="14" y="208" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">so a slow stage runs in parallel.</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Close out once, after every sender is done, or a send panics.</text>
+</svg>
+```
+
 **Worker pool**: a fixed number of workers draining a shared `jobs` channel, writing to a `results` channel. This bounds concurrency — you control parallelism by worker count instead of spawning one goroutine per job, which protects downstream resources (DB connections, file handles).
 
 ```go
@@ -990,6 +1349,37 @@ func search(query string) string {
         return "" // consumer leaves; goroutine above leaks
     }
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="After a timeout an unbuffered send blocks forever, a buffered one completes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The timeout returns, the sender is stuck</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">make(chan string)</text>
+  <text x="14" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">search()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,68.0 212.0,68.0"/>
+  <rect x="212" y="55" width="104" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="264.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">timeout, return</text>
+  <text x="14" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">goroutine</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,106.0 252.0,106.0"/>
+  <text x="170" y="99" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">httpGet(query)</text>
+  <rect x="252" y="93" width="78" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="291.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ch &lt;- r</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="330.0,106.0 383.0,106.0"/>
+  <path d="M390.0,106.0L383.0,110.0L383.0,102.0Z" fill="var(--accent)"/>
+  <text x="320" y="135" text-anchor="middle" font-size="11.5" fill="var(--accent)">blocked forever: a leak</text>
+  <text x="14" y="160" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">make(chan string, 1)</text>
+  <text x="14" y="188" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">search()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,184.0 212.0,184.0"/>
+  <rect x="212" y="171" width="104" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="264.0" y="188.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">timeout, return</text>
+  <text x="14" y="226" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">goroutine</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,222.0 252.0,222.0"/>
+  <text x="170" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">httpGet(query)</text>
+  <rect x="252" y="209" width="78" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="291.0" y="226.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ch &lt;- r</text>
+  <text x="338" y="226" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">exits</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The buffer holds the unread result, so the goroutine ends.</text>
+</svg>
 ```
 
 Two standard fixes. **Buffer the channel** so the orphaned send always succeeds and the goroutine can exit:
@@ -1029,6 +1419,39 @@ for !done {} // read — may loop forever; compiler may hoist the read
 ```
 
 The fix is a real synchronization primitive — a channel, a mutex, or `atomic.Bool` — not a `time.Sleep`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A channel send orders a write before a read in another goroutine, and without one it is a data race" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Happens-before needs a sync point</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">With a channel</text>
+  <text x="14" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">writer</text>
+  <rect x="70" y="50" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="113.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">x = 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="156.0,64.0 173.0,64.0"/>
+  <path d="M180.0,64.0L173.0,68.0L173.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="180" y="50" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="223.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ch &lt;- v</text>
+  <text x="14" y="124" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reader</text>
+  <rect x="214" y="106" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="257.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">&lt;-ch</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,120.0 309.0,120.0"/>
+  <path d="M316.0,120.0L309.0,124.0L309.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="316" y="106" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="353.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">read x</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,78.0 248.5,99.9"/>
+  <path d="M252.0,106.0L245.1,101.9L252.0,97.9Z" fill="var(--accent)"/>
+  <text x="206" y="97" text-anchor="end" font-size="11.5" fill="var(--accent)">happens-before</text>
+  <text x="353" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sees 1</text>
+  <text x="14" y="172" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">With nothing between them</text>
+  <rect x="70" y="182" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="125.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">done = true</text>
+  <rect x="270" y="182" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="325.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">for !done {}</text>
+  <text x="225" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no order</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A data race: the loop may never see the write.</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Channels, mutexes and sync/atomic all create the order.</text>
+</svg>
+```
 
 The **race detector** (`go test -race`, `go run -race`) instruments memory accesses and reports a race when two goroutines touch the same address without an intervening happens-before edge and at least one writes. It's precise — almost no false positives — and the single best tool you have. Run it in CI.
 
@@ -1166,6 +1589,51 @@ err := g.Wait()                     // first error; ctx already cancelled
 
 The scheduler manipulates three structures. `G` is a goroutine: its stack, program counter, and status (`_Grunnable`, `_Grunning`, `_Gwaiting`, etc.). `M` is an OS thread — the thing the kernel actually schedules onto a CPU. `P` is a *processor*, a logical scheduling context. The hard rule: **an `M` must own a `P` to execute Go code.**
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Two threads hold processors with local run queues, a third thread has no processor, and a global queue is shared" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An M needs a P to run Go code</text>
+  <rect x="14" y="32" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="49.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,58.0 70.0,76.0"/>
+  <rect x="14" y="76" width="112" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="38" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P1</text>
+  <rect x="62" y="84" width="56" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="102.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">G runs</text>
+  <rect x="14.0" y="146" width="37.33" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="32.665" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">G</text>
+  <rect x="51.33" y="146" width="37.33" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.995" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">G</text>
+  <rect x="88.66" y="146" width="37.33" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.32499999999999" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">G</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,146.0 70.0,127.0"/>
+  <path d="M70.0,120.0L74.0,127.0L66.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="144" y="32" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="49.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,76.0"/>
+  <rect x="144" y="76" width="112" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="168" y="102" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">P2</text>
+  <rect x="192" y="84" width="56" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="220.0" y="102.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">G runs</text>
+  <rect x="144.0" y="146" width="37.33" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="162.665" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">G</text>
+  <rect x="181.32999999999998" y="146" width="37.33" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.99499999999998" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">G</text>
+  <rect x="218.66" y="146" width="37.33" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,146.0 200.0,127.0"/>
+  <path d="M200.0,120.0L204.0,127.0L196.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="135" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">local run queues: 256 slots, no lock</text>
+  <rect x="274" y="32" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="330.0" y="49.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">M3</text>
+  <text x="330" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no P:</text>
+  <text x="330" y="94" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs no Go code</text>
+  <rect x="70" y="202" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="220.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">global run queue</text>
+  <text x="280" y="214" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">one, behind a lock,</text>
+  <text x="280" y="229" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">takes overflow</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The number of Ps is GOMAXPROCS: here 2 run in parallel.</text>
+</svg>
+```
+
 `GOMAXPROCS` sets the number of `P`s, defaulting to `runtime.NumCPU()`. That's your parallelism ceiling — at most `GOMAXPROCS` goroutines run Go code at the same instant. It is *not* a limit on goroutine count or on concurrency. With `GOMAXPROCS=1` you can still have a million live goroutines; they just take turns on one `P`.
 
 Each `P` owns a **local run queue** of runnable `G`s — a 256-entry ring buffer the owning `M` accesses without locks (fast path). There's also a single **global run queue**, protected by a lock, used for overflow when a local queue fills and as a fairness mechanism. When a goroutine becomes runnable (e.g. unblocked on a channel), it's pushed to a local queue; the next `runnext` slot gives a just-woken `G` priority to improve locality and latency.
@@ -1180,6 +1648,54 @@ One subtlety worth raising: in containerized environments, `NumCPU` historically
 ### Q25. How does the Go scheduler do work-stealing and preemption (async preemption since 1.14)?
 
 **Work-stealing** keeps `P`s busy. When a `P`'s local queue empties, its `M` doesn't park immediately — it tries to find work: first check the global queue periodically, then poll the netpoller, then **steal half** the runnable `G`s from a randomly chosen victim `P`'s local queue. Stealing half (not one) amortizes the cost and spreads load. Only after a few failed steal rounds does the `M` park. This is why Go scales reasonably across cores without you doing anything — load balancing is automatic.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A processor with an empty queue looks elsewhere, then steals half of a random victim's goroutines" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Out of work? Steal half of another P's queue</text>
+  <rect x="10" y="32" width="84" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52" y="49" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">global</text>
+  <text x="52" y="64" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">queue</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,52.0 101.0,52.0"/>
+  <path d="M108.0,52.0L101.0,56.0L101.0,48.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="108" y="32" width="84" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150" y="56" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">netpoller</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="192.0,52.0 199.0,52.0"/>
+  <path d="M206.0,52.0L199.0,56.0L199.0,48.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="206" y="32" width="84" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="248" y="49" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">steal from</text>
+  <text x="248" y="64" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a random P</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,52.0 297.0,52.0"/>
+  <path d="M304.0,52.0L297.0,56.0L297.0,48.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="304" y="32" width="84" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346" y="49" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">park</text>
+  <text x="346" y="64" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the M</text>
+  <text x="200" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">where a P with an empty queue looks, in turn</text>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">victim P</text>
+  <text x="14" y="198" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">idle P</text>
+  <rect x="90" y="106" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="112.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">G1</text>
+  <rect x="134" y="106" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="156.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">G2</text>
+  <rect x="178" y="106" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">G3</text>
+  <rect x="222" y="106" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="244.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">G4</text>
+  <rect x="266" y="106" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="288.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">G5</text>
+  <rect x="310" y="106" width="44" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">G6</text>
+  <rect x="90" y="180" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="112.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">G1</text>
+  <rect x="134" y="180" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="156.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">G2</text>
+  <rect x="178" y="180" width="44" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">G3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="156.0,134.0 156.0,173.0"/>
+  <path d="M156.0,180.0L152.0,173.0L160.0,173.0Z" fill="var(--accent)"/>
+  <text x="166" y="161" text-anchor="start" font-size="11.5" fill="var(--accent)">half of the queue, not one</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Taking half spreads the load and spreads the cost of stealing.</text>
+</svg>
+```
 
 **Preemption** is how a `G` gives up its `P` so others can run. There are cooperative preemption points the compiler inserts at function *prologues* (a stack-bounds check that doubles as a preemption check). That covers most code, because most code calls functions. The classic pre-1.14 failure: a tight loop with *no* function calls and no allocation never hit a preemption point, so it could starve other goroutines — under `GOMAXPROCS=1` it could hang the program, and it delayed stop-the-world GC.
 
@@ -1215,6 +1731,33 @@ for i := 0; i < 1_000_000; i++ {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 228" role="img" aria-label="When a goroutine outgrows its stack the runtime allocates double, copies the frames and frees the old stack" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A full stack is copied to a bigger one</text>
+  <text x="80" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">old stack, 2KB</text>
+  <rect x="30" y="52" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">frame 1</text>
+  <rect x="30" y="82" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="101.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">frame 2</text>
+  <text x="80" y="130" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">full</text>
+  <text x="80" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">freed after the copy</text>
+  <text x="310" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new stack, 4KB</text>
+  <rect x="260" y="52" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">frame 1</text>
+  <rect x="260" y="82" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310.0" y="101.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">frame 2</text>
+  <rect x="260" y="112" width="100" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="310.0" y="146.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">room to grow</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="130.0,82.0 253.0,82.0"/>
+  <path d="M260.0,82.0L253.0,86.0L253.0,78.0Z" fill="var(--accent)"/>
+  <text x="195" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">copy</text>
+  <text x="195" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fix pointers</text>
+  <text x="195" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">into the stack</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each function prologue checks the stack bounds.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The size doubles each time, so growth is amortized.</text>
+</svg>
+```
+
 So "cheap to spawn" means: small initial allocation, no kernel involvement (creating a `G` is a user-space operation, no `clone()` syscall), and amortized growth. The cost you *do* pay: the copy on growth (rare, amortized), GC has to scan every goroutine's stack (so a million goroutines means a million stacks to scan — this is a real GC cost), and the scheduler bookkeeping. The senior nuance: goroutines are cheap enough that the bug is usually *leaking* them — a goroutine blocked forever on a channel never gets collected, because it's still "reachable" via the runtime. Always have a cancellation path (`context`) or a bounded worker pool rather than unbounded `go`.
 
 ### Q28. How do you observe scheduler behaviour — GODEBUG=schedtrace, runtime metrics, and what to look for under contention?
@@ -1246,7 +1789,7 @@ The senior move is to reason top-down: schedtrace tells you *which class* of pro
 
 Two separate fairness problems live in the scheduler, and a senior candidate should name both.
 
-First, the per-P `runnext` slot. When a goroutine readies another goroutine (e.g. a channel send wakes a receiver), the woken G is not pushed to the tail of the local run queue — it goes into the single-slot `runnext`, which is scheduled with higher priority than the rest of the local queue. This is a deliberate latency optimization for ping-pong workloads (request handler hands to a worker and immediately blocks), because it keeps a hot pair of goroutines on the same P with warm caches. The hazard: two goroutines that keep readying each other could monopolize the P and starve everything else in the local queue. The runtime defends against this by giving `runnext` an inheritance-limiting timestamp — a G that lands in `runnext` is forced into the normal queue order rather than re-winning the slot indefinitely, so a tight ping-pong cannot starve siblings forever.
+First, the per-P `runnext` slot. When a goroutine readies another goroutine (e.g. a channel send wakes a receiver), the woken G is not pushed to the tail of the local run queue — it goes into the single-slot `runnext`, which is scheduled with higher priority than the rest of the local queue. This is a deliberate latency optimization for ping-pong workloads (request handler hands to a worker and immediately blocks), because it keeps a hot pair of goroutines on the same P with warm caches. The hazard: two goroutines that keep readying each other could monopolize the P and starve everything else in the local queue. The runtime defends against this by making a `runnext` G inherit what is left of the current time slice instead of getting a fresh one. The pair shares one slice, so `sysmon` preempts it like a single long-running G and the siblings get their turn.
 
 Second, global run queue starvation. Each P prefers its own local queue (fast, lock-free). If a P always finds work locally, it could ignore the global queue (and the netpoller) indefinitely, starving goroutines parked there. The runtime fixes this with the `schedtick % 61 == 0` check: every 61st scheduling decision, the P pulls from the *global* run queue first instead of its local one. 61 is just a prime chosen to avoid harmonic patterns. Without this, a P feeding itself locally would never drain global work.
 
@@ -1266,6 +1809,24 @@ The CGO angle: a cgo call counts as a syscall-like blocking transition, so `sysm
 
 These get conflated, but they're different bugs. A **leak** is a goroutine blocked *forever* — parked on a channel send/receive that no one will service, a `select` with no reachable case, or a `<-ctx.Done()` whose context never cancels. It doesn't consume CPU; it consumes memory (its stack, plus whatever it retains) and a slot in `runtime.NumGoroutine()`, accumulating monotonically with no plateau. An **unbounded spawn** is the opposite: you're creating goroutines faster than they finish (e.g. one goroutine per inbound request with no worker-pool bound, or a `for` loop launching goroutines without backpressure). Here the goroutines *do* make progress, but arrival outpaces completion, so CPU and the scheduler's run queues saturate.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Goroutine count over time: a leak stays high after traffic stops, an unbounded spawn drains" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stop the traffic: does the count fall?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,50.0 30.0,170.0 376.0,170.0"/>
+  <text x="376" y="186" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="30" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">NumGoroutine()</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,170.0 35.6,167.3 41.2,164.6 46.8,161.8 52.4,159.1 58.0,156.4 63.6,153.7 69.2,151.0 74.8,148.2 80.4,145.5 86.0,142.8 91.6,140.1 97.2,137.4 102.8,134.6 108.4,131.9 114.0,129.2 119.6,126.5 125.2,123.8 130.8,121.0 136.4,118.3 142.0,115.6 147.6,112.9 153.2,110.2 158.8,107.4 164.4,104.7 170.0,102.0 175.6,99.3 181.2,96.6 186.8,93.8 192.4,91.1 198.0,88.4 203.6,85.7 209.2,83.0 214.8,80.2 220.4,77.5 226.0,74.8 231.6,72.1 237.2,72.1 242.8,72.1 248.4,72.1 254.0,72.1 259.6,72.1 265.2,72.1 270.8,72.1 276.4,72.1 282.0,72.1 287.6,72.1 293.2,72.1 298.8,72.1 304.4,72.1 310.0,72.1 315.6,72.1 321.2,72.1 326.8,72.1 332.4,72.1 338.0,72.1 343.6,72.1 349.2,72.1 354.8,72.1 360.4,72.1 366.0,72.1"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,170.0 35.6,167.8 41.2,165.6 46.8,163.5 52.4,161.3 58.0,159.1 63.6,156.9 69.2,154.8 74.8,152.6 80.4,150.4 86.0,148.2 91.6,146.1 97.2,143.9 102.8,141.7 108.4,139.5 114.0,137.4 119.6,135.2 125.2,133.0 130.8,130.8 136.4,128.7 142.0,126.5 147.6,124.3 153.2,122.1 158.8,120.0 164.4,117.8 170.0,115.6 175.6,113.4 181.2,111.2 186.8,109.1 192.4,106.9 198.0,104.7 203.6,102.5 209.2,100.4 214.8,98.2 220.4,96.0 226.0,93.8 231.6,91.7 237.2,94.9 242.8,98.2 248.4,101.5 254.0,104.7 259.6,108.0 265.2,111.2 270.8,114.5 276.4,117.8 282.0,121.0 287.6,124.3 293.2,127.6 298.8,130.8 304.4,134.1 310.0,137.4 315.6,140.6 321.2,143.9 326.8,147.2 332.4,150.4 338.0,153.7 343.6,156.9 349.2,160.2 354.8,163.5 360.4,166.7 366.0,170.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="231.6,44.0 231.6,170.0"/>
+  <text x="225.6" y="48" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">traffic on</text>
+  <text x="237.6" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">traffic off</text>
+  <text x="374" y="64" text-anchor="end" font-size="11.5" fill="var(--accent)">leak: stays high</text>
+  <text x="374" y="118" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">spawn: drains</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Leak: give the goroutine a way out.</text>
+  <text x="200" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Spawn: add a bound. (Illustrative curves.)</text>
+</svg>
+```
+
 The metric that disambiguates: leaks show a sawtooth-free, ever-rising `NumGoroutine` that survives load dropping to zero — park the traffic and the count stays high. Unbounded spawn tracks load and *drains* when traffic stops (assuming the work eventually completes). For diagnosis, the goroutine profile is the single best tool:
 
 ```go
@@ -1277,7 +1838,7 @@ import "net/http/pprof"
 
 `debug=2` prints every goroutine's stack *and how long it's been blocked*. A leak shows hundreds or thousands of goroutines parked at the identical line (e.g. `chan receive` in your code) with large wait durations — that line is your bug. An unbounded spawn shows a huge population but spread across active states (`runnable`, `running`, `select`) with short waits.
 
-Fixes are opposite, which is why the distinction matters: a leak is fixed by giving the goroutine a way *out* — a `context` for cancellation, a buffered channel, or a `select` with `ctx.Done()`. An unbounded spawn is fixed by adding a *bound* — a worker pool, a semaphore (`golang.org/x/sync/semaphore` or a buffered channel acting as a token bucket), or `errgroup.Group.SetLimit` (Go 1.20+). In tests, gate both with `go.uber.org/goleak` in `TestMain` so a leaked goroutine fails CI instead of paging you at 3am. Confusing the two leads to the classic wrong fix: adding more workers to a *leak* just leaks faster.
+Fixes are opposite, which is why the distinction matters: a leak is fixed by giving the goroutine a way *out* — a `context` for cancellation, a buffered channel, or a `select` with `ctx.Done()`. An unbounded spawn is fixed by adding a *bound* — a worker pool, a semaphore (`golang.org/x/sync/semaphore` or a buffered channel acting as a token bucket), or `errgroup.Group.SetLimit` (in `golang.org/x/sync`). In tests, gate both with `go.uber.org/goleak` in `TestMain` so a leaked goroutine fails CI instead of paging you at 3am. Confusing the two leads to the classic wrong fix: adding more workers to a *leak* just leaks faster.
 
 ---
 
@@ -1434,11 +1995,81 @@ Tri-color: every object is white (not yet reached), grey (reached but children n
 
 That's what the **write barrier** prevents. During the mark phase the compiler inserts a barrier on pointer writes (Go uses a hybrid Dijkstra/Yuasa barrier) that shades the relevant object grey, preserving the invariant that no black object points to a white one without that white being tracked. The barrier is why marking can be concurrent at all.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A pointer moved behind a finished object would hide a live object, so the barrier shades it grey" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What the write barrier prevents</text>
+  <text x="69" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Marking</text>
+  <rect x="6" y="66" width="126" height="140" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="36" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">black</text>
+  <text x="102" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">grey</text>
+  <circle cx="36" cy="108" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="36" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="102" cy="108" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="102" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="69" cy="164" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="69" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="95.0,120.0 80.5,144.9"/>
+  <path d="M77.0,151.0L77.1,142.9L84.0,147.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="69" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">white</text>
+  <text x="200" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Program moves</text>
+  <text x="200" y="58" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">the pointer</text>
+  <rect x="137" y="66" width="126" height="140" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="167" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">black</text>
+  <text x="233" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">grey</text>
+  <circle cx="167" cy="108" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="167" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="233" cy="108" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="233" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="200" cy="164" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="174.0,120.0 188.5,144.9"/>
+  <path d="M192.0,151.0L185.0,147.0L191.9,142.9Z" fill="var(--accent)"/>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">white</text>
+  <text x="331" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Barrier</text>
+  <text x="331" y="58" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">shades C</text>
+  <rect x="268" y="66" width="126" height="140" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">black</text>
+  <text x="364" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">grey</text>
+  <circle cx="298" cy="108" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="298" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <circle cx="364" cy="108" r="14" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="364" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <circle cx="331" cy="164" r="14" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="331" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="305.0,120.0 319.5,144.9"/>
+  <path d="M323.0,151.0L316.0,147.0L322.9,142.9Z" fill="var(--accent)"/>
+  <text x="331" y="196" text-anchor="middle" font-size="11.5" fill="var(--accent)">grey</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A is already scanned, so without step 3 nobody visits C</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">again: it stays white and live memory is freed.</text>
+</svg>
+```
+
 STW phases are tiny and there are two: a brief pause at the **start** to enable the write barrier and snapshot roots, and a brief pause at **mark termination** to disable the barrier and finish. Sweeping is concurrent and lazy — memory is reclaimed as it's needed. Typical pauses are well under a millisecond; the 2018+ design target was sub-500µs and it generally beats that. Watch a live trace with `GODEBUG=gctrace=1 ./app`, which prints each cycle's wall-clock, CPU share, and heap sizes. The mental correction for anyone with a Java background: this is not "the world freezes while it cleans up" — the expensive work overlaps your program.
 
 ### Q31. What is GOGC and the soft memory limit (GOMEMLIMIT, Go 1.19+)? How do you tune GC for throughput vs latency?
 
 `GOGC` is the primary knob: it's a *percentage* controlling how much the heap may grow relative to the live set before the next collection. Default `100` means "let the heap double" — if the live set after a collection is 200MB, the next cycle triggers around 400MB. Higher `GOGC` (e.g. `300`) collects less often: fewer GC cycles, more throughput, more peak memory. `GOGC=off` disables GC entirely (only for short-lived batch tools). Set it via the env var or `debug.SetGCPercent`.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Heap size against memory allocated, collecting at 400MB with GOGC 100 and at 800MB with GOGC 300" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GOGC sets how far the heap may grow</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,46.0 60.0,200.0 388.0,200.0"/>
+  <text x="388" y="216" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">memory allocated over time</text>
+  <text x="60" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">heap</text>
+  <text x="54" y="168.0" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">200MB</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,164.0 384.0,164.0"/>
+  <text x="54" y="132.0" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">400MB</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,128.0 384.0,128.0"/>
+  <text x="54" y="60.0" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".85">800MB</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,56.0 384.0,56.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,164.0 222.0,56.0 222.0,164.0 384.0,56.0 384.0,164.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,164.0 114.0,128.0 114.0,164.0 168.0,128.0 168.0,164.0 222.0,128.0 222.0,164.0 276.0,128.0 276.0,164.0 330.0,128.0 330.0,164.0 384.0,128.0 384.0,164.0"/>
+  <text x="228" y="76" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">GOGC=300: 2 cycles</text>
+  <text x="222" y="182.0" text-anchor="middle" font-size="11.5" fill="var(--accent)">GOGC=100: 6 cycles</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same work, live set steady at 200MB (illustrative).</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Higher GOGC: fewer cycles, more peak memory.</text>
+</svg>
+```
 
 `GOMEMLIMIT` (Go 1.19+) is a **soft memory limit** — a byte ceiling that makes the GC run progressively harder as the heap approaches it, regardless of `GOGC`. It's the right tool for containerized services: set it a bit below your cgroup limit so GC ramps up before the OOM killer fires. Crucially it is *soft* — if the live set genuinely exceeds the limit, Go will keep allocating (you'd rather thrash than crash mid-request) and the GC will spin hard trying to comply. So `GOMEMLIMIT` is not OOM protection on its own; pair it with monitoring.
 
@@ -1739,6 +2370,47 @@ go func() {
 }()
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="A panic in a child goroutine misses the parent's recover and crashes the process" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">recover works in its own goroutine only</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">No recover in the child</text>
+  <rect x="14" y="52" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">parent: defer recover</text>
+  <rect x="14" y="104" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="122.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">child: doWork()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,80.0 60.0,97.0"/>
+  <path d="M60.0,104.0L56.0,97.0L64.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="68" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">go</text>
+  <rect x="212" y="104" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="242.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">panic</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,118.0 205.0,118.0"/>
+  <path d="M212.0,118.0L205.0,122.0L205.0,114.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="272.0,118.0 289.0,118.0"/>
+  <path d="M296.0,118.0L289.0,122.0L289.0,114.0Z" fill="var(--accent)"/>
+  <rect x="296" y="104" width="92" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="342.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">all crash</text>
+  <text x="182" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">never sees the child's panic</text>
+  <text x="14" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Recover inside the child</text>
+  <rect x="14" y="160" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="178.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">parent: defer recover</text>
+  <rect x="14" y="212" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="230.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">child: defer recover</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,188.0 60.0,205.0"/>
+  <path d="M60.0,212.0L56.0,205.0L64.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="68" y="204" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">go</text>
+  <rect x="212" y="212" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="242.0" y="230.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">panic</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,226.0 205.0,226.0"/>
+  <path d="M212.0,226.0L205.0,230.0L205.0,222.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="272.0,226.0 289.0,226.0"/>
+  <path d="M296.0,226.0L289.0,230.0L289.0,222.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="296" y="212" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="342.0" y="230.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">log it</text>
+  <text x="182" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">keeps running</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A panic unwinds one stack: the goroutine it happened in.</text>
+</svg>
+```
+
 The fix is to install a recover *inside every goroutine* you spawn that might panic (typically via a `go safeGo(fn)` wrapper that defers recover and reports the panic). Don't use `panic`/`recover` as a `try`/`catch` substitute for ordinary errors — it's slower, hides control flow, and is non-idiomatic. Recover, log, and either translate to an error at the boundary or let it crash if the invariant is truly broken.
 
 ### Q39. How do you add context to errors without losing the chain? Discuss the deprecated github.com/pkg/errors and stdlib equivalents.
@@ -1823,13 +2495,46 @@ case interface{ Unwrap() []error }:
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A joined error is a tree visited in order one to four, and errors.Unwrap on it returns nil" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">errors.Is walks a tree, depth first</text>
+  <rect x="140" y="32" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="220.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">errors.Join(e1, e2)</text>
+  <rect x="60" y="98" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">e1: ctx: %w</text>
+  <rect x="260" y="98" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">e2: ErrB</text>
+  <rect x="60" y="164" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.0" y="182.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ErrA</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="190.0,60.0 131.0,94.5"/>
+  <path d="M125.0,98.0L129.0,91.0L133.1,97.9Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,60.0 309.0,94.5"/>
+  <path d="M315.0,98.0L306.9,97.9L311.0,91.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="125.0,126.0 125.0,157.0"/>
+  <path d="M125.0,164.0L121.0,157.0L129.0,157.0Z" fill="var(--accent)"/>
+  <circle cx="124" cy="46" r="10" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="124" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <circle cx="44" cy="112" r="10" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="44" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <circle cx="44" cy="178" r="10" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="44" y="182.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <circle cx="244" cy="112" r="10" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="244" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <text x="310" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Unwrap()</text>
+  <text x="310" y="58" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">[]error</text>
+  <text x="134" y="149" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Unwrap() error</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Is and As visit 1 to 4, so they find ErrA and ErrB.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">errors.Unwrap(joined) returns nil: a hand loop stops at 1.</text>
+</svg>
+```
+
 Two more senior traps. First, `%w` with multiple verbs — `fmt.Errorf("%w and %w", e1, e2)` — is valid since 1.20 and produces an `Unwrap() []error`, not a chain; people who learned the 1.13 single-`%w` rule get this wrong. Second, `errors.As` matches the *first* node in pre-order that assigns to the target type, so if two different wrapped errors satisfy the same target, you get the shallower/leftmost one — order is part of the contract, not arbitrary.
 
 ### Q122. A `recover()` only catches panics in its own goroutine. Walk through why, what actually happens when a goroutine you spawned panics unrecovered, and how you'd build a safe `go` wrapper for a server.
 
 `recover` is defined to stop the *current goroutine's* panicking sequence — it reads the panic state attached to the running goroutine's stack. A panic unwinds only that goroutine's stack, running its deferred functions; there is no shared stack and no cross-goroutine propagation. So a `defer recover()` in your request handler does nothing for a goroutine you launched with `go work()` — when `work` panics and no deferred `recover` runs on *its* stack, the runtime takes down the entire process. This is the classic production outage: one unhandled panic in a background worker kills every in-flight request, not just the one that triggered it.
 
-`net/http` papers over this for the *handler* goroutine only — the server wraps each request in a recover that turns a panic into a 500 (and, for HTTP/2, an `ErrAbortHandler` is special-cased to drop silently). But any goroutine the handler spawns is on its own. So the rule for senior code is: every `go` statement that runs work which could panic needs its own recover at the top of its stack.
+`net/http` papers over this for the *handler* goroutine only — the server recovers the panic, logs the stack and closes the connection (on HTTP/2 it resets the stream), so the client gets an error, not a 500 (a panic with `ErrAbortHandler` does the same without the log). But any goroutine the handler spawns is on its own. So the rule for senior code is: every `go` statement that runs work which could panic needs its own recover at the top of its stack.
 
 ```go
 func Go(fn func()) {
@@ -1956,6 +2661,37 @@ func getItem(w http.ResponseWriter, r *http.Request) {
 
 Before 1.22 you needed `chi` or `gorilla/mux` for this; now the stdlib covers most routing needs, though `chi` still wins for sub-router grouping and middleware ergonomics.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="The path of a request from accept through the mux to the handler and back" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One request through net/http</text>
+  <rect x="14" y="30" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server accepts</text>
+  <text x="166" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">reads it into *http.Request</text>
+  <rect x="14" y="72" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Middleware</text>
+  <text x="166" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a Handler that wraps a Handler</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,58.0 84.0,65.0"/>
+  <path d="M84.0,72.0L80.0,65.0L88.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="114" width="140" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ServeMux</text>
+  <text x="166" y="132" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">picks the most specific pattern</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,100.0 84.0,107.0"/>
+  <path d="M84.0,114.0L80.0,107.0L88.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="156" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your handler</text>
+  <text x="166" y="174" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ServeHTTP(w, r), concurrency-safe</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,142.0 84.0,149.0"/>
+  <path d="M84.0,156.0L80.0,149.0L88.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="198" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="216.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ResponseWriter</text>
+  <text x="166" y="216" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">headers first, then the body</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,184.0 84.0,191.0"/>
+  <path d="M84.0,198.0L80.0,191.0L88.0,191.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET /items/{id} matches method and path (Go 1.22).</text>
+  <text x="200" y="263" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">r.Context() is cancelled if the client disconnects.</text>
+</svg>
+```
+
 Lifecycle: `ListenAndServe` accepts a connection, the `Server` reads the request and constructs `*http.Request`, the mux matches a pattern and invokes `ServeHTTP` on its own goroutine (one per request — your handlers must be concurrency-safe). You write headers and body via `ResponseWriter`; the first `Write` (or explicit `WriteHeader`) flushes the status line and headers, so set headers and call `WriteHeader` before writing the body. Middleware is just a `Handler` that wraps another `Handler` — `func(next http.Handler) http.Handler`. The request carries a `Context()` that's cancelled when the client disconnects, which you should propagate to downstream calls.
 
 ### Q42. encoding/json: marshalling rules, struct tags, omitempty, custom Marshaler/Unmarshaler, and decoding into interface{}.
@@ -2070,7 +2806,7 @@ Two rules people get wrong: always call the `cancel` function `WithTimeout`/`Wit
 
 ### Q46. Useful but tricky stdlib: strings.Builder vs concatenation, sort/slices generics (1.21+), and the maps package.
 
-String concatenation with `+=` in a loop is O(n²) — strings are immutable, so each `+=` allocates a new backing array and copies everything. `strings.Builder` writes into a growable buffer and produces the final string with one allocation via `String()`:
+String concatenation with `+=` in a loop is O(n²) — strings are immutable, so each `+=` allocates a new backing array and copies everything. `strings.Builder` writes into a growable buffer and hands back the final string via `String()` without copying it again:
 
 ```go
 var b strings.Builder
@@ -2096,11 +2832,28 @@ slices.Equal(a, b)
 
 Note `SortFunc` takes a *comparison* returning an int (use `cmp.Compare`), not a less-than bool — that's the migration footgun from `sort.Slice`.
 
-The `maps` package (also 1.21) gives `maps.Keys`, `maps.Values`, `maps.Clone`, `maps.Equal`, `maps.Copy`. In Go 1.21 `maps.Keys` returned a slice; in 1.23 the iterator-based versions in the stdlib return `iter.Seq` (range-over-func), so check your Go version — `for k := range maps.Keys(m)` is the 1.23 idiom, while older code expects a slice. Both `slices` and `maps` are pure helpers over built-in types; they don't introduce new container types, they just replace the hand-rolled loops everyone used to write.
+The `maps` package (also 1.21) gives `maps.Keys`, `maps.Values`, `maps.Clone`, `maps.Equal`, `maps.Copy`. `maps.Keys` and `maps.Values` only joined the stdlib in 1.23 and return `iter.Seq` (range-over-func); the slice-returning versions are in `golang.org/x/exp/maps`, so check your Go version — `for k := range maps.Keys(m)` is the 1.23 idiom, while older code expects a slice. Both `slices` and `maps` are pure helpers over built-in types; they don't introduce new container types, they just replace the hand-rolled loops everyone used to write.
 
 ### Q124. The default `http.Client` is biting you in production: connection leaks, port exhaustion, and stalls. Walk through the `http.Transport` internals that cause these and how you'd tune them.
 
 Almost every "Go service falls over under load" story traces back to the zero-value `http.Client`/`http.DefaultTransport`. The transport maintains a pool of idle keep-alive connections keyed by host. The trap: `MaxIdleConnsPerHost` defaults to **2**. If you hammer one backend with 500 concurrent requests, you get 500 live connections, but on completion only 2 are retained — the other ~498 are torn down and must be re-dialed (full TCP + TLS handshake) on the next burst. You see high latency, CPU burn on TLS, and `TIME_WAIT` socket accumulation. Fix: raise `MaxIdleConnsPerHost` to match your real concurrency to that host, and set `MaxIdleConns`/`MaxConnsPerHost` as global caps.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="With the default of two idle connections per host 498 of 500 are closed, with a higher limit all are kept" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">500 requests end: how many connections stay?</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">MaxIdleConnsPerHost = 2 (the default)</text>
+  <rect x="14" y="54" width="1.488" height="28" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="17.488" y="54" width="368.512" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="201.744" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">498 closed</text>
+  <text x="14" y="100" text-anchor="start" font-size="11.5" fill="var(--accent)">2 kept in the idle pool</text>
+  <text x="386" y="100" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">next burst: TCP + TLS again</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Raised to match real concurrency</text>
+  <rect x="14" y="144" width="372" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">500 kept and reused</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A connection is pooled only if the body was read to the end</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and closed: drain with io.Copy(io.Discard, resp.Body).</text>
+</svg>
+```
 
 The far more common bug is the **leaked connection**: a connection is only returned to the idle pool when the response body is *fully read and closed*. If you `defer resp.Body.Close()` but `return` early (e.g. on a non-200 status) without draining the body, the unread bytes mean the connection can't be reused — it's discarded, not pooled. Under churn this looks like unbounded dialing. The idiom is to always drain: `io.Copy(io.Discard, resp.Body)` before `Close()`, or just read it.
 
@@ -2133,6 +2886,40 @@ The classic production failure is silent integer/precision loss: decoding a JSON
 `sync.Pool` is not a cache — it's a GC-aware free list, and that distinction is the whole interview. Internally it's sharded per-P (per scheduler processor): each P has its own `poolLocal` with a lock-free `private` slot plus a shared deque, padded to a cache line to avoid false sharing between cores. `Get` first hits the current P's local, then steals from other Ps, then falls back to `New`. Because it's per-P and pinned during access, it scales without a central lock — but it means the object you `Get` may be one a *different* goroutine just `Put`. So you must reset/zero pooled objects on `Get` or you'll leak data across requests (a real security bug — one user's buffer contents served to another).
 
 The GC interaction is the key gotcha: pooled objects are dropped on GC. Originally `runtime.GC` cleared the pool entirely each cycle, which caused latency cliffs right after a GC. Since Go 1.13 there's a **victim cache**: on GC the primary pool contents move to the "victim" tier instead of being freed, and only get evicted on the *next* GC if untouched. So objects survive ~two GC cycles, smoothing out the behavior — but it still means `sync.Pool` is the wrong tool for things that must persist (DB connections, long-lived caches). For those, use a real pool with explicit lifetime.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Get tries the local pool, then other processors, then New; unused items are dropped after two collections" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sync.Pool: where Get looks, when items go</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Get()</text>
+  <rect x="14" y="52" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">this P's pool</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,66.0 143.0,66.0"/>
+  <path d="M150.0,66.0L143.0,70.0L143.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="150" y="52" width="144" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="222.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">steal from other Ps</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="294.0,66.0 313.0,66.0"/>
+  <path d="M320.0,66.0L313.0,70.0L313.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="320" y="52" width="66" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="353.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">New()</text>
+  <text x="137" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">miss</text>
+  <text x="307" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">miss</text>
+  <text x="14" y="130" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">An item nobody takes</text>
+  <rect x="14" y="140" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="64.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main pool</text>
+  <rect x="166" y="140" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="216.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">victim cache</text>
+  <rect x="318" y="140" width="68" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="352.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">gone</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="114.0,155.0 159.0,155.0"/>
+  <path d="M166.0,155.0L159.0,159.0L159.0,151.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="266.0,155.0 311.0,155.0"/>
+  <path d="M318.0,155.0L311.0,159.0L311.0,151.0Z" fill="var(--accent)"/>
+  <text x="140" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1st GC</text>
+  <text x="292" y="188" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2nd GC</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Not a cache: never keep something you need in it.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Reset what you Get: another goroutine may have used it.</text>
+</svg>
+```
 
 The two failure modes that bite teams: **(1) pooling variable-sized buffers.** If you `Put` back buffers that have grown to wildly different capacities, `Get` hands out an arbitrary one — you might grab a 1-byte buffer for a 10MB job, or worse, retain giant buffers that pin memory forever. Guard the `Put` (e.g. don't return buffers over some cap), or you get memory bloat that looks like a leak. **(2) Pooling the wrong thing.** `sync.Pool` only pays off for objects allocated and discarded at high frequency with real per-allocation cost (large buffers, `gzip.Writer`, `bytes.Buffer`). For small, cheap structs the pool's bookkeeping and the `interface{}` boxing on `Put` cost more than the allocation you avoided — benchmark with `-benchmem` before assuming it's a win.
 
@@ -2338,7 +3125,7 @@ func TestRender(t *testing.T) {
 }
 ```
 
-`TestMain` gives you package-level setup/teardown: define `func TestMain(m *testing.M)`, do your setup, call `m.Run()`, do teardown, then `os.Exit(code)`. This is where you spin up a test database container, run migrations, or start a shared HTTP server once for the whole package. The critical gotcha: you must call `os.Exit` yourself, and `os.Exit` skips deferred functions — so run teardown *before* exiting, not in a `defer`:
+`TestMain` gives you package-level setup/teardown: define `func TestMain(m *testing.M)`, do your setup, call `m.Run()`, do teardown, then `os.Exit(code)`. This is where you spin up a test database container, run migrations, or start a shared HTTP server once for the whole package. The critical gotcha: `os.Exit` skips deferred functions, so if you call it, run teardown *before* exiting, not in a `defer`. Since Go 1.15 `TestMain` can also just return, and the exit code of `m.Run()` is used:
 
 ```go
 func TestMain(m *testing.M) {
@@ -2396,7 +3183,7 @@ Now the limits, which is what interviewers actually want. Coverage measures *whi
 
 The naive approach — sleep in the test and assert afterwards — is the root of most flaky CI: you're racing the scheduler. If you sleep "long enough" the suite is slow; if you don't, it flakes under load. The old-school fix is dependency injection: pass a `Clock` interface (`Now()`, `After()`, `NewTimer()`) and swap in a fake in tests. That works but it's invasive — every package needs to thread a clock through, and you can't fake the runtime scheduler, only your own time calls.
 
-`testing/synctest` (experimental in 1.24 behind `GOEXPERIMENT=synctest`, stable in 1.25) solves this at the runtime level. `synctest.Test(t, func(t *testing.T){...})` runs your function inside a "bubble" where the `time` package uses a *fake clock*, and all goroutines spawned inside the bubble share it. Time only advances when *every* goroutine in the bubble is durably blocked — blocked on a channel, mutex, or timer that nothing inside the bubble can unblock. At that point the runtime jumps the fake clock to the next timer instead of waiting wall-clock. So a test exercising a 30-second timeout finishes in microseconds and is fully deterministic.
+`testing/synctest` (experimental in 1.24 behind `GOEXPERIMENT=synctest`, stable in 1.25) solves this at the runtime level. `synctest.Test(t, func(t *testing.T){...})` runs your function inside a "bubble" where the `time` package uses a *fake clock*, and all goroutines spawned inside the bubble share it. Time only advances when *every* goroutine in the bubble is durably blocked: waiting on something like a bubble channel or timer that nothing outside the bubble can unblock. Waiting on a mutex does not count. At that point the runtime jumps the fake clock to the next timer instead of waiting wall-clock. So a test exercising a 30-second timeout finishes in microseconds and is fully deterministic.
 
 ```go
 func TestTimeout(t *testing.T) {
@@ -2415,6 +3202,39 @@ func TestTimeout(t *testing.T) {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Inside the bubble the fake clock jumps to the next timer once every goroutine is blocked" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">synctest: the clock jumps when all are blocked</text>
+  <rect x="8" y="28" width="384" height="150" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="20" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">bubble</text>
+  <text x="20" y="76" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">test</text>
+  <text x="20" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">slowOp</text>
+  <text x="20" y="154" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">fake clock</text>
+  <rect x="90" y="60" width="130" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits on &lt;-done</text>
+  <rect x="90" y="96" width="130" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="113.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waits on ctx</text>
+  <rect x="270" y="96" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="113.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">deadline fires</text>
+  <rect x="270" y="60" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="326.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">asserts</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="326.0,96.0 326.0,93.0"/>
+  <path d="M326.0,86.0L330.0,93.0L322.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="136" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">0s</text>
+  <rect x="296" y="136" width="60" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="326.0" y="154.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">30s</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="180.0,150.0 289.0,150.0"/>
+  <path d="M296.0,150.0L289.0,154.0L289.0,146.0Z" fill="var(--accent)"/>
+  <text x="238" y="142" text-anchor="middle" font-size="11.5" fill="var(--accent)">jump</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="326.0,136.0 326.0,129.0"/>
+  <path d="M326.0,122.0L330.0,129.0L322.0,129.0Z" fill="var(--accent)"/>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Everyone is blocked, so there is nothing to wait for.</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The runtime moves time to the next timer: a 30s timeout</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">is tested in microseconds, the same way every run.</text>
+</svg>
+```
+
 The two gotchas seniors get asked about: (1) "durably blocked" excludes goroutines blocked on something *outside* the bubble (real network I/O, a mutex held by an external goroutine) — those keep the clock from advancing and you'll see a panic if a goroutine is still running when the bubble exits. (2) `synctest.Wait()` is the synchronization primitive you use instead of sleeps — it returns once the bubble reaches a stable blocked state, letting you assert on intermediate state without racing. It also doubles as goroutine-leak detection: a goroutine that never finishes will panic the bubble.
 
 ### Q128. Your CI has a test that passes locally but fails 1-in-200 runs on the build server. Walk through how you'd hunt it down, and how you'd prevent the whole class of bug.
@@ -2431,7 +3251,7 @@ The classic failure modes, roughly in order of how often they burn people: (1) *
 
 The deeper trap is that a microbenchmark measures a function in isolation with a warm cache and predictable branches — production has cache misses, branch mispredicts, and GC running concurrently. So I never trust a single run: `go test -bench=. -count=10 -benchmem` then feed it to `benchstat`, which reports the mean, variance, and whether the delta between old and new is statistically significant (`p < 0.05`) or just noise. A "20% faster" claim from a single run with high variance is meaningless; benchstat is how you avoid shipping a regression dressed up as a win.
 
-For actually finding *where* to optimize, profile rather than guess. `go test -bench=BenchmarkHot -cpuprofile cpu.prof -memprofile mem.prof` writes profiles you open with `go tool pprof`; `top`, `list <func>`, and the flame graph in `pprof -http` show where cycles and allocations go. Two senior tells: high time in `runtime.mallocgc` means you're allocation-bound — chase escape analysis (`go build -gcflags='-m'`) and pool or stack-allocate — not CPU-bound. And the memory profile defaults to `inuse_space`; switch to `-alloc_space` to see total allocation churn that the GC is absorbing, which is usually the real cost in a service. Only after the profile points at a hot path do you optimize it, re-benchmark with benchstat, and confirm the win is real and didn't just move the cost somewhere the microbenchmark can't see.
+For actually finding *where* to optimize, profile rather than guess. `go test -bench=BenchmarkHot -cpuprofile cpu.prof -memprofile mem.prof` writes profiles you open with `go tool pprof`; `top`, `list <func>`, and the flame graph in `pprof -http` show where cycles and allocations go. Two senior tells: high time in `runtime.mallocgc` means you're allocation-bound — chase escape analysis (`go build -gcflags='-m'`) and pool or stack-allocate — not CPU-bound. And a `-memprofile` file opens on `alloc_space`, the total allocation churn that the GC is absorbing, which is usually the real cost in a service; a live `/debug/pprof/heap` profile defaults to `inuse_space`. Only after the profile points at a hot path do you optimize it, re-benchmark with benchstat, and confirm the win is real and didn't just move the cost somewhere the microbenchmark can't see.
 
 ---
 
@@ -2535,6 +3355,30 @@ import "github.com/org/lib/v2"
 
 The reason is the **import compatibility rule**: if an import path is the same, the packages must be backward compatible. A breaking change *must* change the import path. Because the major version is in the path, `github.com/org/lib` and `github.com/org/lib/v2` are, to the build, two entirely different modules. That's not a hack — it's the mechanism that lets a single binary depend on v1 (pulled in transitively by some old dependency) and v2 (used by your code) simultaneously, with no diamond conflict. In a language without this, that's a build failure or a runtime surprise.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="One binary holds version one and version two of a library because their import paths differ" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v1 and v2 live side by side</text>
+  <rect x="8" y="28" width="384" height="152" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="20" y="46" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">one binary</text>
+  <rect x="150" y="54" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">your code</text>
+  <rect x="24" y="96" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="114.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">old dependency</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,68.0 89.0,68.0 89.0,89.0"/>
+  <path d="M89.0,96.0L85.0,89.0L93.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,124.0 89.0,135.0"/>
+  <path d="M89.0,142.0L85.0,135.0L93.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,68.0 300.0,68.0 300.0,135.0"/>
+  <path d="M300.0,142.0L296.0,135.0L304.0,135.0Z" fill="var(--accent)"/>
+  <rect x="18" y="142" width="172" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">github.com/org/lib</text>
+  <rect x="206" y="142" width="180" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="296.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">github.com/org/lib/v2</text>
+  <text x="200" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same path must mean compatible, so a breaking change</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">needs a new path. To the build they are two modules.</text>
+</svg>
+```
+
 To actually cut a v2 you do three things: bump the `module` line in `go.mod` to end in `/v2`, update all *internal* imports within the module to the `/v2` path, and tag `v2.0.0`. You can do this on a `v2/` subdirectory or on the repo root — Go supports both layouts.
 
 The wart you'll hit in the wild is `+incompatible`. If a repo released `v2.0.0`+ tags *before* adopting modules (so it has no `/v2` in its path), Go tolerates it with a synthetic suffix: `v2.1.0+incompatible`. It works, but it signals the library never properly adopted semantic import versioning, and you lose the ability to import multiple majors side by side. When you see `+incompatible` in a `go.mod`, that's the story.
@@ -2562,7 +3406,7 @@ package db_test
 // run with: go test -tags=integration ./...
 ```
 
-A real-world example: in cross-platform code you put the syscall-heavy implementation in `poller_linux.go` (epoll) and `poller_darwin.go` (kqueue), with a shared `poller.go` declaring the interface. The compiler picks exactly one per target, and there's no runtime `if runtime.GOOS ==` branching. One gotcha worth flagging in review: a file with *only* a build constraint that excludes the current platform still has to parse, and if you typo the constraint (e.g. forget the blank line after `//go:build`) it's silently treated as a normal comment and the file compiles everywhere — `go vet` catches this.
+A real-world example: in cross-platform code you put the syscall-heavy implementation in `poller_linux.go` (epoll) and `poller_darwin.go` (kqueue), with a shared `poller.go` declaring the interface. The compiler picks exactly one per target, and there's no runtime `if runtime.GOOS ==` branching. One gotcha worth flagging in review: a file with *only* a build constraint that excludes the current platform still has to parse, and if you misplace the constraint (e.g. put `//go:build` below the `package` clause) it's silently treated as a normal comment and the file compiles everywhere — `go vet` catches this.
 
 ### Q56. How do you vendor dependencies and when should you? go mod vendor vs the module cache and GOFLAGS.
 
@@ -2605,11 +3449,48 @@ Builds inside the workspace resolve `sharedlib` to your local copy without touch
 
 The two mechanisms are orthogonal: `GOPROXY` controls *where bytes come from*, `GOSUMDB` controls *whether you trust those bytes*. When you request a version not already pinned in `go.sum`, the `go` command downloads the module zip and `go.mod` from the proxy chain (default `https://proxy.golang.org,direct`), computes a hash of the tree (the `h1:` dirhash) and the `go.mod`, then consults the checksum database (default `sum.golang.org`) to fetch the canonical `go.sum` lines for that module@version. If the computed hash disagrees with what the transparency log says, the build aborts. Only after that check passes does the hash get written into your `go.sum`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="The go command hashes what the proxy sends and compares it with the checksum log before writing go.sum" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">First fetch: bytes and trust are separate</text>
+  <rect x="14" y="30" width="150" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89" y="49" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GOPROXY</text>
+  <text x="89" y="65" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">where bytes come from</text>
+  <rect x="236" y="30" width="150" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311" y="49" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GOSUMDB</text>
+  <text x="311" y="65" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">which hash to trust</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,74.0 89.0,97.0"/>
+  <path d="M89.0,104.0L85.0,97.0L93.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="311.0,74.0 311.0,97.0"/>
+  <path d="M311.0,104.0L307.0,97.0L315.0,97.0Z" fill="var(--accent)"/>
+  <rect x="14" y="104" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="122.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash of zip, go.mod</text>
+  <rect x="236" y="104" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="122.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash in public log</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,132.0 89.0,164.0 139.0,164.0"/>
+  <path d="M146.0,164.0L139.0,168.0L139.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="311.0,132.0 311.0,164.0 261.0,164.0"/>
+  <path d="M254.0,164.0L261.0,160.0L261.0,168.0Z" fill="var(--accent)"/>
+  <rect x="146" y="150" width="108" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">go compares</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,178.0 126.2,200.8"/>
+  <path d="M120.0,204.0L124.4,197.2L128.1,204.3Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,178.0 273.8,200.8"/>
+  <path d="M280.0,204.0L271.9,204.3L275.6,197.2Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="106" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">equal</text>
+  <text x="298" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">different</text>
+  <rect x="50" y="204" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="115.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">write go.sum</text>
+  <rect x="222" y="204" width="130" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="287.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">build aborts</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A malicious proxy cannot change the hash in the log.</text>
+</svg>
+```
+
 The key insight is that `sum.golang.org` is a *Merkle-tree transparency log* (Trillian-backed), not just a trusted server you query. The `go` command verifies inclusion proofs and consistency proofs against a cached signed tree head, so a compromised checksum server cannot retroactively rewrite a hash without detection — the same property that makes Certificate Transparency work. This is why a malicious proxy can't simply hand you backdoored code and a matching checksum: the checksum has to be the one already published in the append-only log, which the proxy doesn't control. The proxy is explicitly *outside* the trusted computing base.
 
-Where the env vars fit: `GOPRIVATE` (or the finer `GONOSUMDB`/`GONOSUMCHECK`/`GOINSECURE`/`GONOSUMDB`) is a glob list of module prefixes — e.g. `GOPRIVATE=github.com/acme/*` — for which the `go` command bypasses *both* the proxy and the sumdb, fetching `direct` over VCS and not validating against the public log (because your private repo will never be in it). The trap teams hit: forgetting to set `GOPRIVATE` for internal modules, so `go` leaks private import paths to the public proxy/sumdb as lookup requests, and the build fails or stalls when those private paths 404 in the public log.
+Where the env vars fit: `GOPRIVATE` (or the finer `GONOPROXY`/`GONOSUMDB`) is a glob list of module prefixes — e.g. `GOPRIVATE=github.com/acme/*` — for which the `go` command bypasses *both* the proxy and the sumdb, fetching `direct` over VCS and not validating against the public log (because your private repo will never be in it). The trap teams hit: forgetting to set `GOPRIVATE` for internal modules, so `go` leaks private import paths to the public proxy/sumdb as lookup requests, and the build fails or stalls when those private paths 404 in the public log.
 
-The realistic failure mode worth naming: if you set `GOFLAGS=-insecure`, `GONOSUMCHECK`, or `GOSUMDB=off` to "make CI green," you've silently removed the only thing preventing a poisoned proxy or a rewritten Git tag from injecting code — `go.sum` only protects versions you've *already* seen; the sumdb is what protects versions you're seeing for the first time. CVE-class proxy-validation bugs (e.g. the 2026 checksum-bypass issue) are dangerous precisely because they undermine this first-fetch guarantee, the one place users have no local baseline to compare against.
+The realistic failure mode worth naming: if you set `GONOSUMDB=*` or `GOSUMDB=off` to "make CI green," you've silently removed the only thing preventing a poisoned proxy or a rewritten Git tag from injecting code — `go.sum` only protects versions you've *already* seen; the sumdb is what protects versions you're seeing for the first time. CVE-class proxy-validation bugs (e.g. the 2026 checksum-bypass issue) are dangerous precisely because they undermine this first-fetch guarantee, the one place users have no local baseline to compare against.
 
 ### Q131. A `go 1.17`+ module has a `go.mod` listing dozens of `// indirect` requirements, while a `go 1.16` module barely had any. Explain module graph pruning and lazy module loading — why was this introduced, and what breaks if you manually delete the "noise"?
 
@@ -2796,6 +3677,33 @@ Say `go tool pprof` shows `top`:
 
 Read top-down by `cum`: `serializeResponse` is 86% cumulative but 1% flat — it's not slow itself, it's a *conduit*. Below it, `json.Marshal` is 90% cum / 8% flat, and `runtime.mallocgc` is 42% flat. The story writes itself: serialization is allocating like crazy and the GC is eating the CPU. The flat winner (`mallocgc`) is a symptom; the cause is the call chain above it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="Bars of flat and cumulative CPU share for three functions in the example profile" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Flat and cumulative time, down the call chain</text>
+  <rect x="14" y="32" width="12" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="31" y="41" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">flat: its own body</text>
+  <rect x="170" y="32" width="12" height="10" fill="currentColor" fill-opacity="0.3"/>
+  <text x="187" y="41" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cumulative: plus what it calls</text>
+  <text x="130" y="75" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">serializeResponse</text>
+  <rect x="138" y="56" width="2.2" height="13" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="146.2" y="67" text-anchor="start" font-size="11.5" fill="var(--accent)">1%</text>
+  <rect x="138" y="72" width="189.20000000000002" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <text x="333.20000000000005" y="83" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">86%</text>
+  <text x="130" y="119" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">json.Marshal</text>
+  <rect x="138" y="100" width="17.6" height="13" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="161.6" y="111" text-anchor="start" font-size="11.5" fill="var(--accent)">8%</text>
+  <rect x="138" y="116" width="198.00000000000003" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <text x="342.0" y="127" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">90%</text>
+  <text x="130" y="163" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">mallocgc</text>
+  <rect x="138" y="144" width="92.4" height="13" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="236.4" y="155" text-anchor="start" font-size="11.5" fill="var(--accent)">42%</text>
+  <rect x="138" y="160" width="92.4" height="13" fill="currentColor" fill-opacity="0.3"/>
+  <text x="236.4" y="171" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">42%</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">High cumulative, low flat: a conduit, not slow itself.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mallocgc is the symptom; the callers above it are the cause.</text>
+</svg>
+```
+
 I'd then run `list serializeResponse` to see the offending line, and check the heap profile to confirm allocations. The fix is usually upstream — reuse a buffer with a `sync.Pool` or `json.Encoder` over a pooled `bytes.Buffer`, switch to a streaming encoder, or precompute. Chasing `mallocgc` directly is pointless; you can't optimize the allocator, you reduce the calls to it.
 
 The discipline: **`top -cum` finds the expensive subtree, `top` (flat) finds the leaf, `list` finds the line.** Never optimize the first thing with high flat time — confirm it's not just a hot leaf doing necessary work.
@@ -2818,7 +3726,7 @@ w := bufio.NewWriter(conn)
 defer w.Flush()
 ```
 
-Right data structure matters more than micro-tuning: a `map[K]struct{}` for set membership beats scanning a slice; a slice beats a map for small, ordered, iterate-heavy collections (cache locality); and `strings.Builder` beats `+=` concatenation in a loop (which is O(n²) allocations). Measure each change with `go test -bench=. -benchmem` and compare with `benchstat` — if allocs/op doesn't drop, you didn't actually fix it.
+Right data structure matters more than micro-tuning: a `map[K]struct{}` for set membership beats scanning a slice; a slice beats a map for small, ordered, iterate-heavy collections (cache locality); and `strings.Builder` beats `+=` concatenation in a loop (which copies O(n²) bytes). Measure each change with `go test -bench=. -benchmem` and compare with `benchstat` — if allocs/op doesn't drop, you didn't actually fix it.
 
 ### Q62. Execution tracer (go tool trace) vs pprof — when does the trace tell you something the profile cannot?
 
@@ -2845,7 +3753,31 @@ The mental split: **pprof tells you what's expensive; the tracer tells you why t
 
 The pacer's job is to decide *when* to start a GC cycle so that the mark phase finishes roughly when the live heap has grown to its target, all while the program keeps allocating. With the default `GOGC=100`, the target is "let the heap grow to 2x the live set from the last cycle before the next collection completes." `GOGC=200` means grow to 3x (less CPU spent in GC, higher peak memory); `GOGC=50` means 1.5x (more frequent GC, lower memory, more CPU). It's a ratio, so it's blind to absolute memory ceilings — a service with a 50 MB live set targets 100 MB regardless of whether the container has 512 MB or 8 GB.
 
-`GOMEMLIMIT` (Go 1.19+) adds a *soft* absolute ceiling in bytes. It doesn't replace `GOGC`; it bounds it. The pacer takes the minimum of the `GOGC`-derived target and the memory-limit-derived target, so as the heap approaches `GOMEMLIMIT` the GC runs more and more aggressively to stay under it. Critically it's a *soft* limit: Go will burn unbounded CPU on GC rather than respect it, and it will never return memory to the OS in a way that violates it, but it will not refuse an allocation — there's no hard cap and no panic.
+`GOMEMLIMIT` (Go 1.19+) adds a *soft* absolute ceiling in bytes. It doesn't replace `GOGC`; it bounds it. The pacer takes the minimum of the `GOGC`-derived target and the memory-limit-derived target, so as the heap approaches `GOMEMLIMIT` the GC runs more and more aggressively to stay under it. Critically it's a *soft* limit: Go will exceed it rather than burn unbounded CPU on GC, and it will not refuse an allocation — there's no hard cap and no panic.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="The heap goal doubles the live heap until GOMEMLIMIT caps it, and the room to allocate shrinks to nothing" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Heap goal: the lower of GOGC and GOMEMLIMIT</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,40.0 40.0,210.0 370.0,210.0"/>
+  <text x="370" y="226" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">live heap</text>
+  <text x="40" y="34" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">MB</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,46.2 370.0,46.2"/>
+  <text x="368" y="41.16" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">container limit 512: OOM kill</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,78.9 370.0,78.9"/>
+  <text x="46" y="73.928" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">GOMEMLIMIT, about 80%</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,210.0 183.4,78.9 326.7,78.9"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,210.0 326.7,78.9"/>
+  <text x="102.0" y="144.0" text-anchor="end" font-size="11.5" fill="var(--accent)">goal</text>
+  <text x="190.5" y="162.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">live heap</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="183.4,135.5 183.4,88.9"/>
+  <path d="M183.4,81.9L187.4,88.9L179.4,88.9Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M183.4,142.5L179.4,135.5L187.4,135.5Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="190.35999999999999" y="112.39999999999999" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">room</text>
+  <text x="332.71999999999997" y="94.928" text-anchor="start" font-size="11" fill="var(--accent)">no room</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GOGC=100: the goal is twice the live heap, until the cap.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Live heap near the cap: back-to-back GC, the death spiral.</text>
+</svg>
+```
 
 The death spiral happens when live memory genuinely approaches `GOMEMLIMIT`. The pacer can't shrink the live set, so to honor the limit it schedules GC back-to-back; you can hit the runtime's safeguard where GC is capped at ~50% of CPU, but even short of that you've turned a latency service into something spending most of its cycles marking, with throughput collapsing while RSS sits pinned at the limit. The fix is to treat `GOMEMLIMIT` as a backstop, not a tuning knob: set it to ~80% of the cgroup hard limit (leaving headroom for stacks, off-heap, and the OS), keep a sane `GOGC`, and *fix the live-set growth* — the limit existed to prevent OOM-kills from transient spikes, not to make a leak run forever.
 
@@ -2854,6 +3786,39 @@ The classic failure mode it solves: in a container, `GOGC=100` alone is dangerou
 ### Q134. A struct field guarded by an atomic counter shows terrible throughput under contention even though each goroutine touches a different field. Diagnose it, and show how Go's memory layout rules force you to fix it.
 
 This is false sharing. Cache coherence operates at cache-line granularity (64 bytes on x86-64/arm64), not per-variable. If two atomics — say a per-shard counter array, or two hot fields in one struct — land in the same 64-byte line, every write by core A invalidates the line in core B's cache, and B must re-fetch from L3/memory before its *own* unrelated write. The cores ping-pong the line even though they never touch the same bytes. Throughput craters and it scales *negatively* with core count, which is the tell: adding goroutines makes it slower, not faster.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Two cores write neighbouring counters in one cache line, then padded counters on separate lines" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">False sharing, and the padding that fixes it</text>
+  <rect x="40" y="32" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="95.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Core A</text>
+  <rect x="250" y="32" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Core B</text>
+  <rect x="40" y="100" width="320" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="46" y="104" width="70" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="81.0" y="119.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">counter 0</text>
+  <rect x="122" y="104" width="70" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="157.0" y="119.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">counter 1</text>
+  <text x="280" y="119" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one 64-byte line</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="88.0,60.0 82.9,97.1"/>
+  <path d="M82.0,104.0L79.0,96.5L86.9,97.6Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="290.0,60.0 166.6,101.8"/>
+  <path d="M160.0,104.0L165.3,98.0L167.9,105.5Z" fill="var(--accent)"/>
+  <text x="76" y="84" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">writes 0</text>
+  <text x="262" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">writes 1</text>
+  <text x="200" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each write invalidates the line in the other core's cache.</text>
+  <text x="14" y="180" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">With _ [56]byte after each counter</text>
+  <rect x="40" y="190" width="155" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="45" y="194" width="66" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="78.0" y="209.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8 bytes</text>
+  <text x="153" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">56 padding</text>
+  <rect x="205" y="190" width="155" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="210" y="194" width="66" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="243.0" y="209.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8 bytes</text>
+  <text x="318" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">56 padding</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8 + 56 = 64, so the next counter starts on a fresh line.</text>
+</svg>
+```
 
 The fix is padding to push each hot field onto its own line. Go gives you no `alignas`, so you pad explicitly:
 
@@ -3007,6 +3972,48 @@ func Chain(h http.Handler, mw ...Middleware) http.Handler {
 handler := Chain(mux, Recover(log), Logger(log), Auth(store))
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Each pass of the Chain loop wraps the handler in one more layer, ending with Recover outermost" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Chain wraps from the last middleware back</text>
+  <text x="14" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">h = mux</text>
+  <rect x="330" y="30" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="358.0" y="47.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mux</text>
+  <text x="14" y="89" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">i = 2: h = mw[2](h)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="358.0,56.0 358.0,63.0"/>
+  <path d="M358.0,70.0L354.0,63.0L362.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="330" y="72" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="358.0" y="89.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mux</text>
+  <rect x="272" y="72" width="58" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="301.0" y="89.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Auth</text>
+  <text x="14" y="137" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">i = 1: h = mw[1](h)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="358.0,104.0 358.0,111.0"/>
+  <path d="M358.0,118.0L354.0,111.0L362.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="330" y="120" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="358.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mux</text>
+  <rect x="272" y="120" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="301.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Auth</text>
+  <rect x="214" y="120" width="58" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="243.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Logger</text>
+  <text x="14" y="185" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">i = 0: h = mw[0](h)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="358.0,152.0 358.0,159.0"/>
+  <path d="M358.0,166.0L354.0,159.0L362.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="330" y="168" width="56" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="358.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mux</text>
+  <rect x="272" y="168" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="301.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Auth</text>
+  <rect x="214" y="168" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="243.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Logger</text>
+  <rect x="156" y="168" width="58" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="185.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Recover</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Applied in reverse, so mw[0] ends up outermost.</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,238.0 333.0,238.0"/>
+  <path d="M340.0,238.0L333.0,242.0L333.0,234.0Z" fill="var(--accent)"/>
+  <text x="54" y="242" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">in</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">request: Recover, Logger, Auth, mux</text>
+  <text x="200" y="274" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The response unwinds the other way, Recover last.</text>
+</svg>
+```
+
 One real gotcha: a naive `statusWriter` breaks `http.Flusher` and `http.Hijacker`, so streaming and websockets stop working. If you need those, type-assert and forward, or use a library like `felixge/httpsnoop` that preserves the optional interfaces.
 
 ### Q64. How do you structure handlers, dependency injection, and avoid global state in a Go web service?
@@ -3077,7 +4084,7 @@ defer io.Copy(io.Discard, resp.Body)
 
 `Timeout` on the client is a blunt overall deadline. For finer control, use `http.NewRequestWithContext(ctx, ...)` and put a deadline on the context — that's also what makes the request cancellable when the *inbound* request that triggered it is cancelled. Thread `r.Context()` into outbound calls so a disconnecting client tears down the whole chain.
 
-Two more: cap how much body you'll read with `io.LimitReader` if the upstream is untrusted, and remember `Timeout` does **not** cover time spent reading a streaming body if it keeps producing bytes — for streaming use context deadlines per chunk instead.
+Two more: cap how much body you'll read with `io.LimitReader` if the upstream is untrusted, and remember `Timeout` **does** cover reading the body, so it cuts off a long stream even while bytes keep arriving — for streaming leave it unset and use a context you cancel when the stream stalls.
 
 ### Q66. Graceful shutdown of an HTTP server with context and signal handling. Show the pattern.
 
@@ -3119,7 +4126,7 @@ func run(ctx context.Context) error {
 
 Key details. `ListenAndServe` returns `http.ErrServerClosed` on a clean shutdown — treat that as success, not an error. The shutdown context's timeout bounds how long you'll wait for in-flight requests; if it expires, `Shutdown` returns `context.DeadlineExceeded` and any remaining connections are abandoned. Use a **fresh** `context.Background()` for the shutdown deadline — don't reuse the already-cancelled signal context, or `Shutdown` returns immediately.
 
-Always set the `http.Server` timeouts shown above. Without `ReadHeaderTimeout` a Slowloris client can hold a connection open indefinitely; `go vet` and many linters now flag a `Server` with no read timeout. If you have background workers or long-lived websockets, `Shutdown` won't wait for them — track them separately (e.g. a `sync.WaitGroup` or `errgroup`) and drain after `Shutdown` returns.
+Always set the `http.Server` timeouts shown above. Without `ReadHeaderTimeout` a Slowloris client can hold a connection open indefinitely; `gosec` and other linters flag a `Server` with no read timeout. If you have background workers or long-lived websockets, `Shutdown` won't wait for them — track them separately (e.g. a `sync.WaitGroup` or `errgroup`) and drain after `Shutdown` returns.
 
 ### Q67. How do you handle request validation, JSON decoding limits, and panics in handlers without crashing the server?
 
@@ -3195,7 +4202,33 @@ srv := &http.Server{
 }
 ```
 
-The catch with `WriteTimeout`/`ReadTimeout` is they're *whole-connection deadlines set at accept time* — they're useless for long-poll, SSE, or streaming uploads because they'd kill a legitimately long request. That's what `http.NewResponseController` (Go 1.20+) fixed: inside a handler you can call `rc.SetReadDeadline(...)` / `rc.SetWriteDeadline(...)` to reset the deadline *per phase*, e.g. push the write deadline forward after each SSE event. `http.TimeoutHandler` is a different tool — it's a middleware that returns 503 after a deadline, but it buffers the entire response in memory (so it breaks streaming and Flush) and doesn't actually cancel the handler goroutine, which keeps running. So: coarse server timeouts as a baseline DoS guard, `TimeoutHandler` for cheap whole-request budgets on buffered endpoints, and `NewResponseController` for anything that streams.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Request phases on a time line, with a bar for each http.Server timeout" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Which phase each server timeout covers</text>
+  <rect x="14" y="34" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">headers</text>
+  <rect x="94" y="34" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">body</text>
+  <rect x="174" y="34" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="239.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">handler, write</text>
+  <rect x="304" y="34" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">idle</text>
+  <text x="14" y="79" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">accept</text>
+  <text x="386" y="79" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">next request</text>
+  <rect x="14" y="94" width="80" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="101" y="105" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ReadHeaderTimeout</text>
+  <rect x="14" y="124" width="160" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="181" y="135" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">ReadTimeout</text>
+  <rect x="94" y="154" width="210" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="311" y="165" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">WriteTimeout</text>
+  <rect x="304" y="184" width="82" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="297" y="195" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">IdleTimeout</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Zero values mean no timeouts: one slow client can hold</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a goroutine and a file descriptor forever.</text>
+</svg>
+```
+
+The catch with `WriteTimeout`/`ReadTimeout` is they're *absolute deadlines set once per request* — they're useless for long-poll, SSE, or streaming uploads because they'd kill a legitimately long request. That's what `http.NewResponseController` (Go 1.20+) fixed: inside a handler you can call `rc.SetReadDeadline(...)` / `rc.SetWriteDeadline(...)` to reset the deadline *per phase*, e.g. push the write deadline forward after each SSE event. `http.TimeoutHandler` is a different tool — it's a middleware that returns 503 after a deadline, but it buffers the entire response in memory (so it breaks streaming and Flush) and can only cancel the request context, so a handler that ignores it keeps running. So: coarse server timeouts as a baseline DoS guard, `TimeoutHandler` for cheap whole-request budgets on buffered endpoints, and `NewResponseController` for anything that streams.
 
 ### Q137. Go runs every request in its own goroutine, and the server cancels `r.Context()` when the client disconnects. Explain the failure modes this creates: goroutine leaks from ignored cancellation, the "write after handler return" trap, and why detaching background work from the request context needs care.
 
@@ -3473,6 +4506,33 @@ _, err := db.ExecContext(ctx, "INSERT INTO ledger(...) VALUES (...)")
 // For non-idempotent writes, design for at-least-once (idempotency key / unique constraint).
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="An INSERT reaches the server and runs, while the client's deadline fires before the result returns" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The deadline fired, but the row is there</text>
+  <rect x="30" y="30" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="85.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Go client</text>
+  <rect x="260" y="30" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="315.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Database</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="85.0,56.0 85.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="85.0,148.0 85.0,194.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="315.0,56.0 315.0,100.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="315.0,126.0 315.0,194.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="85.0,80.0 308.0,93.6"/>
+  <path d="M315.0,94.0L307.8,97.6L308.3,89.6Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">INSERT is on the wire</text>
+  <rect x="270" y="100" width="90" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="315.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">row written</text>
+  <rect x="12" y="122" width="146" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="85.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">deadline fires</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="315.0,158.0 92.0,179.3"/>
+  <path d="M85.0,180.0L91.6,175.4L92.3,183.3Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="158" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">result, not read</text>
+  <text x="200" y="214" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DeadlineExceeded does not prove the row is absent.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">After the query is flushed, no ErrBadConn: a retry could</text>
+  <text x="200" y="255" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">apply it twice. Use an idempotency key or a unique constraint.</text>
+</svg>
+```
+
 There's also a documented gap (golang/go#34775): under `BeginTx`, when the context cancels, the package issues a rollback, but there's a window where a statement already dispatched can still execute on the server before the connection is torn down. Don't assume "context cancelled" means "nothing committed."
 
 ### Q140. The GitHub MySQL-driver "three bugs" post is a classic. Reconstruct the three failure modes — they all live at the `database/sql`↔driver boundary — and state the design lesson each one teaches.
@@ -3490,6 +4550,35 @@ The meta-lesson across all three: `database/sql` is a thin pool + retry shim ove
 A `*sql.Stmt` from `db.Prepare`/`PrepareContext` is prepared **on one specific physical connection** (the server allocates state keyed to that session). But `*sql.DB` is a pool, so the `Stmt` doesn't own a connection — it tracks the set of conns it has prepared itself on and, when you `Exec`/`Query` it, tries to use one of those. If none is free, the pool grabs a *different* connection and **re-prepares the statement on it transparently**, then caches that. So a single logical `*sql.Stmt` can balloon into N server-side prepared statements (one per pooled conn), and each prepare is an extra round trip. That's the hidden cost of "prepare once, reuse" — under a hot pool it's prepare-per-connection.
 
 This collides head-on with pgbouncer in **transaction** (or statement) pooling mode. There, the server connection you got for `PREPARE` is handed to someone else the moment your transaction ends, and your next `Exec` of the same `*sql.Stmt` lands on a *different* backend that never saw that prepare — hence `prepared statement "..." does not exist`. The Go pool *thinks* it's reusing a conn it prepared on; pgbouncer has multiplexed that conn away underneath it. The abstraction `database/sql` relies on — that a pooled `driver.Conn` maps 1:1 to a stable server session — is exactly what transaction pooling violates.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="One Go connection is moved by pgbouncer from a backend that has the statement to one that does not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Transaction pooling loses the prepared statement</text>
+  <rect x="12" y="92" width="92" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Go conn</text>
+  <rect x="148" y="92" width="92" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="194.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pgbouncer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="111.0,113.0 141.0,113.0"/>
+  <path d="M148.0,113.0L141.0,117.0L141.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M104.0,113.0L111.0,109.0L111.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="284" y="44" width="104" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="63.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Backend A</text>
+  <rect x="284" y="150" width="104" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Backend B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="194.0,92.0 194.0,59.0 277.0,59.0"/>
+  <path d="M284.0,59.0L277.0,63.0L277.0,55.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="194.0,134.0 194.0,165.0 277.0,165.0"/>
+  <path d="M284.0,165.0L277.0,169.0L277.0,161.0Z" fill="var(--accent)"/>
+  <text x="186" y="52" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1. transaction 1</text>
+  <text x="186" y="68" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">PREPARE</text>
+  <text x="336" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">has the statement</text>
+  <text x="186" y="160" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">2. next transaction</text>
+  <text x="186" y="176" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">EXECUTE</text>
+  <text x="336" y="196" text-anchor="middle" font-size="11.5" fill="var(--accent)">never saw it: error</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Go thinks it reused one session. The pooler swapped</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the backend underneath when the transaction ended.</text>
+</svg>
+```
 
 Fixes, in order of preference: (1) **Don't use server-side prepared statements through a transaction pooler.** With `pgx` via `database/sql`, set the query-exec mode to simple protocol / disable statement caching (e.g. `default_query_exec_mode=simple_protocol` in the connection string, or use `pgx`'s `QueryExecModeSimpleProtocol`). With lib/pq, avoid `db.Prepare` and pass args inline to `QueryContext` so each call is self-contained. (2) If you genuinely need a prepared statement reused safely, **pin it to a single connection** with `db.Conn(ctx)` and prepare on that `*sql.Conn` — then it can't migrate across backends, at the cost of holding a pool slot. (3) Or run pgbouncer in **session** pooling mode, which keeps the backend bound for the client's session and makes prepared statements behave — but you lose most of pgbouncer's multiplexing benefit.
 
@@ -3603,7 +4692,7 @@ func NewServer(addr string, opts ...Option) *Server {
 srv := NewServer(":8080", WithTimeout(5*time.Second), WithTLS(cfg))
 ```
 
-When *not* to use it: if every field is required and there are no defaults, a plain struct literal is clearer — don't cargo-cult options onto a value type. The pattern earns its keep when there's a real defaulted/optional surface that you expect to grow. The stdlib uses it sparingly (`grpc.Dial`, many third-party libs); the `http.Server` struct is the counter-example where a public struct was deemed fine because the fields are stable and self-explanatory. If you want options to be able to fail (e.g. validate input), use `Option func(*Server) error` and accumulate the error in the loop.
+When *not* to use it: if every field is required and there are no defaults, a plain struct literal is clearer — don't cargo-cult options onto a value type. The pattern earns its keep when there's a real defaulted/optional surface that you expect to grow. The stdlib uses it sparingly, third-party libs more often (`grpc.Dial`); the `http.Server` struct is the counter-example where a public struct was deemed fine because the fields are stable and self-explanatory. If you want options to be able to fail (e.g. validate input), use `Option func(*Server) error` and accumulate the error in the loop.
 
 ### Q75. Explain idiomatic Go project layout and package design (avoid util/common, package-per-capability, internal/).
 
@@ -3715,6 +4804,47 @@ func (c *counter) Inc()     { c.mu.Lock(); c.n++; c.mu.Unlock() }
 func (c *counter) Get() int { c.mu.Lock(); defer c.mu.Unlock(); return c.n }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="One goroutine owning n behind a channel, compared with callers sharing n behind a mutex" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two ways to protect the same state</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One goroutine owns the state</text>
+  <rect x="14" y="50" width="80" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">caller</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,62.0 133.2,70.5"/>
+  <path d="M140.0,72.0L132.3,74.4L134.0,66.6Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="82" width="80" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">caller</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,94.0 133.3,82.0"/>
+  <path d="M140.0,80.0L134.5,85.9L132.1,78.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="62" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">chan ops</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="224.0,78.0 251.0,78.0"/>
+  <path d="M258.0,78.0L251.0,82.0L251.0,74.0Z" fill="var(--accent)"/>
+  <rect x="258" y="52" width="128" height="52" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="322" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">owner goroutine</text>
+  <rect x="300" y="78" width="44" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="322.0" y="92.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">n</text>
+  <text x="200" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Callers send requests. Only the owner touches n.</text>
+  <text x="14" y="158" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Callers share the state</text>
+  <rect x="14" y="168" width="80" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="184.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">caller</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,180.0 133.2,188.5"/>
+  <path d="M140.0,190.0L132.3,192.4L134.0,184.6Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="200" width="80" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="216.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">caller</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,212.0 133.3,200.0"/>
+  <path d="M140.0,198.0L134.5,203.9L132.1,196.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="180" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="182.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">mu.Lock()</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="224.0,196.0 293.0,196.0"/>
+  <path d="M300.0,196.0L293.0,200.0L293.0,192.0Z" fill="var(--accent)"/>
+  <rect x="300" y="184" width="44" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="322.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">n</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each caller takes the lock and touches n itself.</text>
+  <text x="200" y="261" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Simple state: mutex. Complex sequencing: an owner.</text>
+</svg>
+```
+
 How to choose: use a **mutex** when the state is simple, access is fine-grained, and you just need mutual exclusion — it's lower latency (no channel hop, no extra goroutine) and easier to reason about. Use the **owning goroutine** when there's complex sequencing, the owner must coordinate multiple resources, or it already has a select loop (a connection manager, a rate limiter, a cache with TTL eviction). Don't build the actor version for a counter in production — that example is pedagogical; a `sync.Mutex` or `atomic.Int64` wins. The anti-pattern is mixing both for the same data, or holding a lock across a channel send (instant deadlock risk). Always run `go test -race` — it's the only reliable way to catch the bugs either approach can hide.
 
 ### Q79. What are common Go anti-patterns (interface pollution, premature abstraction, getters/setters, empty-interface APIs)?
@@ -3775,6 +4905,32 @@ This is exactly why "return concrete types" matters beyond style: declare the fu
 Embedding is method/field *promotion*: embed `T` in `S` and `T`'s exported methods become callable on `S`, and `S` automatically satisfies any interface `T` satisfies. It's the right tool for three things. First, decoration/forwarding: embed an interface in a struct so you override one method and the rest forward automatically — `http` middleware that wraps a `ResponseWriter`, or a `Logger` that embeds `slog.Logger` and adds fields. Second, mixing in behavior you don't want to re-type — embedding `sync.Mutex` so `s.Lock()` works directly. Third, building a type that *is-a-kind-of* its embedded type for interface satisfaction, e.g. embedding `io.Reader` to get a `ReadCloser` by adding `Close`.
 
 But embedding is not inheritance, and treating it like inheritance is where it goes wrong. There's no virtual dispatch: if embedded `Base` has a method `A()` that calls `B()`, and you "override" `B()` on the outer type, `Base.A()` still calls `Base.B()` — promotion is just syntactic forwarding to the embedded value, which has no knowledge of the outer struct. People coming from Java/C++ expect polymorphic callbacks and get silently wrong behavior.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Calling A on the outer type runs Base.A, which calls Base.B and never the outer B" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Embedding has no virtual dispatch</text>
+  <rect x="110" y="32" width="276" height="158" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="122" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Outer struct</text>
+  <rect x="270" y="60" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="320.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Outer.B()</text>
+  <text x="320" y="103" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">never called</text>
+  <rect x="122" y="112" width="252" height="68" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="362" y="129" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">embedded Base</text>
+  <rect x="134" y="140" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="176.0" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Base.A()</text>
+  <rect x="276" y="140" width="84" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="318.0" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Base.B()</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="218.0,154.0 269.0,154.0"/>
+  <path d="M276.0,154.0L269.0,158.0L269.0,150.0Z" fill="var(--accent)"/>
+  <text x="247" y="147" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">calls B</text>
+  <text x="10" y="78" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">outer.A()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,74.0 176.0,74.0 176.0,133.0"/>
+  <path d="M176.0,140.0L172.0,133.0L180.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="184" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">promoted</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Promotion forwards the call to the embedded value,</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">which knows nothing about the struct around it.</text>
+</svg>
+```
 
 The other failure modes are about leaking surface area. Embedding `sync.Mutex` (exported) promotes `Lock`/`Unlock` into your *public* API — now callers can lock your internals; embed it as an unexported field instead (`mu sync.Mutex`) unless promotion is intentional. Embedding a concrete type or a fat interface promotes *its entire method set*, which can accidentally satisfy interfaces you didn't intend and couples your type to changes in the embedded type's API. And ambiguity: embed two types that both have `Foo()` and a bare `s.Foo()` won't compile — you must disambiguate.
 
@@ -3887,6 +5043,47 @@ The pre-1.22 fixes were either to shadow the variable (`v := v` inside the loop 
 
 Go 1.22 changed the language semantics: the loop variable is now **per-iteration scoped** — each iteration gets a fresh `v`. The buggy code above now does the right thing under a `go.mod` declaring `go 1.22` or later. This was a rare backwards-incompatible change, gated on the module's Go version so old modules keep old behavior.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Before Go 1.22 three closures share one variable, from 1.22 each has its own" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What each closure captures</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before Go 1.22: one v, reused</text>
+  <rect x="40" y="52" width="80" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">closure 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,76.0 169.3,102.0"/>
+  <path d="M176.0,104.0L168.2,105.9L170.4,98.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="160" y="52" width="80" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">closure 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,76.0 200.0,97.0"/>
+  <path d="M200.0,104.0L196.0,97.0L204.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="280" y="52" width="80" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">closure 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="320.0,76.0 230.7,102.0"/>
+  <path d="M224.0,104.0L229.6,98.2L231.8,105.9Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="160" y="104" width="80" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v = "c"</text>
+  <text x="252" y="122" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">often prints c, c, c</text>
+  <text x="14" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Go 1.22: a fresh v per iteration</text>
+  <rect x="40" y="174" width="80" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">closure 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,198.0 80.0,207.0"/>
+  <path d="M80.0,214.0L76.0,207.0L84.0,207.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="40" y="214" width="80" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="80.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v = "a"</text>
+  <rect x="160" y="174" width="80" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">closure 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,198.0 200.0,207.0"/>
+  <path d="M200.0,214.0L196.0,207.0L204.0,207.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="160" y="214" width="80" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v = "b"</text>
+  <rect x="280" y="174" width="80" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="320.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">closure 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="320.0,198.0 320.0,207.0"/>
+  <path d="M320.0,214.0L316.0,207.0L324.0,207.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="280" y="214" width="80" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="320.0" y="231.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">v = "c"</text>
+</svg>
+```
+
 Two caveats I still raise in interviews. First, it only fixed `for` loop variables — capturing any *other* shared variable in a goroutine is still your problem. Second, `go vet`'s `loopclosure` check and `golangci-lint`'s `copyloopvar`/`exportloopref` caught this for years; don't rely solely on the language fix, because you may be reading code in a 1.21 module. I still write `v := v` reflexively in libraries that must support older Go versions.
 
 ### Q81. nil interface vs nil pointer wrapped in an interface — show the classic "err != nil but err is nil" bug.
@@ -3913,6 +5110,35 @@ func main() {
 
 Even when `fail` is false and `e` is a nil pointer, `return e` boxes a `(*MyError, nil)` interface. The caller's `err != nil` is true, so callers take the error path with a nil pointer that panics the moment they call a method touching fields.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Three interface values as type and data words, and whether each equals nil" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An interface is nil only if both words are</text>
+  <text x="166" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">type word</text>
+  <text x="262" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data word</text>
+  <text x="350" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">err == nil</text>
+  <text x="14" y="72" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">return nil</text>
+  <rect x="118" y="52" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="166.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">nil</text>
+  <rect x="214" y="52" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="262.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">nil</text>
+  <text x="350" y="72" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">true</text>
+  <text x="14" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">return e, e nil</text>
+  <rect x="118" y="96" width="96" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="166.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">*MyError</text>
+  <rect x="214" y="96" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="262.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">nil</text>
+  <text x="350" y="116" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">false</text>
+  <text x="14" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">return e, e set</text>
+  <rect x="118" y="140" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="166.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">*MyError</text>
+  <rect x="214" y="140" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="262.0" y="160.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pointer</text>
+  <text x="350" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">false</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A nil *MyError still fills in the type word,</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the caller sees a non-nil error.</text>
+</svg>
+```
+
 The fix is to return the untyped `nil` literal on the success path, and to keep the error variable typed as `error`, not as the concrete pointer:
 
 ```go
@@ -3924,7 +5150,7 @@ func doThing(fail bool) error {
 }
 ```
 
-The general rule: never declare a function-local concrete error pointer and then `return` it through an `error` return. Either return `nil` explicitly or use an `error`-typed variable throughout. `errors.Is`/`errors.As` don't save you here — the value is genuinely non-nil. This is also why `go vet` has the `nilness` analyzer and why linters like `nilnil` exist.
+The general rule: never declare a function-local concrete error pointer and then `return` it through an `error` return. Either return `nil` explicitly or use an `error`-typed variable throughout. `errors.Is`/`errors.As` don't save you here — the value is genuinely non-nil. This is also why analyzers like `nilness` (in `golang.org/x/tools`, not in the default `go vet`) and linters like `nilnil` exist.
 
 ### Q82. Slice aliasing / append surprises — show a function that mutates its caller's data unexpectedly.
 
@@ -3952,6 +5178,59 @@ func main() {
 ```
 
 `head` had cap 4, so `append` wrote `99` into `base[2]` rather than allocating. The bug is invisible until a slice happens to have spare capacity.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="append on a slice with spare capacity overwrites the shared array, a capped slice reallocates" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">append can write into the caller's array</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">head := base[:2]   len 2, cap 4</text>
+  <text x="14" y="69" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">base</text>
+  <rect x="60" y="52" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="78.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="96" y="52" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="132" y="52" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="168" y="52" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="186.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,88.0 132.0,88.0"/>
+  <text x="96" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">head</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="132.0,88.0 204.0,88.0"/>
+  <text x="168" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">spare</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="218.0,65.0 237.0,65.0"/>
+  <path d="M244.0,65.0L237.0,69.0L237.0,61.0Z" fill="var(--accent)"/>
+  <rect x="248" y="52" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="266.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="284" y="52" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="320" y="52" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="338.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">99</text>
+  <rect x="356" y="52" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="374.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <text x="320" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">append(head, 99)</text>
+  <text x="320" y="111" text-anchor="middle" font-size="11.5" fill="var(--accent)">clobbers base[2]</text>
+  <text x="14" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">head := base[:2:2]   len 2, cap 2</text>
+  <text x="14" y="173" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">base</text>
+  <rect x="60" y="156" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="78.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="96" y="156" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="132" y="156" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="168" y="156" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="186.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <text x="218" y="173" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">unchanged</text>
+  <text x="14" y="215" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">result</text>
+  <rect x="60" y="198" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="78.0" y="215.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="96" y="198" width="36" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="114.0" y="215.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="132" y="198" width="36" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="150.0" y="215.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">99</text>
+  <text x="182" y="215" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">append had to allocate a new array</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same function, different outcome: it depends on</text>
+  <text x="200" y="271" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">whether the slice has spare capacity.</text>
+</svg>
+```
 
 The fixes: when a function must not mutate the input, copy first (`out := make([]int, len(s)); copy(out, s)`), or use a full-slice expression to cap capacity at the slice boundary (`base[:2:2]`), which forces `append` to reallocate. Since Go 1.21, `slices.Clone` is the idiomatic copy. The mental rule: treat a slice you didn't allocate as borrowed — never `append` to it and hand the result back unless you own the backing array.
 
@@ -4055,15 +5334,15 @@ func main() {
 }
 ```
 
-`counter++` is three operations — load, increment, store — and concurrent goroutines interleave them, losing updates. On a fast machine with few cores it might *usually* print 1000 in a quick test and look fine, which is exactly the danger: a race is not a deterministic crash, it's undefined behavior that the Go memory model gives you no guarantees about. The compiler may cache the value in a register; on weak memory architectures (ARM) the read may never observe another goroutine's write at all.
+`counter++` is three operations — load, increment, store — and concurrent goroutines interleave them, losing updates. On a fast machine with few cores it might *usually* print 1000 in a quick test and look fine, which is exactly the danger: a race is not a deterministic crash, the result depends on timing, and the Go memory model never promises that all the updates land. The compiler may cache the value in a register; on weak memory architectures (ARM) the read may never observe another goroutine's write at all.
 
 Run it with `go run -race .` and the detector reports the exact two stacks racing on `counter`, with file and line. `-race` instruments every memory access and tracks happens-before edges via a vector-clock algorithm; it only reports races it actually observes at runtime, so you must exercise the code path — but a reported race is never a false positive.
 
-The fix is a real synchronization primitive: `sync.Mutex` around the increment, or `atomic.Int64` (Go 1.19+) with `counter.Add(1)` for a counter specifically. The non-negotiable rule: run your test suite and integration tests under `-race` in CI. It costs ~2-10x runtime and ~5-10x memory, so you don't ship `-race` binaries to prod, but you absolutely run it in CI. "Seems to work" is not evidence of correctness for concurrent code — the absence of a `-race` report on an exercised path is.
+The fix is a real synchronization primitive: `sync.Mutex` around the increment, or `atomic.Int64` (Go 1.19+) with `counter.Add(1)` for a counter specifically. The non-negotiable rule: run your test suite and integration tests under `-race` in CI. It costs ~2-20x runtime and ~5-10x memory, so you don't ship `-race` binaries to prod, but you absolutely run it in CI. "Seems to work" is not evidence of correctness for concurrent code — the absence of a `-race` report on an exercised path is.
 
 ### Q86. Time/Tick and time.After leaks, plus the JSON-number-as-float64 decoding surprise.
 
-**`time.Tick` and `time.After` leaks.** `time.Tick` returns a channel from a ticker that **can never be garbage collected or stopped** — there's no handle to call `Stop()`. Using it in a long-lived loop leaks a runtime timer forever. The fix is `time.NewTicker`, which you can `defer t.Stop()`:
+**`time.Tick` and `time.After` leaks.** `time.Tick` returns a channel from a ticker that **can never be stopped, and before Go 1.23 could never be garbage collected** — there's no handle to call `Stop()`. On older versions, leaving the loop leaks a runtime timer forever. The fix is `time.NewTicker`, which you can `defer t.Stop()`:
 
 ```go
 // BUG: ticker leaks, can't be stopped
@@ -4137,7 +5416,7 @@ func process(items []int) {
 }
 ```
 
-Bug 1 — `Add` inside the goroutine. `WaitGroup` requires that `Add` with a positive delta *happens-before* `Wait` when the counter is at zero. Here the goroutines may not have been scheduled yet when `wg.Wait()` runs; the counter is still 0, `Wait` returns immediately, and `process` exits while workers are still running — a silent under-wait, not a crash. Worse, if a late `Done` runs after the counter hits zero you can drive it negative and panic with `sync: negative WaitGroup counter`. The rule is iron: call `wg.Add(1)` on the parent goroutine *before* `go`, never inside it. (Go 1.25 added `wg.Go(func(){...})` which does the `Add`/`Done` correctly for you and sidesteps this entirely.)
+Bug 1 — `Add` inside the goroutine. `WaitGroup` requires that `Add` with a positive delta *happens-before* `Wait` when the counter is at zero. Here the goroutines may not have been scheduled yet when `wg.Wait()` runs; the counter is still 0, `Wait` returns immediately, and `process` exits while workers are still running — a silent under-wait, not a crash. Worse, an `Add` from zero that runs concurrently with `Wait` is itself a data race on the `WaitGroup`. The rule is iron: call `wg.Add(1)` on the parent goroutine *before* `go`, never inside it. (Go 1.25 added `wg.Go(func(){...})` which does the `Add`/`Done` correctly for you and sidesteps this entirely.)
 
 ```go
 type Counter struct {
@@ -4147,7 +5426,7 @@ type Counter struct {
 func (c Counter) Inc() { c.mu.Lock(); c.n++; c.mu.Unlock() } // BUG 2: value receiver
 ```
 
-Bug 2 — value receiver copies the mutex. Each `Inc` call operates on a *copy* of the struct, so each goroutine locks its own private mutex (zero contention, zero protection) and increments a throwaway `n` that's discarded on return — the real counter never moves and `-race` flags the writes. A copied `sync.Mutex` can also copy a *locked* state, deadlocking a future `Lock`. The fix is a pointer receiver `func (c *Counter) Inc()`, and you should pass `*Counter` around, never `Counter`. This one `go vet`'s `copylocks` pass *does* catch — but only at the obvious call sites; it misses cases where the struct is copied via a `[]Counter` slice element, a map value, or returned by value from a constructor, so don't lean on it as a guarantee. The WaitGroup `Add`-placement bug `vet` does not catch at all.
+Bug 2 — value receiver copies the mutex. Each `Inc` call operates on a *copy* of the struct, so each goroutine locks its own private mutex (zero contention, zero protection) and increments a throwaway `n` that's discarded on return — the real counter never moves, and `-race` stays silent because every write goes to a private copy. A copied `sync.Mutex` can also copy a *locked* state, deadlocking a future `Lock`. The fix is a pointer receiver `func (c *Counter) Inc()`, and you should pass `*Counter` around, never `Counter`. This one `go vet`'s `copylocks` pass *does* catch, along with copies out of a `[]Counter` element or a map value and a local returned by value from a constructor. The WaitGroup `Add`-placement bug `vet` catches only from Go 1.25, with its `waitgroup` analyzer.
 
 ### Q147. Predict the output and explain the mechanism: a function with a named return `err`, a `defer` that wraps the error, and a separate `defer fmt.Println(i)` registered inside a `for i := range 3` loop. What does each print, and what changed in Go 1.22?
 
@@ -4375,15 +5654,46 @@ func main() {
 
     sctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
     defer cancel()
-    srv.Shutdown(sctx)     // finish in-flight, then close listeners
+    srv.Shutdown(sctx)     // close listeners, then finish in-flight
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" role="img" aria-label="Calling Shutdown at SIGTERM drops requests, while a drain window lets routing stop first" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shutdown in Kubernetes: wait, then drain</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="140.0,52.0 140.0,104.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="140.0,158.0 140.0,210.0"/>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Naive</text>
+  <text x="140" y="46" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SIGTERM</text>
+  <text x="14" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Routed here</text>
+  <rect x="92" y="56" width="130" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Server</text>
+  <rect x="92" y="82" width="48" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="140" y="82" width="82" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="181.0" y="95.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">refused</text>
+  <text x="230" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">listener already closed</text>
+  <text x="14" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Correct</text>
+  <text x="140" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SIGTERM, readiness fails</text>
+  <text x="14" y="176" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Routed here</text>
+  <rect x="92" y="162" width="130" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <text x="14" y="202" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Server</text>
+  <rect x="92" y="188" width="48" height="18" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="140" y="188" width="124" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="202.0" y="201.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">sleep, still serving</text>
+  <rect x="264" y="188" width="122" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325.0" y="201.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">Shutdown: drain</text>
+  <text x="202" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5s</text>
+  <text x="325" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">up to 25s</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Endpoint removal takes time to reach the load balancers.</text>
+  <text x="200" y="267" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The grace period must exceed the sleep plus the drain.</text>
+</svg>
 ```
 
 Two senior-level details. First, `terminationGracePeriodSeconds` must exceed `drain + Shutdown timeout`, or the kubelet SIGKILLs you mid-drain — budget it explicitly (e.g. 5s sleep + 25s shutdown ⇒ grace period 35s+). Second, the cleaner alternative to the in-app sleep is a `preStop` hook (`sleep 5`): the kubelet runs preStop *before* sending SIGTERM, so your drain window happens up front and your Go code's SIGTERM handler can go straight to `Shutdown`. Also note `Shutdown` does **not** terminate hijacked or long-lived connections (WebSockets, in-flight streaming) — you must cancel those yourself via a context you thread into handlers, or they'll hang until the timeout fires.
 
 ### Q149. Your Go service runs in a Kubernetes pod with `cpu.limit: 2` on a 64-core node, and you see severe CPU throttling and GC latency spikes. What's the runtime cause, and how do you fix it across Go versions?
 
-The cause is that before Go 1.25, `GOMAXPROCS` defaults to `runtime.NumCPU()`, which reads the *host's* logical CPU count — 64 — not the cgroup CPU quota. So the scheduler spins up 64 OS threads eligible to run Go code, but the CFS bandwidth controller only grants you `quota/period` = 2 CPU-seconds per 100ms period. The runtime happily schedules work across far more threads than the cgroup allows, burns through the quota early in each period, and then gets *throttled* — every runnable goroutine is frozen until the next CFS period. This shows up as tail-latency cliffs and, worst of all, stalled GC: a stop-the-world phase or background mark that needs the threads can't run while throttled, so GC pauses balloon and the whole process falls behind, piling up more goroutines and more throttling.
+The cause is that before Go 1.25, `GOMAXPROCS` defaults to `runtime.NumCPU()`, which reads the *host's* logical CPU count — 64 — not the cgroup CPU quota. So the scheduler spins up 64 OS threads eligible to run Go code, but the CFS bandwidth controller only grants you 200ms of CPU time per 100ms period (`quota/period` = 2 CPUs). The runtime happily schedules work across far more threads than the cgroup allows, burns through the quota early in each period, and then gets *throttled* — every runnable goroutine is frozen until the next CFS period. This shows up as tail-latency cliffs and, worst of all, stalled GC: a stop-the-world phase or background mark that needs the threads can't run while throttled, so GC pauses balloon and the whole process falls behind, piling up more goroutines and more throttling.
 
 The fix depends on version. On Go ≤1.24, set `GOMAXPROCS` to match the limit. Either set the env var explicitly from the downward API, or — better — use Uber's `go.uber.org/automaxprocs`, which reads cgroup v1/v2 quota at startup and calls `runtime.GOMAXPROCS(quota/period)` for you (a blank import is enough). Round *down* and floor at 1; for fractional limits like `1500m` you typically pick 1 or 2 and tune empirically.
 
@@ -4395,7 +5705,7 @@ On Go 1.25+, this is fixed in the runtime itself: `GOMAXPROCS` becomes cgroup-aw
 
 ### Q150. You're writing a Kubernetes controller in Go (controller-runtime). Explain why leader election alone doesn't guarantee a single active writer, and how `context` cancellation must flow through your reconcile loop to make failover safe.
 
-Leader election via a Kubernetes `Lease` gives you mutual exclusion *by convention*, not by enforcement. The lease is a timed lock: the leader renews it every `RenewDeadline`; if it can't renew within the deadline, controller-runtime cancels the manager's context and the standby replicas race to acquire the lease after `LeaseDuration` expires. The gap is that the API server doesn't fence your writes — nothing stops a former leader that's been *network-partitioned or GC-paused* past the lease deadline from waking up and issuing a `Update`/`Patch` it computed while it thought it was leader. For a window, two replicas can both believe they're the leader. This is the classic distributed-lock fencing problem; leases reduce the window but don't eliminate split-brain writes.
+Leader election via a Kubernetes `Lease` gives you mutual exclusion *by convention*, not by enforcement. The lease is a timed lock: the leader renews it every `RetryPeriod`; if it can't renew within `RenewDeadline`, controller-runtime cancels the manager's context and the standby replicas race to acquire the lease after `LeaseDuration` expires. The gap is that the API server doesn't fence your writes — nothing stops a former leader that's been *network-partitioned or GC-paused* past the lease deadline from waking up and issuing a `Update`/`Patch` it computed while it thought it was leader. For a window, two replicas can both believe they're the leader. This is the classic distributed-lock fencing problem; leases reduce the window but don't eliminate split-brain writes.
 
 That's why context cancellation discipline is the real safety mechanism, not the lease. When leadership is lost, controller-runtime cancels the context it hands to your `Reconcile(ctx, req)`. Your code must actually *honor* that cancellation: thread `ctx` into every API call and long operation, and never swallow `ctx.Err()`. A reconcile that ignores `ctx` and keeps looping or keeps writing after cancellation is precisely the stale-leader writer that corrupts state.
 
@@ -4410,6 +5720,43 @@ func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Resu
     }
     ...
 }
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="An old leader paused past its lease writes late, and the version check rejects it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A stale leader wakes up and writes</text>
+  <rect x="14" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Replica A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,56.0 62.0,88.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,174.0 62.0,246.0"/>
+  <rect x="152" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,56.0 200.0,246.0"/>
+  <rect x="290" y="30" width="96" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Replica B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="338.0,56.0 338.0,246.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,76.0 69.0,76.0"/>
+  <path d="M62.0,76.0L69.0,72.0L69.0,80.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="131" y="70" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads object</text>
+  <rect x="20" y="88" width="84" height="86" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62" y="122" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">leader,</text>
+  <text x="62" y="137" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">then paused</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="338.0,116.0 207.0,116.0"/>
+  <path d="M200.0,116.0L207.0,112.0L207.0,120.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="269" y="110" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">takes the lease</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="338.0,152.0 207.0,152.0"/>
+  <path d="M200.0,152.0L207.0,148.0L207.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="269" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">writes</text>
+  <text x="269" y="168" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">version bumped</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="62.0,204.0 193.0,204.0"/>
+  <path d="M200.0,204.0L193.0,208.0L193.0,200.0Z" fill="var(--accent)"/>
+  <text x="131" y="198" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">writes, old version</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="200.0,232.0 69.0,232.0"/>
+  <path d="M62.0,232.0L69.0,228.0L69.0,236.0Z" fill="var(--accent)"/>
+  <text x="131" y="226" text-anchor="middle" font-size="11.5" fill="var(--accent)">conflict: rejected</text>
+  <text x="200" y="265" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The lease alone does not stop A's late write.</text>
+  <text x="200" y="282" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">resourceVersion fences it; cancelled ctx should stop it sooner.</text>
+</svg>
 ```
 
 To defend against the residual split-brain window you add fencing at the write layer: use optimistic concurrency (the `resourceVersion` in `Update` makes a write by a stale leader fail with a conflict because the new leader already bumped it), make reconciliation idempotent so a duplicate write is harmless, and rely on `Patch`/server-side apply with the object's generation rather than blind full updates. Set `LeaseDuration` / `RenewDeadline` / `RetryPeriod` deliberately: short values fail over fast but cause spurious leadership loss under brief API-server blips (a leadership flap forces a full re-list and re-reconcile, which is expensive); long values are stable but extend the unavailability window after a real crash. The senior answer is that correctness comes from idempotent, version-fenced writes plus honored cancellation — the lease just keeps the *normal* case to one writer.
@@ -4560,7 +5907,7 @@ Slowloris and slow-read attacks: the zero-value `http.Server` has **no timeouts*
 
 ### Q95. Supply-chain security: go.sum, GONOSUMCHECK/GOSUMDB, govulncheck, and dependency pinning.
 
-Go's supply-chain model is verify-by-default. `go.sum` records a cryptographic hash for every module version (and its `go.mod`) in your build graph. On every build the toolchain re-hashes downloaded modules and fails loudly if they don't match — this is *integrity*: it guarantees the bytes you got today are the bytes recorded, defeating tampered mirrors and MITM. The first time a new module is seen, the hash is verified against the **checksum database** (`GOSUMDB`, default `sum.golang.org`), a public append-only transparency log, before being written to `go.sum`. The module proxy (`GOPROXY`, default `proxy.golang.org`) and `GONOSUMCHECK` (legacy) / `GONOSUMDB`/`GOPRIVATE` knobs control this. The senior point: **don't disable verification.** Setting `GOFLAGS=-insecure`, `GONOSUMCHECK`, or `GOSUMDB=off` to "make it work" silently removes your supply-chain protection; for private modules, scope it with `GOPRIVATE=github.com/yourorg/*` instead of turning everything off.
+Go's supply-chain model is verify-by-default. `go.sum` records a cryptographic hash for every module version (and its `go.mod`) in your build graph. On every build the toolchain re-hashes downloaded modules and fails loudly if they don't match — this is *integrity*: it guarantees the bytes you got today are the bytes recorded, defeating tampered mirrors and MITM. The first time a new module is seen, the hash is verified against the **checksum database** (`GOSUMDB`, default `sum.golang.org`), a public append-only transparency log, before being written to `go.sum`. The module proxy (`GOPROXY`, default `proxy.golang.org`) and the `GONOSUMDB`/`GOPRIVATE` knobs control this. The senior point: **don't disable verification.** Setting `GONOSUMDB=*` or `GOSUMDB=off` to "make it work" silently removes your supply-chain protection; for private modules, scope it with `GOPRIVATE=github.com/yourorg/*` instead of turning everything off.
 
 Integrity is not the whole story, though — `go.sum` proves a dependency is *unchanged*, not that it's *safe*. That's where `govulncheck` comes in. It cross-references your dependencies against the Go vulnerability database and, crucially, does **call-graph analysis**: it only reports vulnerabilities you actually *reach*, dramatically cutting noise versus a naive "you have a vulnerable version" scanner. Run it in CI:
 
@@ -4591,9 +5938,9 @@ Template escaping is the one with the sharpest footgun: **`html/template` auto-e
 
 ### Q151. Go does silent integer conversions — `int32(someInt64)` won't panic on overflow. Walk through why this is a real security bug class (CWE-190), how `gosec`'s G115 rule catches it, and how you'd write a safe downcast.
 
-This is one of the most underappreciated footguns in Go. Unlike Rust (which panics in debug builds) or a checked cast, Go silently truncates and wraps when you convert between integer types. `int32(int64(1) << 40)` is `0`, and `uint16(70000)` is `4464` — no panic, no error, no `GODEBUG` knob. The compiler trusts you. That makes it CWE-190 (Integer Overflow or Wraparound), and it's a real exploit primitive: an attacker-controlled length, file size, array index, or capacity that wraps to a small or negative value defeats your bounds check and feeds a downstream `make([]byte, n)` or slice operation a wrong size. The Kubernetes security audit famously found these via `strconv.Atoi` results being assigned into smaller-or-platform-dependent types.
+This is one of the most underappreciated footguns in Go. Unlike a checked cast such as Rust's `try_from`, Go silently truncates and wraps when you convert between integer types. With `x := int64(1) << 40`, `int32(x)` is `0`, and with `y := 70000`, `uint16(y)` is `4464` — no panic, no error, no `GODEBUG` knob. The compiler trusts you. That makes it CWE-190 (Integer Overflow or Wraparound), and it's a real exploit primitive: an attacker-controlled length, file size, array index, or capacity that wraps to a small or negative value defeats your bounds check and feeds a downstream `make([]byte, n)` or slice operation a wrong size. The Kubernetes security audit famously found these via `strconv.Atoi` results being assigned into smaller-or-platform-dependent types.
 
-The platform-dependence is the subtle part. `int` is 64-bit on amd64/arm64 but 32-bit on a 32-bit build (and on `GOARCH=386`, wasm in some modes, etc.). So `int(someUint64)` is safe on your laptop and silently truncates in a 32-bit container or on a 32-bit edge device. Code that passes review and tests on amd64 ships a vuln to the one architecture you didn't test. `strconv.Atoi` returns `int`, so `int16(atoiResult)` is the canonical trap.
+The platform-dependence is the subtle part. `int` is 64-bit on amd64/arm64 but 32-bit on a 32-bit build (and on `GOARCH=386`, wasm in some modes, etc.). So `int(someInt64)` is safe on your laptop and silently truncates in a 32-bit container or on a 32-bit edge device. Code that passes review and tests on amd64 ships a vuln to the one architecture you didn't test. `strconv.Atoi` returns `int`, so `int16(atoiResult)` is the canonical trap.
 
 `gosec`'s **G115** flags conversions between integer types where the destination can't represent the full source range — `int64`→`int32`, `uint`→`int`, `int`→`uint`, etc. It was contentious (lots of false positives in code that had already range-checked, e.g. the moby/docker threads) because the analyzer is flow-insensitive and can't always see your guard. The right response isn't to disable it blanket; it's to make the safety explicit.
 
@@ -4616,15 +5963,80 @@ For unsigned destinations, also guard the negative case (`v < 0`). In practice I
 
 Engineers underestimate races because the mental model is "I might read a stale `int`." For word-sized aligned scalars that's roughly true. But Go's larger values — interfaces, slices, strings, maps — are multi-word structs, and the Go memory model gives you *no* atomicity across those words. A racing write to an `interface{}` can leave the type-word and data-word from two different assignments: you observe type `*Foo` but a `*Bar` pointer, and the next method dispatch jumps through a garbage itab. Same for a slice header (ptr/len/cap torn so `len` exceeds the backing array) or a string (ptr from one value, len from a longer one — now you can read out of bounds). That's genuine memory corruption born purely from a data race, with no `unsafe` in sight.
 
-It gets worse with maps. Concurrent map writes are detected by the runtime itself, which will `throw("concurrent map writes")` and hard-crash the process — uncatchable by `recover`. And a racing write to a pointer field can hand the garbage collector a non-pointer bit pattern that it tries to follow, leading to a runtime fatal error. So "data race" sits in the same UB bucket as a use-after-free in C: the standard says all bets are off, and the compiler is free to assume races don't happen when optimizing.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A racing reader sees the type word of one assignment and the data word of another" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A torn read of an interface value</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One goroutine writes v twice</text>
+  <rect x="14" y="52" width="66" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="47.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">*Foo</text>
+  <rect x="80" y="52" width="96" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="128.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Foo data</text>
+  <text x="47" y="97" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">type</text>
+  <text x="128" y="97" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data</text>
+  <rect x="224" y="52" width="66" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="257.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">*Bar</text>
+  <rect x="290" y="52" width="96" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="338.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bar data</text>
+  <text x="257" y="97" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">type</text>
+  <text x="338" y="97" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data</text>
+  <text x="200" y="72" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">then</text>
+  <text x="192" y="136" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Another goroutine reads in between</text>
+  <rect x="113" y="164" width="66" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="146.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">*Foo</text>
+  <rect x="179" y="164" width="108" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="233.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bar data</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="47.0,104.0 47.0,179.0 106.0,179.0"/>
+  <path d="M113.0,179.0L106.0,183.0L106.0,175.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="338.0,104.0 338.0,179.0 294.0,179.0"/>
+  <path d="M287.0,179.0L294.0,175.0L294.0,183.0Z" fill="var(--accent)"/>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The type says *Foo but the pointer is to a Bar:</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">memory corruption with no unsafe in sight.</text>
+</svg>
+```
 
-`go test -race` (and `go build -race`) instruments memory accesses with ThreadSanitizer and reports the racing goroutines with stacks — it's the single best tool we have. But it only detects races on code paths that actually execute *and actually interleave badly during that run*. It's a dynamic detector: no coverage of a path means no detection, and a race that only manifests under production timing/load may never trigger in CI. It also roughly 2–20x's CPU and ~5–10x's memory, so you can't run it always in prod. The senior answer: treat `-race` as a fuzzing/stress companion (run it in CI under load, with realistic concurrency, alongside `go test -race -count` and fuzz targets), and combine it with design that removes the race class — confine shared state behind a single goroutine/channel, or `sync/atomic` (use `atomic.Pointer[T]` and friends from Go 1.19+ rather than racy plain assignments), or a mutex with a clear ownership discipline. Don't mix atomic and plain access to the same variable — that's still a race on weak-memory architectures even if it "works" on x86's strong model.
+It gets worse with maps. Concurrent map writes are detected by the runtime itself, which will `throw("concurrent map writes")` and hard-crash the process — uncatchable by `recover`. And once a torn slice or interface has written through the wrong address, the garbage collector can trip over the damage, leading to a runtime fatal error. The Go memory model is still stricter than C's undefined behavior: a racy read of a word-sized value must return some value that was actually written. The multi-word tears are where that guarantee ends.
+
+`go test -race` (and `go build -race`) instruments memory accesses with ThreadSanitizer and reports the racing goroutines with stacks — it's the single best tool we have. But it only detects races on code paths that actually execute *with no synchronization ordering them during that run*. It's a dynamic detector: no coverage of a path means no detection, and a race that only manifests under production timing/load may never trigger in CI. It also roughly 2–20x's CPU and ~5–10x's memory, so you can't run it always in prod. The senior answer: treat `-race` as a fuzzing/stress companion (run it in CI under load, with realistic concurrency, alongside `go test -race -count` and fuzz targets), and combine it with design that removes the race class — confine shared state behind a single goroutine/channel, or `sync/atomic` (use `atomic.Pointer[T]` and friends from Go 1.19+ rather than racy plain assignments), or a mutex with a clear ownership discipline. Don't mix atomic and plain access to the same variable — that's still a race on weak-memory architectures even if it "works" on x86's strong model.
 
 ### Q153. You're reviewing a Go service that verifies JWTs. What are the verification-side failure modes you specifically look for, and why do they keep recurring even with mature libraries?
 
 The classics first. **Algorithm confusion / `alg:none`:** a verifier that trusts the token's own header to pick the algorithm can be tricked. If the attacker sets `alg: none`, a naive verifier accepts an unsigned token; the `alg: HS256`-vs-`RS256` confusion is nastier — the attacker signs with HMAC using your *public* RSA key as the HMAC secret, and a library that keys off the header verifies it as valid. The fix is to never let the token choose: pin the expected algorithm(s) explicitly. In `golang-jwt/jwt/v5` you pass `jwt.WithValidMethods([]string{"RS256"})` and in your keyfunc you assert `token.Method.(*jwt.SigningMethodRSA)` before returning the key — reject anything else. Returning the verification key from the keyfunc *without* checking the method is the recurring bug.
 
-**Trusting claims before verifying the signature.** People `jwt.Parse` and then read `claims["sub"]`, but if they don't actually wire up the keyfunc and check the returned `err`/`token.Valid`, they're parsing attacker-controlled JSON and treating it as authenticated. Decoding is not verifying. Equally, **missing claim validation**: a structurally valid, correctly signed token that's expired, not-yet-valid, or issued for a different audience/issuer is still "valid signature" — you must check `exp`, `nbf`, `aud`, and `iss`. v5 validates `exp`/`nbf`/`iat` by default and gives you `WithAudience`/`WithIssuer`/`WithExpirationRequired`; the failure mode is people who hand-roll claim checks and forget one, or who don't require `exp` at all and mint effectively immortal tokens.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="An attacker signs with the public key as an HMAC secret, and only a pinned algorithm rejects it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Algorithm confusion: the token picks the check</text>
+  <rect x="14" y="32" width="372" height="60" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="26" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Attacker's token</text>
+  <rect x="26" y="58" width="130" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="91.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">alg: HS256</text>
+  <text x="168" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">signed with HMAC, using your</text>
+  <text x="168" y="83" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">public RSA key as the secret</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,92.0 104.0,111.0"/>
+  <path d="M104.0,118.0L100.0,111.0L108.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="118" width="180" height="70" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104" y="137" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trusts the header</text>
+  <text x="104" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs HMAC with</text>
+  <text x="104" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the public key</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,188.0 104.0,201.0"/>
+  <path d="M104.0,208.0L100.0,201.0L108.0,201.0Z" fill="var(--accent)"/>
+  <rect x="49" y="208" width="110" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="104.0" y="226.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">accepted</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,92.0 296.0,111.0"/>
+  <path d="M296.0,118.0L292.0,111.0L300.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="206" y="118" width="180" height="70" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296" y="137" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pins RS256</text>
+  <text x="296" y="157" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">alg is not RS256</text>
+  <text x="296" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so stop there</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,188.0 296.0,201.0"/>
+  <path d="M296.0,208.0L292.0,201.0L300.0,201.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="241" y="208" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296.0" y="226.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">rejected</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Never let the token choose its algorithm.</text>
+  <text x="200" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Check the method before you return the key.</text>
+</svg>
+```
+
+**Trusting claims before verifying the signature.** People `jwt.Parse` and then read `claims["sub"]`, but if they don't actually wire up the keyfunc and check the returned `err`/`token.Valid`, they're parsing attacker-controlled JSON and treating it as authenticated. Decoding is not verifying. Equally, **missing claim validation**: a structurally valid, correctly signed token that's expired, not-yet-valid, or issued for a different audience/issuer is still "valid signature" — you must check `exp`, `nbf`, `aud`, and `iss`. v5 validates `exp`/`nbf` by default and gives you `WithAudience`/`WithIssuer`/`WithExpirationRequired`; the failure mode is people who hand-roll claim checks and forget one, or who don't require `exp` at all and mint effectively immortal tokens.
 
 The reasons these recur even with good libraries: the API surface *can* be used unsafely (the keyfunc indirection exists precisely to support key rotation/JWKS, but it pushes the algorithm-pinning responsibility onto the caller), copy-pasted Stack Overflow snippets predate the safer v5 defaults, and the symptoms are invisible in the happy path — every legitimate token works, so tests pass and the hole only shows up under an active attacker. Beyond the parsing: verify signature with constant-time comparison (the library handles this; don't reimplement HMAC compare with `==` — use `subtle.ConstantTimeCompare` or `hmac.Equal` if you ever do it by hand), source RS256 keys from a pinned/rotated JWKS rather than an attacker-influenceable `jku`/`kid`, and bound token size before parsing so an enormous header isn't a cheap DoS. A senior reviewer treats "the JWT library verifies it" as the *start* of the review, not the end.
 
@@ -4703,8 +6115,8 @@ The rule is: a deadline is set once at the edge, and the *same* context flows th
 
 ```go
 func (s *Server) handleOrder(w http.ResponseWriter, r *http.Request) {
-    // Inbound context already carries the client's deadline if you set
-    // ReadHeaderTimeout / a middleware deadline. Tighten if needed:
+    // Inbound context carries a deadline only if a middleware set one
+    // (server timeouts don't). Tighten if needed:
     ctx, cancel := context.WithTimeout(r.Context(), 800*time.Millisecond)
     defer cancel() // ALWAYS — leaks the timer + context tree otherwise
 
@@ -4757,6 +6169,41 @@ func retry(ctx context.Context, max int, fn func(context.Context) error) error {
 }
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="The sleep window doubles each attempt until the five second cap, and the sleep is random inside it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exponential backoff with full jitter</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,204.0 386.0,204.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="24.0,54.0 386.0,54.0"/>
+  <text x="24" y="47.0" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">cap: 5 s</text>
+  <rect x="32" y="201.0" width="34" height="3.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="49" y="196.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">100ms</text>
+  <text x="49" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="76" y="198.0" width="34" height="6.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="93" y="193.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">200ms</text>
+  <text x="93" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="120" y="192.0" width="34" height="12.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="137" y="187.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">400ms</text>
+  <text x="137" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2</text>
+  <rect x="164" y="180.0" width="34" height="24.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="181" y="175.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">800ms</text>
+  <text x="181" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3</text>
+  <rect x="208" y="156.0" width="34" height="48.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="225" y="151.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">1.6s</text>
+  <text x="225" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4</text>
+  <rect x="252" y="108.0" width="34" height="96.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="269" y="103.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">3.2s</text>
+  <text x="269" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5</text>
+  <rect x="296" y="54.0" width="34" height="150.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="313" y="68.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">5s</text>
+  <text x="313" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6</text>
+  <rect x="340" y="54.0" width="34" height="150.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="357" y="68.0" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">5s</text>
+  <text x="357" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">7</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">attempt</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Sleep is a random point from 0 up to the top of the bar.</text>
+</svg>
+```
+
 Things that make this correct rather than naive:
 
 - **Full jitter** (`rand.Int63n(backoff)`) over fixed or "equal" jitter — it de-correlates clients best and is the simplest variant that works. Without jitter, every client that failed at the same instant retries at the same instant: a thundering herd.
@@ -4775,6 +6222,36 @@ A circuit breaker is a three-state machine wrapped around a dependency:
 | **Closed** | Calls pass through; failures are counted. |
 | **Open** | Calls fail fast (return immediately, no downstream hit) for a cooldown. |
 | **Half-open** | After cooldown, allow a few probe calls; success → closed, failure → open again. |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Closed opens when failures trip it, open becomes half-open after a cooldown, probes decide the next state" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Circuit breaker: three states</text>
+  <rect x="14" y="46" width="116" height="50" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72" y="67" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Closed</text>
+  <text x="72" y="85" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">calls pass</text>
+  <rect x="270" y="46" width="116" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="328" y="67" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Open</text>
+  <text x="328" y="85" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fail fast</text>
+  <rect x="142" y="160" width="116" height="50" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="181" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Half-open</text>
+  <text x="200" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a few probes</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="130.0,71.0 263.0,71.0"/>
+  <path d="M270.0,71.0L263.0,75.0L263.0,67.0Z" fill="var(--accent)"/>
+  <text x="200" y="64" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">failure ratio trips it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,96.0 300.0,176.0 265.0,176.0"/>
+  <path d="M258.0,176.0L265.0,172.0L265.0,180.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="292" y="130" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">cooldown ends</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="258.0,196.0 350.0,196.0 350.0,103.0"/>
+  <path d="M350.0,96.0L354.0,103.0L346.0,103.0Z" fill="var(--accent)"/>
+  <text x="358" y="150" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">probe</text>
+  <text x="358" y="164" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">fails</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="142.0,185.0 72.0,185.0 72.0,103.0"/>
+  <path d="M72.0,96.0L76.0,103.0L68.0,103.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="80" y="150" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">probes succeed</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Open means the dependency gets no traffic at all,</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and your goroutines do not park waiting on it.</text>
+</svg>
+```
 
 The point is to *stop hammering a dependency that's down* and to *fail fast* so your goroutines aren't all parked waiting on a dead service — that's the mechanism that prevents cascading failure. I don't hand-roll this; `sony/gobreaker` is the standard choice and is small enough to read in one sitting.
 
@@ -4897,7 +6374,7 @@ func childCtx(ctx context.Context, reserve time.Duration) (context.Context, cont
     budget := time.Until(dl) - reserve
     if budget <= 0 {
         // already over budget — fail fast, don't even dial
-        return context.WithCancel(ctx) // immediately-doomed; caller should check
+        return context.WithTimeout(ctx, 0) // already expired; caller should check
     }
     return context.WithTimeout(ctx, budget)
 }
@@ -4931,6 +6408,44 @@ Two things that distinguish a real answer. First, **shed cheaply and early** —
 ### Q156. You use `singleflight` to collapse duplicate cache-miss loads. Name the three production failure modes this introduces, and explain the `shared` return value and `Forget`.
 
 `singleflight.Group.Do(key, fn)` is the standard thundering-herd fix: N concurrent callers for the same key run `fn` once and all receive that one result. The trap is that it silently couples the fate of all those callers, and `golang.org/x/sync/singleflight` has sharp edges senior candidates must name.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Four callers for one key share a single run of fn and all receive its result or its error" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">singleflight: one call, everyone shares its fate</text>
+  <rect x="14" y="36" width="84" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="56.0" y="52.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">caller 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.2,51.2 157.8,78.8"/>
+  <path d="M164.0,82.0L155.9,82.4L159.6,75.2Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M98.0,48.0L106.1,47.6L102.4,54.8Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="70" width="84" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="86.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">caller 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.9,83.0 157.1,91.0"/>
+  <path d="M164.0,92.0L156.5,94.9L157.7,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M98.0,82.0L105.5,79.1L104.3,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="104" width="84" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="120.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">caller 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.8,114.5 157.2,103.5"/>
+  <path d="M164.0,102.0L158.0,107.4L156.3,99.5Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M98.0,116.0L104.0,110.6L105.7,118.5Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="138" width="84" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="154.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">caller 4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.1,146.5 157.9,115.5"/>
+  <path d="M164.0,112.0L159.9,119.0L155.9,112.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M98.0,150.0L102.1,143.0L106.1,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="56" y="183" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">caller 1 leads</text>
+  <rect x="164" y="72" width="92" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="210.0" y="101.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Do(key)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="263.0,97.0 293.0,97.0"/>
+  <path d="M300.0,97.0L293.0,101.0L293.0,93.0Z" fill="var(--accent)"/>
+  <path d="M256.0,97.0L263.0,93.0L263.0,101.0Z" fill="var(--accent)"/>
+  <rect x="300" y="78" width="86" height="38" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="343.0" y="101.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fn, once</text>
+  <text x="343" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cache-miss load</text>
+  <text x="14" y="210" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Leader fails: all four get the same error.</text>
+  <text x="14" y="228" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Leader is slow: all four wait for it.</text>
+  <text x="14" y="246" text-anchor="start" font-size="11.5" fill="var(--accent)">DoChan: a caller can leave on its own ctx.Done().</text>
+</svg>
+```
 
 **Failure mode 1 — error/panic poisoning.** If the single in-flight `fn` returns an error (or panics, or calls `runtime.Goexit`), *every* waiting caller gets that same error. A transient blip on one leader call fails 500 piggybacking requests simultaneously. Worse, the standard package does **not** carry a per-caller context into `fn`: it uses the first caller's effective execution, so if that leader's context is canceled, all followers are poisoned even though their own deadlines were fine. This is exactly why context-aware forks (and `DoChan` patterns) exist where `fn`'s context is only canceled once *all* callers have canceled. The `shared` boolean — the often-ignored third return value — tells you the result was delivered to more than one caller; it's how you detect and meter coalescing, and a signal that a poisoned error had blast radius.
 
@@ -5003,7 +6518,7 @@ case <-ctx.Done():
 
 The compiler's job is type-checking and codegen, and it stops there by design — it'll happily compile `fmt.Printf("%d", "hello")` because the types are valid for variadic `any`. The three tools fill the gap above the compiler in increasing order of ambition.
 
-`go vet` ships in the toolchain and runs automatically as part of `go test`. It's deliberately conservative — near-zero false positives — so its findings are almost always real. Classic catches: `Printf` format-string/argument mismatches, struct tags that won't parse, copying a `sync.Mutex` by value, unreachable code, and lost `context.CancelFunc`. It's the floor, not the ceiling.
+`go vet` ships in the toolchain, and a small subset of its checks runs automatically as part of `go test`. It's deliberately conservative — near-zero false positives — so its findings are almost always real. Classic catches: `Printf` format-string/argument mismatches, struct tags that won't parse, copying a `sync.Mutex` by value, unreachable code, and lost `context.CancelFunc`. It's the floor, not the ceiling.
 
 `staticcheck` is the big one. It runs hundreds of checks across four families: `SA` (correctness bugs — `nil` map writes, impossible type assertions, ineffectual `append`), `S` (simplifications), `ST` (style), and `QF` (quickfixes). It does real dataflow analysis, so it catches things like a deferred `rows.Close()` that runs before the error check, or a loop that ignores its own variable. If you run one third-party tool, run this.
 
@@ -5015,7 +6530,7 @@ linters:
   enable: [staticcheck, govet, errcheck, ineffassign, unused, gosec]
 ```
 
-Rule of thumb: `go vet` is the non-negotiable floor (it's free, it runs in `go test`), `staticcheck` is the must-have correctness layer, and `golangci-lint` is the CI orchestration that runs both plus `errcheck` to catch the unchecked-error bugs that are endemic in Go.
+Rule of thumb: `go vet` is the non-negotiable floor (it's free, but run it explicitly, since `go test` only covers a subset), `staticcheck` is the must-have correctness layer, and `golangci-lint` is the CI orchestration that runs both plus `errcheck` to catch the unchecked-error bugs that are endemic in Go.
 
 ### Q102. gofmt/goimports and the cultural significance of "there is one way to format Go". Why no style debates?
 
@@ -5026,8 +6541,8 @@ The cultural payoff is enormous and underrated. Because there's exactly one form
 The deeper lesson — and a good thing to say in an interview — is that the Go team treated formatting as a problem to *eliminate* rather than *manage*. A configurable formatter would have just relocated the argument into config files. By removing the knobs, they removed the argument.
 
 ```bash
-gofmt -l ./...      # list files that aren't formatted (CI gate: must be empty)
-goimports -w ./...  # format + fix imports in place
+gofmt -l .          # list files that aren't formatted (CI gate: must be empty)
+goimports -w .      # format + fix imports in place
 ```
 
 In CI, the standard gate is `test -z "$(gofmt -l .)"` — fail the build if anything is unformatted. Note `gofmt`'s output is stable across Go versions by policy, so a formatting gate won't suddenly break on a toolchain bump (the 1.19 doc-comment reformatting was the rare, pre-announced exception).
@@ -5036,11 +6551,51 @@ In CI, the standard gate is `test -z "$(gofmt -l .)"` — fail the build if anyt
 
 The race detector is built on ThreadSanitizer (TSan). When you compile with `-race`, the toolchain instruments every memory access and every synchronization event (channel send/receive, mutex lock/unlock, `sync/atomic` ops, goroutine start). At runtime it maintains **shadow memory** — extra metadata per memory location recording which goroutines accessed it and with what vector-clock timestamp.
 
-The core logic is the **happens-before** relation from the Go memory model. Two accesses to the same location race if at least one is a write and there is no happens-before edge ordering them — i.e. they could be concurrent. Synchronization operations create those edges (a channel receive happens-after the corresponding send; an unlock happens-before the next lock). If the detector sees two unordered accesses and one writes, it prints a report with both stacks and aborts.
+The core logic is the **happens-before** relation from the Go memory model. Two accesses to the same location race if at least one is a write and there is no happens-before edge ordering them — i.e. they could be concurrent. Synchronization operations create those edges (a channel receive happens-after the corresponding send; an unlock happens-before the next lock). If the detector sees two unordered accesses and one writes, it prints a report with both stacks and carries on, exiting with status 66 at the end.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Two goroutines access x with no ordering edge, then with a channel send and receive ordering them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A race is two accesses with no order</text>
+  <text x="100" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">Race</text>
+  <text x="52" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">goroutine 1</text>
+  <text x="148" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">goroutine 2</text>
+  <rect x="14" y="80" width="76" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="52.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">write x</text>
+  <text x="300" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Ordered</text>
+  <text x="252" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">goroutine 1</text>
+  <text x="348" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">goroutine 2</text>
+  <rect x="214" y="80" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="252.0" y="96.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">write x</text>
+  <rect x="110" y="110" width="76" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="148.0" y="126.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">read x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,68.0 52.0,80.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,104.0 52.0,206.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="148.0,68.0 148.0,110.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="148.0,134.0 148.0,206.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,68.0 252.0,80.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,104.0 252.0,116.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,140.0 252.0,206.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="348.0,68.0 348.0,144.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="348.0,168.0 348.0,178.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="348.0,202.0 348.0,206.0"/>
+  <text x="100" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing orders these two</text>
+  <text x="300" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the channel orders them</text>
+  <rect x="214" y="116" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="252.0" y="132.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ch &lt;- 1</text>
+  <rect x="310" y="144" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">&lt;-ch</text>
+  <rect x="310" y="178" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="194.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">read x</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="290.0,128.0 317.7,141.0"/>
+  <path d="M324.0,144.0L316.0,144.6L319.4,137.4Z" fill="var(--accent)"/>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One access is a write and no happens-before edge joins them:</text>
+  <text x="200" y="261" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">-race reports it, but only on paths that actually ran.</text>
+</svg>
+```
 
 The catch every senior engineer states unprompted: **it only finds races on code paths that actually execute during the run.** It's a dynamic detector, not a prover. A race in an error branch you never hit stays hidden. So `-race` is only as good as your test coverage and your load.
 
-Cost is real: roughly **5-10x slower** and **5-10x more memory**. That's why you don't ship `-race` binaries to prod and you don't run it on the tight unit-test inner loop.
+Cost is real: roughly **2-20x slower** and **5-10x more memory**. That's why you don't ship `-race` binaries to prod and you don't run it on the tight unit-test inner loop.
 
 ```bash
 go test -race ./...                    # the standard CI invocation
@@ -5092,13 +6647,13 @@ The core failure mode is that Go's GC by default only triggers based on `GOGC` (
 
 The fix is `GOMEMLIMIT`, a soft memory limit (added in Go 1.19) that makes the GC run more aggressively as total runtime memory approaches the limit, effectively overriding `GOGC` when memory is tight. Critically it covers *all* runtime memory (heap, stacks, the runtime's own structures), not just the heap you see in a profile — that's why your heap profile "looks fine" while the process still dies; goroutine stacks, mmap'd arenas, and off-heap allocations count against the cgroup but not against your heap pprof. Set `GOMEMLIMIT` to roughly 80-90% of the container limit (e.g. `GOMEMLIMIT=450MiB` for a 512 MiB container), never equal to it — you must leave headroom for non-Go memory and for the lag between hitting the limit and GC reclaiming. Setting it *equal* to the cgroup limit re-introduces the OOM race.
 
-To diagnose, turn on `GODEBUG=gctrace=1` and read the lines: each GC prints `gc # @elapsed %cpu, heap_before->heap_target->heap_after MB, goal MB`. If you see the target climbing toward the container ceiling with infrequent GCs, that confirms `GOGC` is letting the heap run away. After setting `GOMEMLIMIT` you'll see GCs firing far more often as you approach the limit, and the CPU% in the trace will rise — that's the tradeoff. The danger of `GOMEMLIMIT` is the *GC death spiral*: if live heap genuinely exceeds the limit, the GC runs back-to-back burning all your CPU trying to stay under a limit it can't meet. So `GOMEMLIMIT` is a backstop against transient spikes, not a substitute for actually reducing live memory. For the latter, take an `inuse_space` heap profile under load (`go tool pprof http://host/debug/pprof/heap`) to find the retained allocations, and use `-alloc_space` plus the allocation profile to find churn that's inflating the heap between collections.
+To diagnose, turn on `GODEBUG=gctrace=1` and read the lines: each GC prints `gc # @elapsed %cpu, ..., heap_at_start->heap_at_end->live_heap MB, goal MB`. If you see the target climbing toward the container ceiling with infrequent GCs, that confirms `GOGC` is letting the heap run away. After setting `GOMEMLIMIT` you'll see GCs firing far more often as you approach the limit, and the CPU% in the trace will rise — that's the tradeoff. The danger of `GOMEMLIMIT` is the *GC death spiral*: if live heap genuinely exceeds the limit, the GC runs back-to-back, burning up to about half your CPU trying to stay under a limit it can't meet. So `GOMEMLIMIT` is a backstop against transient spikes, not a substitute for actually reducing live memory. For the latter, take an `inuse_space` heap profile under load (`go tool pprof http://host/debug/pprof/heap`) to find the retained allocations, and use `-alloc_space` plus the allocation profile to find churn that's inflating the heap between collections.
 
 ### Q158. `go build -gcflags=-m` says your hot-path function's argument "escapes to heap." Explain how escape analysis decides that, why it's a per-package analysis, and three concrete code patterns that force a heap allocation a senior engineer should recognize on sight.
 
 Escape analysis runs in the compiler and decides, per variable, whether its lifetime can be proven to end when the function returns — if so it lives on the stack (cheap, freed automatically on return); if the compiler *cannot* prove that, it conservatively heap-allocates so the GC manages it. Run `go build -gcflags='-m'` (or `-m -m` for the reasoning chain) to see the decisions; `escapes to heap` and `moved to heap` are the lines to grep for. The key word is *prove* — escape analysis is conservative, so "might outlive the frame" becomes "does escape."
 
-It's fundamentally a per-package analysis because the compiler only sees the bodies of functions in the current package plus the *export information* of imported packages. For a called function in another package, the compiler relies on summarized escape tags baked into the package's export data (and only if that function is inlinable or its parameters' escape behavior is recorded). This is also why inlining and escape analysis are intertwined: inlining a callee exposes its body to the caller's escape analysis, which can turn a heap allocation back into a stack one. Cross-package, non-inlined calls are an analysis boundary — the compiler must assume the worst about pointer parameters.
+It's fundamentally a per-package analysis because the compiler only sees the bodies of functions in the current package plus the *export information* of imported packages. For a called function in another package, the compiler relies on summarized escape tags baked into the package's export data (recorded whether or not the function is inlinable). This is also why inlining and escape analysis are intertwined: inlining a callee exposes its body to the caller's escape analysis, which can turn a heap allocation back into a stack one. The real analysis boundary is a call through an interface or a func value — there are no tags to read, so the compiler must assume the worst about pointer parameters.
 
 Three patterns to recognize instantly: (1) **Returning a pointer to a local** — `func f() *T { var t T; return &t }` — `t` must outlive the frame, so it's heap-allocated (this is fine and idiomatic, just know it allocates). (2) **Storing into an `interface{}` / `any`** — assigning a value to an interface boxes it; `fmt.Println(x)` takes `...any`, so even an `int` escapes via the interface conversion. This is the classic reason `fmt` calls allocate. (3) **Capturing a variable by reference in a closure that escapes**, or taking the address of a value that's stored in a slice/map of pointers, or anything passed to a function whose parameter the compiler can't prove is non-escaping. A more subtle one: a value whose size isn't known at compile time (e.g. a slice backing array sized by a runtime variable) can't go on the stack and is forced to the heap. The senior move is to verify with `-gcflags=-m` and a `-benchmem` benchmark rather than guessing — but knowing these shapes lets you spot the allocation before you measure.
 
@@ -5106,6 +6661,32 @@ Three patterns to recognize instantly: (1) **Returning a pointer to a local** �
 
 You investigate both but you do *not* treat them as interchangeable, because they answer different questions. Manifest scanners like `trivy`, `grype`, or `snyk` work off `go.mod`/`go.sum` and report every known CVE in every module version present in the dependency graph — including transitive deps you never call. `govulncheck` (the official Go team tool, backed by the curated Go vulnerability database at vuln.go.dev) does **reachability analysis**: it traces the actual call graph from your `main` and only reports a vuln if your code can reach the affected symbol. So the common case is real: a CVE exists in a package in your `go.sum`, but it's in a function you never call, and `govulncheck` correctly stays silent.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Main calls one function of a dependency while the CVE sits in another that nothing calls" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Listed in go.sum is not the same as called</text>
+  <rect x="14" y="78" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="98.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">main()</text>
+  <rect x="170" y="36" width="216" height="122" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278" y="55" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">dependency in go.sum</text>
+  <rect x="210" y="72" width="136" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278.0" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">function you call</text>
+  <rect x="210" y="116" width="136" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="278.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">affected function</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,90.0 203.0,90.0"/>
+  <path d="M210.0,90.0L203.0,94.0L203.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="134" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">calls</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="98.0,102.0 134.0,102.0 134.0,130.0 203.0,130.0"/>
+  <path d="M210.0,130.0L203.0,134.0L203.0,126.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="130" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no call path</text>
+  <text x="14" y="186" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">trivy, grype</text>
+  <text x="116" y="186" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">module version is listed: CVE flagged</text>
+  <text x="14" y="206" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">govulncheck</text>
+  <text x="116" y="206" text-anchor="start" font-size="11.5" fill="var(--accent)">symbol is not reachable: silent</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Block the release on govulncheck and log the other finding.</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A new call to that function would change the answer.</text>
+</svg>
+```
+
 For a release gate I trust `govulncheck` to decide *whether to ship*, because a flood of unreachable CVEs trains engineers to ignore the gate (alert fatigue is the actual security failure). But I don't *discard* the manifest scanner's finding — I record it, because reachability can change the moment someone adds a call to that symbol, and `govulncheck`'s analysis can have gaps (reflection-based dispatch, `cgo`, and code generation can hide reachable paths). The right posture: `govulncheck` blocks the build; the broader scanner feeds a backlog of "upgrade when convenient" deps. Run `govulncheck ./...` in CI and pin the Go toolchain version, since stdlib vulns are tied to the toolchain.
 
-The supply-chain story rests on two more pieces. `go.sum` plus the public checksum database (`sum.golang.org`, consulted via `GONOSUMCHECK`/`GONOSUMDB`/`GOFLAGS` and the `GOSUMDB`/`GOPRIVATE` knobs) gives *integrity*: every module's content is hashed and verified against an append-only transparency log, so a compromised proxy or a retroactively-edited tag is detected on download — `go.sum` is your tamper-evidence, not a vuln list. Reproducible builds (perfectly reproducible since Go 1.21, using `-trimpath` to strip local paths and the build ID that hashes sources, deps, flags, and toolchain) give *verifiability*: anyone can rebuild the exact binary from the pinned inputs and confirm it matches what you shipped. Together — verified inputs (`go.sum` + checksum DB), a reachability-aware gate (`govulncheck`), and bit-for-bit reproducible output — you can answer "what's in this binary and can I prove it" end to end, which is the real senior/staff question behind any of these tools.
+The supply-chain story rests on two more pieces. `go.sum` plus the public checksum database (`sum.golang.org`, controlled by the `GOSUMDB`/`GONOSUMDB`/`GOPRIVATE` knobs) gives *integrity*: every module's content is hashed and verified against an append-only transparency log, so a compromised proxy or a retroactively-edited tag is detected on download — `go.sum` is your tamper-evidence, not a vuln list. Reproducible builds (perfectly reproducible since Go 1.21, using `-trimpath` to strip local paths and the build ID that hashes sources, deps, flags, and toolchain) give *verifiability*: anyone can rebuild the exact binary from the pinned inputs and confirm it matches what you shipped. Together — verified inputs (`go.sum` + checksum DB), a reachability-aware gate (`govulncheck`), and bit-for-bit reproducible output — you can answer "what's in this binary and can I prove it" end to end, which is the real senior/staff question behind any of these tools.

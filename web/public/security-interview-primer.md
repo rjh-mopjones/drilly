@@ -141,6 +141,36 @@ Database
 Data
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 286" role="img" aria-label="Six layers of control in front of the data, with the layer that stops each of three attacks" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Six independent layers, one still stands</text>
+  <rect x="14" y="30" width="206" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. WAF, rate limiting</text>
+  <rect x="14" y="66" width="206" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="84.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Authentication</text>
+  <rect x="14" y="102" width="206" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Authorization</text>
+  <rect x="14" y="138" width="206" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="117.0" y="156.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. Parameterized queries</text>
+  <rect x="14" y="174" width="206" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="117.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5. Least-privilege DB user</text>
+  <rect x="14" y="210" width="206" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="117.0" y="228.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6. Encryption at rest</text>
+  <text x="248" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a payload slips past it</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="220.0,152.0 237.0,152.0"/>
+  <path d="M244.0,152.0L237.0,156.0L237.0,148.0Z" fill="var(--accent)"/>
+  <text x="248" y="156" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">neutralizes that payload</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="220.0,188.0 237.0,188.0"/>
+  <path d="M244.0,188.0L237.0,192.0L237.0,184.0Z" fill="var(--accent)"/>
+  <text x="248" y="192" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">limits a stolen DB login</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="220.0,224.0 237.0,224.0"/>
+  <path d="M244.0,224.0L237.0,228.0L237.0,220.0Z" fill="var(--accent)"/>
+  <text x="248" y="228" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">protects a stolen disk</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Independent means they do not fail for the same reason.</text>
+  <text x="200" y="277" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Assume each layer will be breached one day.</text>
+</svg>
+```
+
 If an attacker slips a payload past the WAF (Layer 1), the parameterized query (Layer 4) still neutralizes it. If they steal a DB credential, least privilege (Layer 5) limits what it can touch, and encryption at rest (Layer 6) protects a stolen disk. The philosophy: **assume every layer will eventually be breached**, and make sure the next one still stands. The anti-pattern is a "crunchy shell, soft center" — a hard perimeter with a flat, fully-trusted interior, which is exactly what zero-trust architectures reject.
 
 ### Q3. What is the principle of least privilege and how do you apply it?
@@ -159,6 +189,38 @@ The senior nuance: least privilege is a *design* constraint, not a cleanup task.
 ### Q4. What does "fail secure" mean, and why do secure defaults matter?
 
 **Fail secure** (fail closed): when a component errors or a check can't complete, it defaults to **denying** access, not granting it. The classic anti-pattern:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="An authorization check can say yes, say no, or throw; a fail-secure system denies when it throws" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">When the check itself breaks</text>
+  <rect x="110" y="30" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">authService.check()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,72.0 69.0,72.0 69.0,81.0"/>
+  <path d="M69.0,88.0L65.0,81.0L73.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="88" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">yes: allow</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,81.0"/>
+  <path d="M200.0,88.0L196.0,81.0L204.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="145" y="88" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">no: deny</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,72.0 331.0,72.0 331.0,81.0"/>
+  <path d="M331.0,88.0L327.0,81.0L335.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="276" y="88" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">error</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="310.0,116.0 310.0,134.0 200.0,134.0 200.0,149.0"/>
+  <path d="M200.0,156.0L196.0,149.0L204.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="346.0,116.0 346.0,149.0"/>
+  <path d="M346.0,156.0L342.0,149.0L350.0,149.0Z" fill="var(--accent)"/>
+  <rect x="130" y="156" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fail open: allow</text>
+  <rect x="290" y="156" width="104" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="342.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fail secure</text>
+  <text x="200" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">return true</text>
+  <text x="342" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">log, return false</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fail open turns an outage into access for everyone.</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Not sure means no.</text>
+</svg>
+```
 
 ```javascript
 // ❌ Fail-open: any error grants access
@@ -199,6 +261,39 @@ The mental model: attack surface is inventory. You can't defend what you don't k
 ### Q6. What are trust boundaries and why do they matter for security?
 
 A trust boundary is the line between two zones that trust each other to different degrees — for example, the browser (fully attacker-controlled) and your server, or your server and a third-party payment API, or one microservice and another. Data changes trust level when it crosses.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Untrusted input crosses a trust boundary into four places, each with its own vulnerability" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Bugs cluster at the trust boundary</text>
+  <rect x="10" y="44" width="96" height="176" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58" y="128" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Untrusted</text>
+  <text x="58" y="144" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">input</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="160.0,34.0 160.0,226.0"/>
+  <text x="168" y="40" text-anchor="start" font-size="11.5" fill="var(--accent)">trust boundary</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,66.0 213.0,66.0"/>
+  <path d="M220.0,66.0L213.0,70.0L213.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="220" y="48" width="170" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="64.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SQL or shell</text>
+  <text x="305.0" y="80.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">injection</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,110.0 213.0,110.0"/>
+  <path d="M220.0,110.0L213.0,114.0L213.0,106.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="220" y="92" width="170" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="108.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Browser HTML or JS</text>
+  <text x="305.0" y="124.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">XSS</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,154.0 213.0,154.0"/>
+  <path d="M220.0,154.0L213.0,158.0L213.0,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="220" y="136" width="170" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="152.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Outbound requests</text>
+  <text x="305.0" y="168.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SSRF</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,198.0 213.0,198.0"/>
+  <path d="M220.0,198.0L213.0,202.0L213.0,194.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="220" y="180" width="170" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="196.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Building objects</text>
+  <text x="305.0" y="212.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">deserialization</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">At every crossing: authenticate, authorize, validate or encode.</text>
+  <text x="200" y="263" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Never assume the caller already did it.</text>
+</svg>
+```
 
 They matter because **bugs cluster at boundaries**. Every classic vulnerability is a failure to properly handle data crossing a boundary:
 
@@ -241,6 +336,25 @@ The value of STRIDE is completeness: given a component, you systematically ask a
 ### Q9. How do you prioritize which vulnerabilities to fix first?
 
 By **risk = likelihood × impact**, not by raw severity or by whatever's loudest in the scanner.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="CVSS score against likelihood: a 9.8 nobody can reach sits below the equal-risk curve, a 6 on a public login sits above it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Severity alone is not risk</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,52.0 40.0,212.0 380.0,212.0"/>
+  <text x="380" y="228" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">likelihood: reachable, easy to exploit</text>
+  <text x="40" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">CVSS score</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" d="M158.4,63.5C160.4,65.8 165.6,72.2 170.3,77.0C175.0,81.8 180.4,87.0 186.6,92.0C192.8,97.0 199.4,102.0 207.5,107.0C215.6,112.0 224.3,117.0 235.4,122.0C246.6,127.0 260.5,132.5 274.5,137.0C288.5,141.5 304.0,145.5 319.2,149.0C334.4,152.5 357.9,156.5 365.7,158.0"/>
+  <text x="160" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">equal risk along this curve</text>
+  <circle cx="56.75" cy="65.0" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="68" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">9.8, internal,</text>
+  <text x="68" y="83" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">unreachable</text>
+  <circle cx="324.75" cy="122" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="316" y="94" text-anchor="middle" font-size="11.5" fill="var(--accent)">fix this first</text>
+  <text x="316" y="110" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">6 on public login</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Risk = likelihood × impact. CVSS is only a starting point.</text>
+  <text x="200" y="265" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Positions along the likelihood axis are illustrative.</text>
+</svg>
+```
 
 - **Impact** — what's the blast radius if exploited? Data sensitivity (PII, credentials, payment data), number of records, whether it enables further compromise (a foothold for lateral movement).
 - **Likelihood** — how reachable and how easy? Is it internet-facing or behind auth? Does exploitation need a rare precondition? Is there a public exploit? Is it being actively exploited in the wild (KEV)?
@@ -316,6 +430,43 @@ A vulnerability with no credible threat, or with negligible impact, is low risk.
 
 A confused deputy is a program with legitimate elevated privileges that is tricked by a less-privileged party into misusing those privileges on the attacker's behalf. The deputy isn't malicious — it's *confused* about who it's really acting for.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="In SSRF and CSRF an attacker aims a privileged helper at a target the attacker has no right to use" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Confused deputy: borrowed authority</text>
+  <text x="63" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Attacker</text>
+  <text x="200" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">Deputy</text>
+  <text x="337" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Target</text>
+  <rect x="8" y="50" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="63.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sends a URL</text>
+  <rect x="145" y="50" width="110" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">your server</text>
+  <rect x="282" y="50" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="337.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">internal service</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,65.0 138.0,65.0"/>
+  <path d="M145.0,65.0L138.0,69.0L138.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="255.0,65.0 275.0,65.0"/>
+  <path d="M282.0,65.0L275.0,69.0L275.0,61.0Z" fill="var(--accent)"/>
+  <text x="63" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SSRF</text>
+  <text x="200" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">has network access</text>
+  <text x="200" y="115" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix: outbound allowlist</text>
+  <rect x="8" y="146" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="63.0" y="165.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lures to a page</text>
+  <rect x="145" y="146" width="110" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="165.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user's browser</text>
+  <rect x="282" y="146" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="337.0" y="165.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">your site</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,161.0 138.0,161.0"/>
+  <path d="M145.0,161.0L138.0,165.0L138.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="255.0,161.0 275.0,161.0"/>
+  <path d="M282.0,161.0L275.0,165.0L275.0,157.0Z" fill="var(--accent)"/>
+  <text x="63" y="194" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CSRF</text>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">holds the cookie</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix: token, SameSite</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The deputy uses its own rights for someone else's request.</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tie privilege to the requester, not to the deputy.</text>
+</svg>
+```
+
 Classic web instances:
 
 - **SSRF** — your server (the deputy) has network access to internal services; an attacker supplies a URL and the server dutifully fetches an internal metadata endpoint for them.
@@ -329,6 +480,38 @@ The design lesson: **privilege must be tied to the actual requester's authority,
 I'll threat-model first, then map controls.
 
 **Data flow / trust boundary**: untrusted user → HTTPS → app server → storage → later served back to users. Two boundary crossings dominate: (1) untrusted bytes entering our storage, (2) those bytes being served back to other users' browsers.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="An upload crosses a boundary when it is stored and again when it is served to another user" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">File upload: two risky crossings</text>
+  <rect x="10" y="34" width="116" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Untrusted user</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="126.0,49.0 159.0,49.0"/>
+  <path d="M166.0,49.0L159.0,53.0L159.0,45.0Z" fill="var(--accent)"/>
+  <rect x="166" y="34" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="211.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,49.0 289.0,49.0"/>
+  <path d="M296.0,49.0L289.0,53.0L289.0,45.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="296" y="34" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Storage</text>
+  <text x="146" y="43" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">1</text>
+  <text x="14" y="88" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1. Ingestion: what did we just store?</text>
+  <text x="14" y="105" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">size limits, magic bytes, our own filename,</text>
+  <text x="14" y="121" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">outside the web root, malware scan</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="341.0,64.0 341.0,135.0"/>
+  <path d="M341.0,142.0L337.0,135.0L345.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="284" y="142" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="161.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Sandbox domain</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,157.0 197.0,157.0"/>
+  <path d="M190.0,157.0L197.0,153.0L197.0,161.0Z" fill="var(--accent)"/>
+  <text x="237" y="151" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">2</text>
+  <rect x="10" y="142" width="180" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Another user's browser</text>
+  <text x="14" y="196" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2. Serving: whose browser will run this?</text>
+  <text x="14" y="213" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no cookies on that domain, sent as an attachment,</text>
+  <text x="14" y="229" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">nosniff, and every download authorized</text>
+</svg>
+```
 
 **STRIDE-driven threats and mitigations:**
 
@@ -457,13 +640,33 @@ A secure cryptographic hash has:
 - **Avalanche effect** — flipping one input bit changes ~half the output bits.
 - **Fast** to compute.
 
-That last property — *fast* — is exactly why SHA-256 is the **wrong** choice for passwords. Its speed lets an attacker who steals your hash database try billions of guesses per second on a GPU. For passwords you want a *deliberately slow*, salted, memory-hard function: **bcrypt, scrypt, or Argon2** (covered in the Applied Crypto topic). SHA-256 is right for file integrity, HMAC, digital signatures, content addressing, and blockchain — anywhere you want a fast fingerprint of data you're not trying to make expensive to brute-force. The mistake to avoid in interviews: never say "we hash passwords with SHA-256 and a salt" as if that's sufficient — it isn't, because it's too fast.
+That last property — *fast* — is exactly why SHA-256 is the **wrong** choice for passwords. Its speed lets an attacker who steals your hash database try billions of guesses per second on a GPU. For passwords you want a *deliberately slow*, salted, ideally memory-hard function: **bcrypt, scrypt, or Argon2** (covered in the Applied Crypto topic). SHA-256 is right for file integrity, HMAC, digital signatures, content addressing, and blockchain — anywhere you want a fast fingerprint of data you're not trying to make expensive to brute-force. The mistake to avoid in interviews: never say "we hash passwords with SHA-256 and a salt" as if that's sufficient — it isn't, because it's too fast.
 
 ### Q4. What is a block cipher mode of operation, and why is ECB dangerous?
 
 A block cipher like AES only encrypts one fixed-size block (128 bits) at a time. A **mode of operation** defines how you chain blocks to encrypt a message of arbitrary length. The mode matters as much as the cipher.
 
 **ECB (Electronic Codebook)** encrypts each block independently with the same key. The fatal flaw: **identical plaintext blocks produce identical ciphertext blocks**, so structure in the data leaks straight through. The famous demonstration is the "ECB penguin" — encrypting a bitmap in ECB leaves the image outline clearly visible, because repeated pixels map to repeated ciphertext. ECB never provides semantic security. Never use it.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 206" role="img" aria-label="A small picture encrypted block by block: ECB keeps the outline, CBC looks like noise" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same picture in ECB and in CBC</text>
+  <text x="70" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Plaintext</text>
+  <path d="M14,48h8v8h-8zM22,48h8v8h-8zM30,48h8v8h-8zM38,48h8v8h-8zM46,48h8v8h-8zM54,48h8v8h-8zM62,48h8v8h-8zM70,48h8v8h-8zM78,48h8v8h-8zM86,48h8v8h-8zM94,48h8v8h-8zM102,48h8v8h-8zM110,48h8v8h-8zM118,48h8v8h-8zM14,56h8v8h-8zM22,56h8v8h-8zM30,56h8v8h-8zM38,56h8v8h-8zM46,56h8v8h-8zM54,56h8v8h-8zM78,56h8v8h-8zM86,56h8v8h-8zM94,56h8v8h-8zM102,56h8v8h-8zM110,56h8v8h-8zM118,56h8v8h-8zM14,64h8v8h-8zM22,64h8v8h-8zM30,64h8v8h-8zM38,64h8v8h-8zM46,64h8v8h-8zM86,64h8v8h-8zM94,64h8v8h-8zM102,64h8v8h-8zM110,64h8v8h-8zM118,64h8v8h-8zM14,72h8v8h-8zM22,72h8v8h-8zM30,72h8v8h-8zM38,72h8v8h-8zM94,72h8v8h-8zM102,72h8v8h-8zM110,72h8v8h-8zM118,72h8v8h-8zM14,80h8v8h-8zM22,80h8v8h-8zM30,80h8v8h-8zM38,80h8v8h-8zM54,80h8v8h-8zM78,80h8v8h-8zM94,80h8v8h-8zM102,80h8v8h-8zM110,80h8v8h-8zM118,80h8v8h-8zM14,88h8v8h-8zM22,88h8v8h-8zM30,88h8v8h-8zM38,88h8v8h-8zM94,88h8v8h-8zM102,88h8v8h-8zM110,88h8v8h-8zM118,88h8v8h-8zM14,96h8v8h-8zM22,96h8v8h-8zM30,96h8v8h-8zM102,96h8v8h-8zM110,96h8v8h-8zM118,96h8v8h-8zM14,104h8v8h-8zM22,104h8v8h-8zM30,104h8v8h-8zM102,104h8v8h-8zM110,104h8v8h-8zM118,104h8v8h-8zM14,112h8v8h-8zM22,112h8v8h-8zM30,112h8v8h-8zM38,112h8v8h-8zM94,112h8v8h-8zM102,112h8v8h-8zM110,112h8v8h-8zM118,112h8v8h-8zM14,120h8v8h-8zM22,120h8v8h-8zM30,120h8v8h-8zM38,120h8v8h-8zM46,120h8v8h-8zM54,120h8v8h-8zM62,120h8v8h-8zM70,120h8v8h-8zM78,120h8v8h-8zM86,120h8v8h-8zM94,120h8v8h-8zM102,120h8v8h-8zM110,120h8v8h-8zM118,120h8v8h-8z" fill="currentColor" fill-opacity="0.08"/>
+  <path d="M62,56h8v8h-8zM70,56h8v8h-8zM54,64h8v8h-8zM62,64h8v8h-8zM70,64h8v8h-8zM78,64h8v8h-8zM46,72h8v8h-8zM54,72h8v8h-8zM62,72h8v8h-8zM70,72h8v8h-8zM78,72h8v8h-8zM86,72h8v8h-8zM46,80h8v8h-8zM62,80h8v8h-8zM70,80h8v8h-8zM86,80h8v8h-8zM46,88h8v8h-8zM54,88h8v8h-8zM62,88h8v8h-8zM70,88h8v8h-8zM78,88h8v8h-8zM86,88h8v8h-8zM38,96h8v8h-8zM46,96h8v8h-8zM54,96h8v8h-8zM62,96h8v8h-8zM70,96h8v8h-8zM78,96h8v8h-8zM86,96h8v8h-8zM94,96h8v8h-8zM38,104h8v8h-8zM46,104h8v8h-8zM54,104h8v8h-8zM62,104h8v8h-8zM70,104h8v8h-8zM78,104h8v8h-8zM86,104h8v8h-8zM94,104h8v8h-8zM46,112h8v8h-8zM54,112h8v8h-8zM62,112h8v8h-8zM70,112h8v8h-8zM78,112h8v8h-8zM86,112h8v8h-8z" fill="currentColor" fill-opacity="0.80"/>
+  <text x="200" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">AES-ECB</text>
+  <path d="M192,56h8v8h-8zM200,56h8v8h-8zM184,64h8v8h-8zM192,64h8v8h-8zM200,64h8v8h-8zM208,64h8v8h-8zM176,72h8v8h-8zM184,72h8v8h-8zM192,72h8v8h-8zM200,72h8v8h-8zM208,72h8v8h-8zM216,72h8v8h-8zM176,80h8v8h-8zM192,80h8v8h-8zM200,80h8v8h-8zM216,80h8v8h-8zM176,88h8v8h-8zM184,88h8v8h-8zM192,88h8v8h-8zM200,88h8v8h-8zM208,88h8v8h-8zM216,88h8v8h-8zM168,96h8v8h-8zM176,96h8v8h-8zM184,96h8v8h-8zM192,96h8v8h-8zM200,96h8v8h-8zM208,96h8v8h-8zM216,96h8v8h-8zM224,96h8v8h-8zM168,104h8v8h-8zM176,104h8v8h-8zM184,104h8v8h-8zM192,104h8v8h-8zM200,104h8v8h-8zM208,104h8v8h-8zM216,104h8v8h-8zM224,104h8v8h-8zM176,112h8v8h-8zM184,112h8v8h-8zM192,112h8v8h-8zM200,112h8v8h-8zM208,112h8v8h-8zM216,112h8v8h-8z" fill="currentColor" fill-opacity="0.56"/>
+  <path d="M144,48h8v8h-8zM152,48h8v8h-8zM160,48h8v8h-8zM168,48h8v8h-8zM176,48h8v8h-8zM184,48h8v8h-8zM192,48h8v8h-8zM200,48h8v8h-8zM208,48h8v8h-8zM216,48h8v8h-8zM224,48h8v8h-8zM232,48h8v8h-8zM240,48h8v8h-8zM248,48h8v8h-8zM144,56h8v8h-8zM152,56h8v8h-8zM160,56h8v8h-8zM168,56h8v8h-8zM176,56h8v8h-8zM184,56h8v8h-8zM208,56h8v8h-8zM216,56h8v8h-8zM224,56h8v8h-8zM232,56h8v8h-8zM240,56h8v8h-8zM248,56h8v8h-8zM144,64h8v8h-8zM152,64h8v8h-8zM160,64h8v8h-8zM168,64h8v8h-8zM176,64h8v8h-8zM216,64h8v8h-8zM224,64h8v8h-8zM232,64h8v8h-8zM240,64h8v8h-8zM248,64h8v8h-8zM144,72h8v8h-8zM152,72h8v8h-8zM160,72h8v8h-8zM168,72h8v8h-8zM224,72h8v8h-8zM232,72h8v8h-8zM240,72h8v8h-8zM248,72h8v8h-8zM144,80h8v8h-8zM152,80h8v8h-8zM160,80h8v8h-8zM168,80h8v8h-8zM184,80h8v8h-8zM208,80h8v8h-8zM224,80h8v8h-8zM232,80h8v8h-8zM240,80h8v8h-8zM248,80h8v8h-8zM144,88h8v8h-8zM152,88h8v8h-8zM160,88h8v8h-8zM168,88h8v8h-8zM224,88h8v8h-8zM232,88h8v8h-8zM240,88h8v8h-8zM248,88h8v8h-8zM144,96h8v8h-8zM152,96h8v8h-8zM160,96h8v8h-8zM232,96h8v8h-8zM240,96h8v8h-8zM248,96h8v8h-8zM144,104h8v8h-8zM152,104h8v8h-8zM160,104h8v8h-8zM232,104h8v8h-8zM240,104h8v8h-8zM248,104h8v8h-8zM144,112h8v8h-8zM152,112h8v8h-8zM160,112h8v8h-8zM168,112h8v8h-8zM224,112h8v8h-8zM232,112h8v8h-8zM240,112h8v8h-8zM248,112h8v8h-8zM144,120h8v8h-8zM152,120h8v8h-8zM160,120h8v8h-8zM168,120h8v8h-8zM176,120h8v8h-8zM184,120h8v8h-8zM192,120h8v8h-8zM200,120h8v8h-8zM208,120h8v8h-8zM216,120h8v8h-8zM224,120h8v8h-8zM232,120h8v8h-8zM240,120h8v8h-8zM248,120h8v8h-8z" fill="currentColor" fill-opacity="0.80"/>
+  <text x="330" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">AES-CBC</text>
+  <path d="M298,48h8v8h-8zM354,48h8v8h-8zM370,48h8v8h-8zM282,56h8v8h-8zM306,56h8v8h-8zM322,56h8v8h-8zM346,56h8v8h-8zM274,64h8v8h-8zM314,64h8v8h-8zM362,64h8v8h-8zM274,72h8v8h-8zM282,72h8v8h-8zM330,72h8v8h-8zM362,72h8v8h-8zM370,72h8v8h-8zM378,72h8v8h-8zM274,80h8v8h-8zM282,80h8v8h-8zM370,80h8v8h-8zM378,80h8v8h-8zM298,88h8v8h-8zM306,88h8v8h-8zM354,88h8v8h-8zM298,96h8v8h-8zM338,96h8v8h-8zM362,96h8v8h-8zM370,96h8v8h-8zM290,104h8v8h-8zM306,104h8v8h-8zM330,104h8v8h-8zM338,104h8v8h-8zM298,112h8v8h-8zM306,112h8v8h-8zM322,112h8v8h-8zM346,112h8v8h-8zM378,112h8v8h-8zM274,120h8v8h-8zM290,120h8v8h-8zM298,120h8v8h-8zM338,120h8v8h-8zM354,120h8v8h-8zM378,120h8v8h-8z" fill="currentColor" fill-opacity="0.08"/>
+  <path d="M306,48h8v8h-8zM322,48h8v8h-8zM346,48h8v8h-8zM362,48h8v8h-8zM338,56h8v8h-8zM370,56h8v8h-8zM306,64h8v8h-8zM370,64h8v8h-8zM298,72h8v8h-8zM306,72h8v8h-8zM322,72h8v8h-8zM346,72h8v8h-8zM290,80h8v8h-8zM314,80h8v8h-8zM322,80h8v8h-8zM330,80h8v8h-8zM338,80h8v8h-8zM362,80h8v8h-8zM274,88h8v8h-8zM290,88h8v8h-8zM314,88h8v8h-8zM282,96h8v8h-8zM378,96h8v8h-8zM298,104h8v8h-8zM322,104h8v8h-8zM362,104h8v8h-8zM370,104h8v8h-8zM274,112h8v8h-8zM290,112h8v8h-8zM314,112h8v8h-8zM354,112h8v8h-8zM306,120h8v8h-8zM314,120h8v8h-8zM322,120h8v8h-8zM330,120h8v8h-8zM346,120h8v8h-8z" fill="currentColor" fill-opacity="0.32"/>
+  <path d="M282,48h8v8h-8zM290,48h8v8h-8zM314,48h8v8h-8zM330,48h8v8h-8zM298,56h8v8h-8zM290,64h8v8h-8zM298,64h8v8h-8zM322,64h8v8h-8zM346,64h8v8h-8zM354,64h8v8h-8zM378,64h8v8h-8zM314,72h8v8h-8zM354,72h8v8h-8zM346,88h8v8h-8zM370,88h8v8h-8zM306,96h8v8h-8zM346,104h8v8h-8zM338,112h8v8h-8zM362,112h8v8h-8zM362,120h8v8h-8zM370,120h8v8h-8z" fill="currentColor" fill-opacity="0.56"/>
+  <path d="M274,48h8v8h-8zM338,48h8v8h-8zM378,48h8v8h-8zM274,56h8v8h-8zM290,56h8v8h-8zM314,56h8v8h-8zM330,56h8v8h-8zM354,56h8v8h-8zM362,56h8v8h-8zM378,56h8v8h-8zM282,64h8v8h-8zM330,64h8v8h-8zM338,64h8v8h-8zM290,72h8v8h-8zM338,72h8v8h-8zM298,80h8v8h-8zM306,80h8v8h-8zM346,80h8v8h-8zM354,80h8v8h-8zM282,88h8v8h-8zM322,88h8v8h-8zM330,88h8v8h-8zM338,88h8v8h-8zM362,88h8v8h-8zM378,88h8v8h-8zM274,96h8v8h-8zM290,96h8v8h-8zM314,96h8v8h-8zM322,96h8v8h-8zM330,96h8v8h-8zM346,96h8v8h-8zM354,96h8v8h-8zM274,104h8v8h-8zM282,104h8v8h-8zM314,104h8v8h-8zM354,104h8v8h-8zM378,104h8v8h-8zM282,112h8v8h-8zM330,112h8v8h-8zM370,112h8v8h-8zM282,120h8v8h-8z" fill="currentColor" fill-opacity="0.80"/>
+  <text x="200" y="151" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One square is one 16-byte block, shaded by its first byte.</text>
+  <text x="200" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ECB: equal blocks in, equal blocks out, so the outline stays.</text>
+  <text x="200" y="191" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CBC mixes each block with the ciphertext before it.</text>
+</svg>
+```
 
 Better modes:
 
@@ -488,6 +691,134 @@ GCM with reused (key, nonce):
   C1 ⊕ C2 = P1 ⊕ P2   ← plaintext relationship leaks; tag forgery becomes possible
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="Two messages encrypted with the same keystream: XOR of the ciphertexts equals XOR of the plaintexts" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One nonce used twice: the key cancels out</text>
+  <text x="134" y="47" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">P1</text>
+  <rect x="142" y="32" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="47.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="168" y="32" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="181.0" y="47.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="194" y="32" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="207.0" y="47.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="220" y="32" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="233.0" y="47.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="246" y="32" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="259.0" y="47.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="272" y="32" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.0" y="47.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="298" y="32" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="47.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="324" y="32" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="337.0" y="47.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="134" y="73" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">P2</text>
+  <rect x="142" y="58" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="168" y="58" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="181.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="194" y="58" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="207.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="220" y="58" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="233.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="246" y="58" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="259.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="272" y="58" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="298" y="58" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="324" y="58" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="337.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="134" y="99" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Same keystream</text>
+  <rect x="142" y="84" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="168" y="84" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="181.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="194" y="84" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="207.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="220" y="84" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="233.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="246" y="84" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="259.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="272" y="84" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="298" y="84" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="324" y="84" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="337.0" y="99.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="134" y="137" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">C1 = P1 ⊕ stream</text>
+  <rect x="142" y="122" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="168" y="122" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="181.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="194" y="122" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="207.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="220" y="122" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="233.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="246" y="122" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="259.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="272" y="122" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="298" y="122" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="324" y="122" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="337.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="134" y="163" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">C2 = P2 ⊕ stream</text>
+  <rect x="142" y="148" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="168" y="148" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="181.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="194" y="148" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="207.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="220" y="148" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="233.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="246" y="148" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="259.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="272" y="148" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="285.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="298" y="148" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="324" y="148" width="26" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="337.0" y="163.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="134" y="201" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">C1 ⊕ C2</text>
+  <rect x="142" y="186" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="155.0" y="201.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="168" y="186" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="181.0" y="201.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="194" y="186" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="207.0" y="201.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="220" y="186" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="233.0" y="201.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="246" y="186" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="259.0" y="201.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="272" y="186" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="285.0" y="201.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="298" y="186" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="201.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="324" y="186" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="337.0" y="201.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="134" y="227" text-anchor="end" font-size="12.5" font-weight="600" fill="currentColor">P1 ⊕ P2</text>
+  <rect x="142" y="212" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="155.0" y="227.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="168" y="212" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="181.0" y="227.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="194" y="212" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="207.0" y="227.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="220" y="212" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="233.0" y="227.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <rect x="246" y="212" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="259.0" y="227.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="272" y="212" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="285.0" y="227.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="298" y="212" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="227.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="324" y="212" width="26" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="337.0" y="227.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1</text>
+  <text x="356" y="215" text-anchor="start" font-size="11.5" fill="var(--accent)">equal</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Anyone who sees both ciphertexts can compute the last row.</text>
+  <text x="200" y="271" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In GCM a reused nonce can also let attackers forge tags.</text>
+</svg>
+```
+
 Practical guidance: let a vetted library manage nonces; use a random 96-bit nonce for GCM (or a counter you can *guarantee* never repeats under a given key), and rotate the key well before you approach nonce-space exhaustion. This is one of the most common real-world crypto failures — revisited in the Applied Crypto "common mistakes" question.
 
 ### Q6. What is a digital signature and what does it guarantee?
@@ -497,6 +828,50 @@ A digital signature uses **asymmetric** crypto in reverse of encryption: the sig
 ```
 Sign:   signature = Enc(privateKey, Hash(message))
 Verify: Hash(message) == Dec(publicKey, signature)  ?
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="The signer hashes and signs; the verifier recovers the hash and compares it with its own" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sign with the private key, verify with the public</text>
+  <text x="8" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Signer</text>
+  <rect x="8" y="48" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Message</text>
+  <rect x="108" y="48" width="60" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="138.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Hash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="86.0,63.0 101.0,63.0"/>
+  <path d="M108.0,63.0L101.0,67.0L101.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="190" y="48" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="240.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Private key</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,63.0 183.0,63.0"/>
+  <path d="M190.0,63.0L183.0,67.0L183.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="312" y="48" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Signature</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,63.0 305.0,63.0"/>
+  <path d="M312.0,63.0L305.0,67.0L305.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="8" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Verifier: anyone</text>
+  <rect x="8" y="120" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Message</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="86.0,135.0 111.0,135.0"/>
+  <path d="M118.0,135.0L111.0,139.0L111.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="118" y="120" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="168.0" y="139.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Hash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="218.0,135.0 283.0,135.0"/>
+  <path d="M290.0,135.0L283.0,139.0L283.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="254" y="128" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">a hash</text>
+  <rect x="8" y="170" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Signature</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="86.0,185.0 111.0,185.0"/>
+  <path d="M118.0,185.0L111.0,189.0L111.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="118" y="170" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="168.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Public key</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="218.0,185.0 283.0,185.0"/>
+  <path d="M290.0,185.0L283.0,189.0L283.0,181.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="254" y="178" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">a hash</text>
+  <rect x="290" y="120" width="102" height="80" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="164.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Equal?</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Equal: the message is unchanged and the key holder signed it.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only one party holds that key, so it cannot deny signing.</text>
+</svg>
 ```
 
 It guarantees three properties:
@@ -515,11 +890,76 @@ The intuition (colors analogy): both agree on a public base color, each mixes in
 
 Mathematically it rests on the **discrete-log problem**: given a public base `g` and modulus `p`, each side picks a private exponent (`a`, `b`), sends `g^a mod p` and `g^b mod p`, and both compute `g^(ab) mod p` as the shared secret. Recovering `a` from `g^a mod p` is computationally infeasible for large parameters. Elliptic-curve DH (ECDH) does the same over elliptic curves with much smaller keys.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Two parties exchange public values built from private exponents and compute the same shared secret" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Diffie-Hellman: a secret agreed in public</text>
+  <text x="200" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Public: g and p</text>
+  <rect x="10" y="50" width="114" height="86" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="67.0" y="90.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Side A</text>
+  <text x="67.0" y="106.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">keeps a private</text>
+  <rect x="276" y="50" width="114" height="86" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="333.0" y="90.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Side B</text>
+  <text x="333.0" y="106.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">keeps b private</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,78.0 269.0,78.0"/>
+  <path d="M276.0,78.0L269.0,82.0L269.0,74.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">g^a mod p</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="276.0,114.0 131.0,114.0"/>
+  <path d="M124.0,114.0L131.0,110.0L131.0,118.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="107" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">g^b mod p</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="67.0,136.0 67.0,157.0"/>
+  <path d="M67.0,164.0L63.0,157.0L71.0,157.0Z" fill="var(--accent)"/>
+  <rect x="10" y="164" width="114" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="67.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">g^(ab) mod p</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="333.0,136.0 333.0,157.0"/>
+  <path d="M333.0,164.0L329.0,157.0L337.0,157.0Z" fill="var(--accent)"/>
+  <rect x="276" y="164" width="114" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="333.0" y="183.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">g^(ab) mod p</text>
+  <text x="200" y="183" text-anchor="middle" font-size="11.5" fill="var(--accent)">same secret</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">An eavesdropper sees g, p and both messages, never a or b.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Neither side has proved who it is: TLS adds a signature,</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">because a man in the middle could do DH with each side.</text>
+</svg>
+```
+
 Two critical points: (1) plain DH gives you a shared key but **no authentication** — it's vulnerable to a man-in-the-middle who does DH with each side separately; TLS fixes this by having the server **sign** its DH parameters with its certificate. (2) Using **ephemeral** DH (a fresh keypair per session, ECDHE) gives **forward secrecy** — see the next question.
 
 ### Q8. What is forward secrecy and why does it matter?
 
 Forward secrecy (also "perfect forward secrecy," PFS) means that compromising a server's long-term private key **in the future** does **not** let an attacker decrypt **past** recorded sessions. Each session's encryption key was derived from *ephemeral* keys that were thrown away after the session.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Stealing the server's long-term key unlocks recorded RSA key transport sessions but not ECDHE sessions" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Forward secrecy: old recordings stay locked</text>
+  <text x="65" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Today</text>
+  <text x="200" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Years later</text>
+  <text x="8" y="64" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">RSA key transport</text>
+  <rect x="8" y="72" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="91.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">traffic recorded</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,87.0 136.0,87.0"/>
+  <path d="M143.0,87.0L136.0,91.0L136.0,83.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="143" y="72" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="91.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">server key stolen</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="257.0,87.0 271.0,87.0"/>
+  <path d="M278.0,87.0L271.0,91.0L271.0,83.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="278" y="72" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="91.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">All decrypted</text>
+  <text x="200" y="119" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the stolen key protected every session key</text>
+  <text x="8" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Ephemeral DH (ECDHE)</text>
+  <rect x="8" y="154" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="173.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">traffic recorded</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,169.0 136.0,169.0"/>
+  <path d="M143.0,169.0L136.0,173.0L136.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="143" y="154" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="173.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">server key stolen</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="257.0,169.0 271.0,169.0"/>
+  <path d="M278.0,169.0L271.0,173.0L271.0,165.0Z" fill="var(--accent)"/>
+  <rect x="278" y="154" width="114" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="335.0" y="173.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Still secret</text>
+  <text x="200" y="201" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">session keys came from keys already thrown away</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With ECDHE the long-term key only signs the exchange.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">TLS 1.3 removed RSA key transport.</text>
+</svg>
+```
 
 Why it matters: without forward secrecy, an attacker can passively record all your encrypted traffic today, then — months or years later — steal or compel the server's private key and retroactively decrypt everything. This "harvest now, decrypt later" threat is real for long-lived secrets and is a driver for post-quantum planning.
 
@@ -567,7 +1007,7 @@ Step by step:
 1. **ClientHello** — client offers TLS versions and cipher suites, sends a random nonce and its **ephemeral** ECDHE public key.
 2. **ServerHello** — server picks a cipher suite, sends its own random nonce and ephemeral ECDHE public key. Both sides now compute the **shared secret** via ECDHE and derive symmetric session keys. (Forward secrecy comes from these ephemeral keys.)
 3. **Authentication** — the server sends its **certificate** (public key + identity, signed by a CA) and a **CertificateVerify**: a signature over the handshake transcript using its long-term private key. This proves the server actually owns the certificate's private key — defeating a man-in-the-middle.
-4. **Certificate validation (client side)** — client checks the cert chains to a trusted root CA, isn't expired/revoked, and matches the hostname (SNI). This is where *identity* assurance comes from, not the encryption.
+4. **Certificate validation (client side)** — client checks the cert chains to a trusted root CA, isn't expired/revoked, and matches the hostname (SAN). This is where *identity* assurance comes from, not the encryption.
 5. **Finished** — both sides send a MAC over the whole handshake so any tampering with earlier messages is detected.
 6. **Application data** — everything now flows encrypted with fast symmetric AES-GCM (or ChaCha20-Poly1305).
 
@@ -587,9 +1027,38 @@ Intermediate CA
 example.com's certificate (leaf)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A root signs an intermediate, which signs the site certificate; the browser verifies in the other direction" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Chain of trust: checked up to a known root</text>
+  <rect x="122" y="34" width="156" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="51.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Root CA</text>
+  <text x="200.0" y="67.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in your trust store</text>
+  <rect x="122" y="104" width="156" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="121.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Intermediate CA</text>
+  <text x="200.0" y="137.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">signed by the root</text>
+  <rect x="122" y="174" width="156" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="191.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">example.com</text>
+  <text x="200.0" y="207.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the site's certificate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="162.0,74.0 162.0,97.0"/>
+  <path d="M162.0,104.0L158.0,97.0L166.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="154" y="93" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">signs</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="238.0,104.0 238.0,81.0"/>
+  <path d="M238.0,74.0L242.0,81.0L234.0,81.0Z" fill="var(--accent)"/>
+  <text x="246" y="93" text-anchor="start" font-size="11.5" fill="var(--accent)">check the signature</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="162.0,144.0 162.0,167.0"/>
+  <path d="M162.0,174.0L158.0,167.0L166.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="154" y="163" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">signs</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="238.0,174.0 238.0,151.0"/>
+  <path d="M238.0,144.0L242.0,151.0L234.0,151.0Z" fill="var(--accent)"/>
+  <text x="246" y="163" text-anchor="start" font-size="11.5" fill="var(--accent)">check the signature</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The browser also checks: not expired, not revoked,</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and the hostname matches.</text>
+</svg>
+```
+
 Your browser ships with a list of trusted **root CAs**. When it receives `example.com`'s leaf certificate, it verifies the leaf was signed by an intermediate, the intermediate by a root, and that root is in its trust store — a **chain of trust** anchored at a root it already trusts. Each link is verified by checking the signature with the issuer's public key.
 
-Validation also checks: the cert isn't **expired**, it hasn't been **revoked** (CRL / OCSP / OCSP stapling), and the **hostname matches** (SNI/SAN). The whole model's weakness is CA compromise or mis-issuance — if any trusted CA is tricked into issuing a cert for your domain, the padlock lies. Mitigations include **Certificate Transparency** logs (public append-only logs of issued certs so you can detect rogue issuance) and, historically, cert pinning. Let's Encrypt automated this whole flow and drove HTTPS to near-ubiquity.
+Validation also checks: the cert isn't **expired**, it hasn't been **revoked** (CRL / OCSP / OCSP stapling), and the **hostname matches** (SAN). The whole model's weakness is CA compromise or mis-issuance — if any trusted CA is tricked into issuing a cert for your domain, the padlock lies. Mitigations include **Certificate Transparency** logs (public append-only logs of issued certs so you can detect rogue issuance) and, historically, cert pinning. Let's Encrypt automated this whole flow and drove HTTPS to near-ubiquity.
 
 ### Q12. Why should you "never roll your own crypto"?
 
@@ -640,6 +1109,39 @@ The canonical pattern is **hybrid encryption / envelope encryption**: generate a
 ### Q15. What is a man-in-the-middle attack and how does TLS prevent it?
 
 A **man-in-the-middle (MITM)** attacker sits between two parties, relaying (and possibly modifying) messages while each side believes it's talking directly to the other. Against unauthenticated key exchange, MITM is devastating: the attacker does a separate key exchange with each side, decrypting, reading, and re-encrypting everything in the middle — both sides see a "secure" connection to the attacker.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Without authentication an attacker shares a key with each side; with TLS the certificate check fails" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Man in the middle, and what stops it</text>
+  <text x="8" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Key exchange with no authentication</text>
+  <rect x="8" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <rect x="155" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Attacker</text>
+  <rect x="302" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.0,67.0 148.0,67.0"/>
+  <path d="M155.0,67.0L148.0,71.0L148.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M98.0,67.0L105.0,63.0L105.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,67.0 295.0,67.0"/>
+  <path d="M302.0,67.0L295.0,71.0L295.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M245.0,67.0L252.0,63.0L252.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="126" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">key 1</text>
+  <text x="274" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">key 2</text>
+  <text x="200" y="101" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">decrypts, reads, re-encrypts; both sides think it is fine</text>
+  <text x="8" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">TLS: the client checks the certificate</text>
+  <rect x="302" y="148" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Attacker</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="302.0,163.0 105.0,163.0"/>
+  <path d="M98.0,163.0L105.0,159.0L105.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">certificate for attacker.com</text>
+  <rect x="8" y="148" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="53.0" y="167.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <text x="200" y="197" text-anchor="middle" font-size="11.5" fill="var(--accent)">I asked for example.com: validation fails</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No trusted CA should sign example.com for the attacker.</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Encryption alone does not say who is at the other end.</text>
+</svg>
+```
 
 Encryption alone doesn't stop this: plain Diffie-Hellman gives you a private channel but you don't know *who's on the other end*. The missing ingredient is **authentication**.
 
@@ -747,7 +1249,7 @@ This is where the crypto primitives meet the rest of the primer. Password hashin
 
 ### Q1. How do you securely store user passwords?
 
-Use a **slow, salted, memory-hard password hashing function** — **Argon2id** (current best), **bcrypt**, or **scrypt** — never a fast general-purpose hash.
+Use a **slow, salted, ideally memory-hard password hashing function** — **Argon2id** (current best), **bcrypt**, or **scrypt** — never a fast general-purpose hash.
 
 ```javascript
 // ❌ WRONG — fast hash, crackable at billions/sec on a GPU
@@ -796,6 +1298,33 @@ Both add extra input to a password before hashing, but they defend against diffe
 | Stored where? | Alongside the hash in the DB | *Separately* — KMS, HSM, app config, not the DB |
 | Defends against | Rainbow tables; identical passwords hashing alike | An attacker who steals *only* the DB |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 234" role="img" aria-label="The database holds a salt and hash per user; the pepper is one secret kept in a separate store" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Salt sits with the hash, the pepper does not</text>
+  <rect x="10" y="34" width="234" height="124" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="127" y="52" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Password database</text>
+  <text x="20" y="82" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">alice</text>
+  <rect x="62" y="64" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="82.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">salt 1</text>
+  <rect x="152" y="64" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="193.0" y="82.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash 1</text>
+  <text x="20" y="124" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">bob</text>
+  <rect x="62" y="106" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">salt 2</text>
+  <rect x="152" y="106" width="82" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="193.0" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash 2</text>
+  <rect x="272" y="34" width="118" height="124" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331" y="52" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">KMS or HSM</text>
+  <rect x="284" y="84" width="94" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="331.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pepper</text>
+  <text x="331" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one secret value</text>
+  <text x="127" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stolen by SQL injection</text>
+  <text x="331" y="176" text-anchor="middle" font-size="11.5" fill="var(--accent)">still missing</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Unique salts: the same password gives different hashes.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without the pepper, a stolen table cannot be cracked.</text>
+</svg>
+```
+
 **Salt** is a random, unique-per-password value stored right next to the hash. It ensures two users with the same password get different hashes (defeating rainbow-table precomputation and hiding password reuse). Salt being public is fine — its job isn't secrecy, it's uniqueness. Modern KDFs (bcrypt/Argon2) generate and embed the salt automatically.
 
 **Pepper** is a single secret value applied to all passwords (often as an HMAC key or an extra input), but crucially stored *outside* the database — in a secrets manager, KMS, or HSM. The point: if an attacker exfiltrates the password table via SQL injection but *doesn't* also compromise the app's secret store, they can't crack anything because they're missing the pepper. It's a defense-in-depth layer on top of the KDF, not a replacement for it. The common mistake is storing the pepper in the same database (useless) or treating salt as if it needed to be secret (it doesn't).
@@ -803,6 +1332,31 @@ Both add extra input to a password before hashing, but they defend against diffe
 ### Q4. What is a work factor and why must it be tunable?
 
 A **work factor** (also cost factor / cost parameters) controls how *expensive* each password hash is to compute — bcrypt's `cost` (rounds, exponential: cost 12 = 2^12 iterations), scrypt's CPU/memory parameters, or Argon2's time, memory, and parallelism settings.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Iterations per hash for bcrypt cost 10 to 14, doubling each time" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bcrypt: each step of cost doubles the work</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,206.0 372.0,206.0"/>
+  <rect x="54" y="196.6" width="46" height="9.4" fill="currentColor" fill-opacity="0.3"/>
+  <text x="77" y="190.6" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1,024</text>
+  <text x="77" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cost 10</text>
+  <rect x="118" y="187.2" width="46" height="18.8" fill="currentColor" fill-opacity="0.3"/>
+  <text x="141" y="181.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2,048</text>
+  <text x="141" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cost 11</text>
+  <rect x="182" y="168.5" width="46" height="37.5" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="205" y="162.5" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">4,096</text>
+  <text x="205" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cost 12</text>
+  <rect x="246" y="131.0" width="46" height="75.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="269" y="125.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">8,192</text>
+  <text x="269" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cost 13</text>
+  <rect x="310" y="56.0" width="46" height="150.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="333" y="50.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">16,384</text>
+  <text x="333" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cost 14</text>
+  <text x="54" y="52" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">iterations per hash</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cost 12 = 2^12 iterations. Every guess pays the same price.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Raise it as hardware gets faster: aim for 250–500ms.</text>
+</svg>
+```
 
 It must be **tunable** because of Moore's law: hardware keeps getting faster, so a work factor that took 250ms in 2015 might take 5ms today, making offline cracking far cheaper. A tunable cost lets you *raise* the difficulty over time to keep each hash expensive for attackers, holding the line as GPUs/ASICs improve — without changing algorithms.
 
@@ -855,6 +1409,46 @@ The unifying principle: keys should live in something *purpose-built to protect 
 **Why rotate:** every key has a limited safe lifetime. Rotation bounds the damage of an undetected compromise (a leaked key only decrypts data from its active window), limits the amount of ciphertext under any single key (reducing cryptanalysis and nonce-exhaustion risk), and satisfies compliance requirements (PCI-DSS, etc.). If you *never* rotate, a single key compromise — possibly years ago and undetected — exposes *everything*.
 
 **How, without re-encrypting the world:** this is exactly where **envelope encryption** pays off.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="A new master key version rewraps the small data keys while the bulk ciphertext stays as it is" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rotating the master key: rewrap, not re-encrypt</text>
+  <rect x="10" y="34" width="96" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">KEK v1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,49.0 143.0,49.0"/>
+  <path d="M150.0,49.0L143.0,53.0L143.0,45.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="150" y="34" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">KEK v2</text>
+  <text x="258" y="53" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">new version, in KMS</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,64.0 200.0,78.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,78.0 330.0,78.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,78.0 70.0,95.0"/>
+  <path d="M70.0,102.0L66.0,95.0L74.0,95.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,78.0 200.0,95.0"/>
+  <path d="M200.0,102.0L196.0,95.0L204.0,95.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="330.0,78.0 330.0,95.0"/>
+  <path d="M330.0,102.0L326.0,95.0L334.0,95.0Z" fill="var(--accent)"/>
+  <rect x="25" y="102" width="90" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="70.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DEK 1</text>
+  <rect x="12" y="156" width="116" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ciphertext</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="70.0,128.0 70.0,156.0"/>
+  <rect x="155" y="102" width="90" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DEK 2</text>
+  <rect x="142" y="156" width="116" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ciphertext</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,128.0 200.0,156.0"/>
+  <rect x="285" y="102" width="90" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DEK 3</text>
+  <rect x="272" y="156" width="116" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ciphertext</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="330.0,128.0 330.0,156.0"/>
+  <text x="135" y="95" text-anchor="middle" font-size="11.5" fill="var(--accent)">rewrap</text>
+  <text x="200" y="224" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">bulk data: not touched</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The old version is kept to unwrap DEKs not yet rewrapped.</text>
+  <text x="200" y="265" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A leaked DEK is different: re-encrypt that object's data.</text>
+</svg>
+```
 
 - **Rotating the master key (KEK):** generate a new KEK version in the KMS, and re-encrypt only the **DEKs** (small) with it. The bulk ciphertext is untouched because it's still encrypted under its DEK. Cloud KMS can do this automatically on a schedule, keeping old key versions around to decrypt existing wrapped DEKs while new writes use the new version.
 - **Rotating a DEK:** decrypt the affected data with the old DEK and re-encrypt with a new one — needed on actual DEK compromise, done per-object so scope is small.
@@ -991,6 +1585,44 @@ The mental model: secrets have a lifecycle (issue → distribute → use → rot
 ### Q15. How would you design encryption-at-rest for a multi-tenant SaaS storing sensitive customer data?
 
 I'd build on **envelope encryption with a KMS**, and add per-tenant isolation:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A master key wraps a separate data key for each tenant; destroying one key erases one tenant" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One data key per tenant</text>
+  <rect x="130" y="32" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">KEK, inside KMS</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,62.0 200.0,76.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,76.0 330.0,76.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,76.0 70.0,89.0"/>
+  <path d="M70.0,96.0L66.0,89.0L74.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,76.0 200.0,89.0"/>
+  <path d="M200.0,96.0L196.0,89.0L204.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,76.0 330.0,89.0"/>
+  <path d="M330.0,96.0L326.0,89.0L334.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="96" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DEK A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,124.0 70.0,149.0"/>
+  <path d="M70.0,156.0L66.0,149.0L74.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="156" width="112" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="177.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Tenant A data</text>
+  <rect x="144" y="96" width="112" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="200.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DEK B</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="200.0,124.0 200.0,149.0"/>
+  <path d="M200.0,156.0L196.0,149.0L204.0,149.0Z" fill="var(--accent)"/>
+  <rect x="144" y="156" width="112" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="177.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Tenant B data</text>
+  <rect x="274" y="96" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="114.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DEK C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,124.0 330.0,149.0"/>
+  <path d="M330.0,156.0L326.0,149.0L334.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="156" width="112" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="177.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Tenant C data</text>
+  <text x="208" y="144" text-anchor="start" font-size="11.5" fill="var(--accent)">destroyed</text>
+  <text x="200" y="207" text-anchor="middle" font-size="11.5" fill="var(--accent)">unreadable for good</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Destroy one DEK and that tenant is cryptographically deleted.</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A leaked DEK exposes one tenant, not all of them.</text>
+</svg>
+```
 
 - **Master key (KEK) in KMS/HSM** — never leaves the KMS; access gated by IAM; rotated on a schedule with old versions retained to unwrap existing DEKs.
 - **Per-tenant (or per-object) DEKs** — each tenant's data is encrypted with its own DEK, and that DEK is wrapped by the KEK and stored alongside the data. This **bounds blast radius**: a leaked DEK exposes one tenant, not the whole fleet, and lets you **cryptographically delete** a tenant by destroying their DEK (useful for GDPR erasure and offboarding).
@@ -1154,6 +1786,49 @@ code = HOTP(secret, floor(current_unix_time / 30))
      = truncate( HMAC-SHA1(secret, T) ) mod 10^6
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="The app and the server each combine the shared secret with the current 30 second window" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TOTP: both sides compute the same code</text>
+  <text x="89" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Authenticator app</text>
+  <rect x="14" y="48" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">secret</text>
+  <rect x="94" y="48" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">time / 30</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="49.0,76.0 49.0,97.0"/>
+  <path d="M49.0,104.0L45.0,97.0L53.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="129.0,76.0 129.0,97.0"/>
+  <path d="M129.0,104.0L125.0,97.0L133.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="104" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="122.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HMAC-SHA1, truncate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,132.0 89.0,153.0"/>
+  <path d="M89.0,160.0L85.0,153.0L93.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="160" width="150" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="89.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6-digit code</text>
+  <text x="311" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server</text>
+  <rect x="236" y="48" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="271.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">secret</text>
+  <rect x="316" y="48" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">time / 30</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="271.0,76.0 271.0,97.0"/>
+  <path d="M271.0,104.0L267.0,97.0L275.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="351.0,76.0 351.0,97.0"/>
+  <path d="M351.0,104.0L347.0,97.0L355.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="104" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="122.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HMAC-SHA1, truncate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,132.0 311.0,153.0"/>
+  <path d="M311.0,160.0L307.0,153.0L315.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="236" y="160" width="150" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="311.0" y="178.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6-digit code</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="164.0,174.0 229.0,174.0"/>
+  <path d="M236.0,174.0L229.0,178.0L229.0,170.0Z" fill="var(--accent)"/>
+  <text x="200" y="167" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">typed in</text>
+  <text x="311" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">equal? ±1 window</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The server needs the secret itself, so it is stored</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">encrypted, not hashed. A live phishing proxy can</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">still relay the code.</text>
+</svg>
+```
+
 At enrollment the server generates a random **shared secret** and shows it as a QR code (an `otpauth://` URI); the authenticator app stores it. Both sides then independently compute the same 6-digit code from `secret + time`, no network round-trip. The server accepts codes from the current window ±1 to tolerate clock skew.
 
 Security notes:
@@ -1171,6 +1846,39 @@ Login challenge-response:
   Server → random challenge
   Device → signs (challenge + origin) with private key   [user gesture: biometric/PIN]
   Server → verifies signature against stored public key
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="A signature made on a phishing site carries the wrong origin, so the real server rejects it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">WebAuthn: the signature names the site</text>
+  <text x="8" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Real site</text>
+  <rect x="8" y="52" width="130" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73.0" y="76.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">alice.acme.com</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="138.0,72.0 153.0,72.0"/>
+  <path d="M160.0,72.0L153.0,76.0L153.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="160" y="52" width="112" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="216" y="69" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">device signs</text>
+  <text x="216" y="84" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">challenge + origin</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="272.0,72.0 287.0,72.0"/>
+  <path d="M294.0,72.0L287.0,76.0L287.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="294" y="52" width="98" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="343.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Accepted</text>
+  <text x="8" y="130" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Phishing site</text>
+  <rect x="8" y="138" width="130" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73.0" y="162.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">alice-acme.evil.com</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="138.0,158.0 153.0,158.0"/>
+  <path d="M160.0,158.0L153.0,162.0L153.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="160" y="138" width="112" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="216" y="155" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">device signs</text>
+  <text x="216" y="170" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">challenge + origin</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="272.0,158.0 287.0,158.0"/>
+  <path d="M294.0,158.0L287.0,162.0L287.0,154.0Z" fill="var(--accent)"/>
+  <rect x="294" y="138" width="98" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="343.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rejected</text>
+  <text x="343" y="194" text-anchor="middle" font-size="11.5" fill="var(--accent)">wrong origin</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The private key is never sent,</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and the server stores only the public key.</text>
+</svg>
 ```
 
 Why it's **phishing-resistant** — the two properties that matter:
@@ -1204,11 +1912,131 @@ Victim logs in → server keeps ABC, now authenticated
 Attacker uses ABC → is logged in as victim
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="If the session ID survives login the attacker's known ID becomes a logged-in session; regenerating it breaks the link" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Session fixation: keep the ID or replace it</text>
+  <text x="65" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Before login</text>
+  <text x="335" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">After login</text>
+  <rect x="8" y="70" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="89.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">session ABC</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,85.0 271.0,85.0"/>
+  <path d="M278.0,85.0L271.0,89.0L271.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="78" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ID kept</text>
+  <text x="200" y="101" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">victim logs in</text>
+  <rect x="278" y="70" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="89.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">session ABC</text>
+  <text x="200" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The attacker planted ABC, so the attacker is logged in too.</text>
+  <rect x="8" y="156" width="114" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="175.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">session ABC</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="122.0,171.0 271.0,171.0"/>
+  <path d="M278.0,171.0L271.0,175.0L271.0,167.0Z" fill="var(--accent)"/>
+  <text x="200" y="164" text-anchor="middle" font-size="11.5" fill="var(--accent)">ID regenerated</text>
+  <text x="200" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">victim logs in</text>
+  <rect x="278" y="156" width="114" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="335.0" y="175.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new ID</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The attacker still knows only ABC, which is discarded.</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Regenerate the ID on any privilege elevation.</text>
+</svg>
+```
+
 **Fix: regenerate the session ID on any privilege elevation**, above all immediately after successful authentication. The pre-login ID the attacker knew is discarded; the post-login session gets a fresh, unknown ID. One line in most frameworks (`session.regenerate()` / `request.changeSessionId()`). Also don't accept session IDs from URL parameters, and set `HttpOnly`/`Secure`/`SameSite`.
 
 ### Q8. What is credential stuffing, and how is it different from brute force? How do you defend?
 
 **Brute force** = trying many passwords against *one* account. **Password spraying** = a few common passwords against *many* accounts (to stay under per-account lockout). **Credential stuffing** = replaying *real* username/password pairs leaked from *other* sites' breaches, betting on password reuse — and it's alarmingly effective because people reuse passwords.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Grids of accounts against passwords: brute force fills a row, spraying fills a column, stuffing tries one pair per account" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three ways to guess a login</text>
+  <text x="69" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Brute force</text>
+  <rect x="24" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="42" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="60" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="78" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="96" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="24" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="42" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="60" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="78" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="96" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="24" y="92" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="42" y="92" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="60" y="92" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="78" y="92" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="96" y="92" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="24" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="42" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="60" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="78" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="96" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="24" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="42" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="60" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="78" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="96" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">many passwords,</text>
+  <text x="69" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one account</text>
+  <text x="200" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Spraying</text>
+  <rect x="155" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="173" y="56" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="191" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="209" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="227" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="155" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="173" y="74" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="191" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="209" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="227" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="155" y="92" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="173" y="92" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="191" y="92" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="209" y="92" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="227" y="92" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="155" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="173" y="110" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="191" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="209" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="227" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="155" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="173" y="128" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="191" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="209" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="227" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a common password,</text>
+  <text x="200" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">many accounts</text>
+  <text x="331" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stuffing</text>
+  <rect x="286" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="304" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="322" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="340" y="56" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="358" y="56" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="286" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="304" y="74" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="322" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="340" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="358" y="74" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="286" y="92" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="304" y="92" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="322" y="92" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="340" y="92" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="358" y="92" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="286" y="110" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="304" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="322" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="340" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="358" y="110" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="286" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="304" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="322" y="128" width="18" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="340" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="358" y="128" width="18" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one leaked pair</text>
+  <text x="331" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">per account</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each row is an account, each column a password.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Per-account lockout stops only the first.</text>
+  <text x="200" y="255" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With MFA, a correct password alone is not enough.</text>
+</svg>
+```
 
 The distinction matters because the defenses differ. Per-account lockout stops brute force but *not* stuffing (each stolen pair is one attempt against one account) or spraying (spread across accounts). Defenses, layered:
 
@@ -1295,6 +2123,36 @@ Implementation notes: use a **token-bucket or sliding-window** counter in a shar
 ### Q15. What's the risk of storing the "remember me" token, and how do you do it safely?
 
 "Remember me" creates a **long-lived persistent credential** — often 30+ days — which is a fat target: steal it and you have a durable login bypassing the whole auth flow, including MFA if you're not careful.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="The selector finds the database row; the validator is hashed and compared with the stored hash" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Remember me: selector and validator</text>
+  <text x="8" y="53" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Cookie</text>
+  <rect x="70" y="34" width="130" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">selector</text>
+  <rect x="230" y="34" width="140" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="53.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">validator (secret)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="135.0,64.0 135.0,155.0"/>
+  <path d="M135.0,162.0L131.0,155.0L139.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="127" y="116" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">finds the row</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,64.0 300.0,87.0"/>
+  <path d="M300.0,94.0L296.0,87.0L304.0,87.0Z" fill="var(--accent)"/>
+  <rect x="260" y="94" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="112.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hash</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="300.0,129.0 300.0,155.0"/>
+  <path d="M300.0,162.0L296.0,155.0L304.0,155.0Z" fill="var(--accent)"/>
+  <path d="M300.0,122.0L304.0,129.0L296.0,129.0Z" fill="var(--accent)"/>
+  <text x="292" y="146" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">constant-time compare</text>
+  <text x="8" y="181" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">DB row</text>
+  <rect x="70" y="162" width="130" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="135.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">selector</text>
+  <rect x="230" y="162" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="181.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hashed validator</text>
+  <text x="200" y="219" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A leaked database holds no token that works.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rotate on each use: an old validator coming back means theft,</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so the whole series is invalidated.</text>
+</svg>
+```
 
 Do it safely:
 
@@ -1455,6 +2313,28 @@ Vertical:   user  ─────►  admin        (gain higher rights)
 Horizontal: userA ──►  userB's data     (same rights, other owner)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Vertical escalation goes from user up to admin; horizontal goes sideways to another user's data" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two directions of privilege escalation</text>
+  <rect x="20" y="36" width="120" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Admin rights</text>
+  <rect x="20" y="142" width="120" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">User A</text>
+  <rect x="270" y="142" width="120" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="162.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">User B's data</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,142.0 80.0,75.0"/>
+  <path d="M80.0,68.0L84.0,75.0L76.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="92" y="92" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Vertical: gain higher rights</text>
+  <text x="92" y="109" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Defence: check the role or permission</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.0,158.0 263.0,158.0"/>
+  <path d="M270.0,158.0L263.0,162.0L263.0,154.0Z" fill="var(--accent)"/>
+  <text x="205" y="151" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">Horizontal</text>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same rights, another owner. IDOR is the usual form.</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Defence: check who owns each object.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Horizontal slips through: the action itself looks legitimate.</text>
+</svg>
+```
+
 Both are Broken Access Control. Vertical is often caught because "admin" is an obvious boundary people test; horizontal slips through because every action is legitimate for *some* user — only the ownership scoping is wrong. Defenses: role/permission checks for vertical, and **per-object ownership checks** (resolve the object scoped to the current user) for horizontal.
 
 ### Q6. What is IDOR / BOLA? Show a vulnerable example and the fix.
@@ -1517,6 +2397,40 @@ Concretely: every endpoint independently verifies (a) the caller's *function-lev
 A **policy engine** externalizes authorization decisions out of scattered app code into a dedicated, declarative policy that a central engine evaluates. **Open Policy Agent (OPA)** is the common one, with policies written in **Rego**; others include Cedar (AWS) and OpenFGA/Zanzibar-style systems.
 
 The split is **PEP vs PDP**: your service is the **Policy Enforcement Point** (it asks and enforces the answer), OPA is the **Policy Decision Point** (it evaluates the policy and returns allow/deny). Your code says `is this allowed?`, passing the subject/action/resource/context; the engine answers.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The service enforces the answer; the policy engine evaluates the policy and returns allow or deny" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Policy engine: one asks, one decides</text>
+  <rect x="8" y="45" width="76" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="46.0" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Request</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,60.0 117.0,60.0"/>
+  <path d="M124.0,60.0L117.0,64.0L117.0,56.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="124" y="38" width="130" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="189.0" y="57.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your service</text>
+  <text x="189.0" y="73.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">enforces (PEP)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,60.0 299.0,60.0"/>
+  <path d="M306.0,60.0L299.0,64.0L299.0,56.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="280" y="53" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">if allow</text>
+  <rect x="306" y="45" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="64.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Resource</text>
+  <rect x="124" y="150" width="130" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="189.0" y="169.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">OPA</text>
+  <text x="189.0" y="185.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">decides (PDP)</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="160.0,82.0 160.0,143.0"/>
+  <path d="M160.0,150.0L156.0,143.0L164.0,143.0Z" fill="var(--accent)"/>
+  <text x="152" y="112" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">subject, action,</text>
+  <text x="152" y="128" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">resource, context</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="218.0,150.0 218.0,89.0"/>
+  <path d="M218.0,82.0L222.0,89.0L214.0,89.0Z" fill="var(--accent)"/>
+  <text x="226" y="120" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">allow or deny</text>
+  <rect x="296" y="157" width="96" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="176.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rego policy</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,172.0 261.0,172.0"/>
+  <path d="M254.0,172.0L261.0,168.0L261.0,176.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Policy changes ship without shipping app code.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The cost: a network hop or a sidecar to run.</text>
+</svg>
+```
 
 Use one when:
 
@@ -1699,6 +2613,31 @@ Classic authentication bypass — the app builds a login query by string concate
 SELECT * FROM users WHERE user = 'alice' --' AND pass = '...'
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="The input's quote closes the string and the comment marker removes the password check" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How a quote turns data into SQL</text>
+  <text x="8" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">What the app glues together</text>
+  <rect x="8" y="50" width="114" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="68.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">WHERE user = '</text>
+  <rect x="122" y="50" width="84" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="164.0" y="68.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">alice' --</text>
+  <rect x="206" y="50" width="150" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="281.0" y="68.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">' AND pass = '...'</text>
+  <text x="65" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">template</text>
+  <text x="164" y="95" text-anchor="middle" font-size="11.5" fill="var(--accent)">user input</text>
+  <text x="281" y="95" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">template</text>
+  <text x="8" y="130" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">What the database reads</text>
+  <rect x="8" y="138" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="88.0" y="156.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">WHERE user = 'alice'</text>
+  <rect x="168" y="138" width="160" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="248.0" y="156.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">--' AND pass = '...'</text>
+  <text x="88" y="183" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the whole condition</text>
+  <text x="248" y="183" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a comment, ignored</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The password check is gone: logged in as alice.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The value crossed over and became code.</text>
+</svg>
+```
+
 The injected `'` closes the string early and `--` comments out the rest — the password check vanishes, and the attacker logs in as `alice`. Other payloads use `UNION SELECT` to exfiltrate data from other tables, `; DROP TABLE` to destroy data, or **blind** techniques (boolean/time-based) to extract data one bit at a time when there's no direct output.
 
 The essence: user data crossed the boundary from *value* into *code*. The fix (next question) removes that boundary crossing entirely.
@@ -1776,6 +2715,37 @@ subprocess.run(["cat", filename])          # shell=False (default)
 subprocess.run(["convert", filename, "out.png"])
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A shell splits one string into two commands; an argument array passes the same input as one odd filename" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shell string or argument array</text>
+  <text x="8" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One string, handed to a shell</text>
+  <rect x="8" y="50" width="206" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="111.0" y="68.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">cat x.txt; second command</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="214.0,58.0 243.0,58.0"/>
+  <path d="M250.0,58.0L243.0,62.0L243.0,54.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="214.0,70.0 232.0,70.0 232.0,98.0 243.0,98.0"/>
+  <path d="M250.0,98.0L243.0,102.0L243.0,94.0Z" fill="var(--accent)"/>
+  <rect x="250" y="44" width="142" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="321.0" y="62.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">cat x.txt</text>
+  <rect x="250" y="84" width="142" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="102.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">second command</text>
+  <text x="14" y="102" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the shell splits at the ;</text>
+  <text x="8" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">An array, with no shell</text>
+  <rect x="8" y="154" width="50" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="33.0" y="172.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">cat</text>
+  <rect x="66" y="154" width="184" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="158.0" y="172.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">x.txt; second command</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,168.0 275.0,168.0"/>
+  <path d="M282.0,168.0L275.0,172.0L275.0,164.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="282" y="154" width="110" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="337.0" y="172.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one odd filename</text>
+  <text x="33" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">program</text>
+  <text x="158" y="199" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one argument</text>
+  <text x="200" y="230" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With no shell, nothing reads the ; as syntax.</text>
+  <text x="200" y="247" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">It is the same idea as binding a SQL parameter.</text>
+</svg>
+```
+
 The fix mirrors SQL parameterization: **don't build a command string for a shell — pass the program and its arguments as a separate array (`execve`-style), with no shell involved.** Then the filename is exactly one argument, and `; rm -rf` inside it is just a weird filename, not extra commands.
 
 Additional layers: avoid invoking the shell at all where a native library call works (read the file in-process instead of `cat`); if you *must* pass to a shell, allowlist-validate the input; and run with least privilege so even a successful injection is contained.
@@ -1807,7 +2777,7 @@ Both are the same code-vs-data bug in different query languages:
 
 - **LDAP injection** — user input concatenated into an LDAP **search filter**. Filters use parentheses and operators: `(&(user=alice)(pass=secret))`. Injecting `*` or extra filter clauses can bypass authentication or widen a search. Example: a username of `*)(uid=*))(|(uid=*` can turn a targeted lookup into "match everything," bypassing the intended constraint.
 
-- **XPath injection** — user input concatenated into an **XPath** expression that queries an XML document (e.g. an XML-based user store). Injecting `' or '1'='1` into `//user[name='INPUT' and pass='...']` makes the predicate always true — the XML analog of SQL auth bypass.
+- **XPath injection** — user input concatenated into an **XPath** expression that queries an XML document (e.g. an XML-based user store). Injecting `' or '1'='1` into both inputs of `//user[name='INPUT' and pass='INPUT']` makes the predicate always true — the XML analog of SQL auth bypass.
 
 Prevention is the same family of fix as SQLi:
 
@@ -1854,6 +2824,24 @@ Two flavors:
 - **Boolean-based** — the attacker injects a condition and watches whether the page renders differently for true vs false (e.g. "valid" vs "not found"), reading each bit of data from the difference. `... AND SUBSTRING(password,1,1)='a'` → page A means yes.
 - **Time-based** — when there's *no* visible difference at all, the attacker injects a conditional delay (`IF(condition, SLEEP(5), 0)`) and infers the answer from the response *time*.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Two requests return the same page, but one takes five seconds longer, which answers a yes or no question" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Blind injection: the delay is the answer</text>
+  <rect x="60" y="32" width="280" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">IF(condition, SLEEP(5), 0)</text>
+  <text x="12" y="88" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">The page looks the same both times</text>
+  <text x="12" y="119" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">condition true</text>
+  <rect x="116" y="102" width="200" height="24" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="324" y="119" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">5 s later</text>
+  <text x="12" y="155" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">condition false</text>
+  <rect x="116" y="138" width="6" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <text x="130" y="155" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">at once</text>
+  <text x="200" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each request gives one bit, and tools automate the rest.</text>
+  <text x="200" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Hiding errors and results does not fix it.</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Parameterized queries do.</text>
+</svg>
+```
+
 It matters because "we don't show SQL errors / query results" is **not** a defense — attackers automate blind extraction (tools walk the whole database bit-by-bit) and it's slow but reliable. Suppressing error messages is good hygiene (don't leak schema/DB type) but does *nothing* to fix the underlying injection. The only real fix remains **parameterized queries**; blind SQLi is just proof that hiding output doesn't remove the vulnerability.
 
 ### Q12. You need to sort by a user-selected column — but you can't parameterize a column name. What do you do?
@@ -1861,6 +2849,43 @@ It matters because "we don't show SQL errors / query results" is **not** a defen
 Correct — **bound parameters can only fill *value* slots, not identifiers** (table names, column names, `ASC`/`DESC`, keywords). So `ORDER BY ?` doesn't work, and the tempting fallback — concatenating the user's column name — is exactly how injection sneaks back in.
 
 The fix is an **allowlist / mapping**: never pass the user's string into the query, only use it to *select* from a fixed set of known-safe identifiers you control.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="The user's sort value is only a key into a fixed map, and unknown values fall back to name" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sorting by a user's choice: look it up</text>
+  <text x="70" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">User sends</text>
+  <text x="200" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your map</text>
+  <text x="330" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ORDER BY gets</text>
+  <rect x="152" y="50" width="96" height="146" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="14" y="56" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,70.0 267.0,70.0"/>
+  <path d="M274.0,70.0L267.0,74.0L267.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="56" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="74.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name</text>
+  <rect x="14" y="91" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,105.0 267.0,105.0"/>
+  <path d="M274.0,105.0L267.0,109.0L267.0,101.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="91" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">price</text>
+  <rect x="14" y="126" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="144.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">date</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,140.0 267.0,140.0"/>
+  <path d="M274.0,140.0L267.0,144.0L267.0,136.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="126" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="144.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">created_at</text>
+  <rect x="14" y="161" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="70.0" y="179.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">anything else</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="126.0,175.0 267.0,175.0"/>
+  <path d="M274.0,175.0L267.0,179.0L267.0,171.0Z" fill="var(--accent)"/>
+  <rect x="274" y="161" width="112" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.0" y="179.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name</text>
+  <text x="330" y="209" text-anchor="middle" font-size="11.5" fill="var(--accent)">safe default</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Placeholders bind values only, never column names.</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The user's text itself never enters the SQL.</text>
+</svg>
+```
 
 ```javascript
 // ❌ Vulnerable: user string concatenated as an identifier
@@ -2012,6 +3037,48 @@ The mental one-liner: **XSS is remote code execution in your users' browsers.**
 | Blast radius | Everyone who views it | Whoever follows the lure | Whoever follows the lure |
 | Example sink | Rendered comment body | Search term echoed on results page | `el.innerHTML = location.hash` |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="Stored goes through the database to every viewer, reflected echoes to one victim, DOM-based runs often without the server seeing it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three routes for an XSS payload</text>
+  <text x="65" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Payload</text>
+  <text x="200" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server</text>
+  <text x="335" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Who is hit</text>
+  <text x="8" y="61" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Stored</text>
+  <rect x="8" y="66" width="114" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="84.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a comment</text>
+  <rect x="143" y="66" width="114" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="84.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">saved in the DB</text>
+  <rect x="278" y="66" width="114" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="335.0" y="84.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">every viewer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,80.0 136.0,80.0"/>
+  <path d="M143.0,80.0L136.0,84.0L136.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="257.0,80.0 271.0,80.0"/>
+  <path d="M278.0,80.0L271.0,84.0L271.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="8" y="125" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Reflected</text>
+  <rect x="8" y="130" width="114" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="148.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a crafted link</text>
+  <rect x="143" y="130" width="114" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="148.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">echoed back</text>
+  <rect x="278" y="130" width="114" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="148.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">who clicks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,144.0 136.0,144.0"/>
+  <path d="M143.0,144.0L136.0,148.0L136.0,140.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="257.0,144.0 271.0,144.0"/>
+  <path d="M278.0,144.0L271.0,148.0L271.0,140.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="8" y="189" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">DOM-based</text>
+  <rect x="8" y="194" width="114" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="65.0" y="212.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">link with #...</text>
+  <rect x="143" y="194" width="114" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="212.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">often sees none</text>
+  <rect x="278" y="194" width="114" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="335.0" y="212.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">who clicks</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="65.0,222.0 65.0,236.0 335.0,236.0 335.0,229.0"/>
+  <path d="M335.0,222.0L339.0,229.0L331.0,229.0Z" fill="var(--accent)"/>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="var(--accent)">page JavaScript copies it into innerHTML</text>
+  <text x="200" y="271" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stored is the worst: it hits everyone who views the page.</text>
+</svg>
+```
+
 **Stored** is the worst — self-propagating, hits every viewer (classic "worm" like the old MySpace Samy). **Reflected** needs social engineering to deliver the link. **DOM-based** is sneaky because the vulnerable code is entirely client-side; a server-side WAF or template escaper never sees it — the flaw is JS writing an untrusted **source** to a dangerous **sink**.
 
 ### Q3. What is the primary defence against XSS, and why is input validation not it?
@@ -2076,6 +3143,38 @@ Content-Security-Policy: default-src 'self';
   base-uri 'none'
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="The browser runs the inline script carrying this response's nonce and blocks two injected ones" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CSP: inline scripts need the nonce</text>
+  <rect x="60" y="32" width="280" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">script-src 'self' 'nonce-r4nd0m'</text>
+  <rect x="8" y="74" width="168" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="91.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">&lt;script nonce="r4nd0m"&gt;</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="176.0,87.0 293.0,87.0"/>
+  <path d="M300.0,87.0L293.0,91.0L293.0,83.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="12" y="113" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">your script</text>
+  <rect x="300" y="74" width="92" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="91.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">runs</text>
+  <rect x="8" y="118" width="168" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="135.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">&lt;script&gt;...&lt;/script&gt;</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="176.0,131.0 293.0,131.0"/>
+  <path d="M300.0,131.0L293.0,135.0L293.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="12" y="157" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">injected, no nonce</text>
+  <rect x="300" y="118" width="92" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="346.0" y="135.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">blocked</text>
+  <rect x="8" y="162" width="168" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="92.0" y="179.0" text-anchor="middle" font-size="11" font-family="ui-monospace,Menlo,monospace" xml:space="preserve" fill="currentColor">&lt;img onerror=...&gt;</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="176.0,175.0 293.0,175.0"/>
+  <path d="M300.0,175.0L293.0,179.0L293.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="12" y="201" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">injected, inline handler</text>
+  <rect x="300" y="162" width="92" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="346.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">blocked</text>
+  <text x="238" y="80" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">browser checks</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The nonce is new in every response.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A second wall, not the fix: still encode the output.</text>
+</svg>
+```
+
 Key wins: with a strict `script-src` you disallow inline scripts (so `<img onerror=…>` and `<script>…</script>` injections don't run) and only allow scripts carrying the per-response **nonce** or a **hash**. `object-src 'none'` and `base-uri 'none'` close common bypasses.
 
 Caveats: CSP is **defence-in-depth, not a primary fix** — you still encode output. Avoid `'unsafe-inline'` and `'unsafe-eval'` (they neuter the policy). Prefer **nonce-based** or **hash-based** strict CSP over host allowlists, which are easy to bypass via open redirects or JSONP endpoints on allowed hosts. Roll it out with `Content-Security-Policy-Report-Only` and a report endpoint first.
@@ -2111,6 +3210,30 @@ Pair `HttpOnly` with `Secure` (HTTPS-only) and `SameSite`, and treat it as one l
 
 `localStorage` is readable by any JavaScript running on the page. If you ever have an XSS bug, the payload can do `localStorage.getItem('token')` and exfiltrate the token in one line — and unlike an `HttpOnly` cookie, there's no browser flag to hide it from script.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Script can read a token in localStorage and send it away, but cannot read an HttpOnly cookie" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What an XSS script can reach</text>
+  <rect x="8" y="86" width="100" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="110.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">XSS script</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="108.0,96.0 150.0,96.0 150.0,58.0 239.0,58.0"/>
+  <path d="M246.0,58.0L239.0,62.0L239.0,54.0Z" fill="var(--accent)"/>
+  <text x="200" y="50" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">reads it</text>
+  <rect x="246" y="36" width="146" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="319.0" y="55.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">localStorage</text>
+  <text x="319.0" y="71.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the token is stolen</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="108.0,116.0 150.0,116.0 150.0,154.0 215.0,154.0"/>
+  <path d="M222.0,154.0L215.0,158.0L215.0,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="222.0,144.0 222.0,164.0"/>
+  <text x="186" y="146" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">no access</text>
+  <rect x="246" y="132" width="146" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="319.0" y="151.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HttpOnly cookie</text>
+  <text x="319.0" y="167.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hidden from script</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The script can still act as the user while the page is open:</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the browser attaches the cookie to its requests.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cookies bring CSRF risk, so add SameSite and CSRF tokens.</text>
+</svg>
+```
+
 An `HttpOnly` cookie can't be read by JS at all, so an XSS attacker can *use* the session (by riding it) but can't *steal* the token to replay elsewhere or after the tab closes. The trade-off: cookies are automatically attached to requests, which introduces CSRF risk — handled with `SameSite` and anti-CSRF tokens.
 
 Rule of thumb: prefer `HttpOnly; Secure; SameSite` cookies for session tokens. If you must use bearer tokens in JS (some SPA/mobile flows), you're accepting that XSS = token theft, so your XSS defences (encoding + strict CSP) have to be that much tighter, and you lean on short token lifetimes plus refresh rotation.
@@ -2125,9 +3248,42 @@ SRI lets you pin a cryptographic hash on an external `<script>` or `<link>` so t
         crossorigin="anonymous"></script>
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="An unchanged CDN file matches the pinned hash and runs; a swapped file does not match and is blocked" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SRI: the browser checks the file's hash</text>
+  <rect x="90" y="32" width="220" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hash pinned in your page</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,77.0"/>
+  <path d="M200.0,84.0L196.0,77.0L204.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="8" y="84" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="63.0" y="103.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">original lib.js</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,99.0 135.0,99.0"/>
+  <path d="M142.0,99.0L135.0,103.0L135.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="142" y="84" width="116" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hash matches</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,99.0 283.0,99.0"/>
+  <path d="M290.0,99.0L283.0,103.0L283.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="290" y="84" width="102" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">runs</text>
+  <rect x="8" y="134" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="63.0" y="153.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">swapped lib.js</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,149.0 135.0,149.0"/>
+  <path d="M142.0,149.0L135.0,153.0L135.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="142" y="134" width="116" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">hash differs</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="258.0,149.0 283.0,149.0"/>
+  <path d="M290.0,149.0L283.0,153.0L283.0,145.0Z" fill="var(--accent)"/>
+  <rect x="290" y="134" width="102" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="341.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">blocked</text>
+  <text x="63" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">from the CDN</text>
+  <text x="200" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A breached CDN becomes a blocked file, not XSS on every page.</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Update the hash with each version bump.</text>
+</svg>
+```
+
 If an attacker breaches the CDN and swaps `lib.js` for a malicious version, the hash no longer matches and the browser blocks it. This closes a real supply-chain path: you trust your own origin's CSP, but third-party scripts run with full privileges in your page. SRI turns "any CDN compromise = XSS on every page" into "tampered asset = blocked."
 
-Limits: SRI works for static, versioned assets. It doesn't help for resources that legitimately change per request, and you must update the hash whenever you bump the dependency version. It complements CSP (`require-sri-for script` / careful `script-src`) rather than replacing it — this ties into the supply-chain security topic.
+Limits: SRI works for static, versioned assets. It doesn't help for resources that legitimately change per request, and you must update the hash whenever you bump the dependency version. It complements CSP (careful `script-src`) rather than replacing it — this ties into the supply-chain security topic.
 
 ### Q11. How does framework auto-escaping (React/Angular/Vue) prevent XSS, and where does it fail?
 
@@ -2164,6 +3320,32 @@ Common sources: `location.*`, `document.referrer`, `postMessage` data, `window.n
 Mutation XSS is an XSS that arises because the browser **re-parses and normalizes** HTML after it's inserted, turning a string that looked safe at sanitization time into a dangerous one.
 
 The mechanism: a sanitizer inspects an HTML string and deems it clean, but when that string is assigned to `innerHTML`, the browser's parser "fixes up" malformed or ambiguous markup — closing tags, re-interpreting content in certain contexts (`<svg>`, `<math>`, `<noscript>`, `<template>`, mis-nested tags) — and the mutated DOM contains an executable node that wasn't visible in the original string.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="A string passes the sanitizer, then the browser's parser rewrites it and an executable node appears" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mutation XSS: clean, then repaired into danger</text>
+  <rect x="80" y="32" width="240" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="47.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Untrusted HTML string</text>
+  <text x="200.0" y="63.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">malformed or ambiguous markup</text>
+  <rect x="80" y="80" width="240" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="95.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sanitizer</text>
+  <text x="200.0" y="111.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">deems it clean</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,68.0 200.0,73.0"/>
+  <path d="M200.0,80.0L196.0,73.0L204.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="80" y="128" width="240" height="36" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="143.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">innerHTML: parser fixes it up</text>
+  <text x="200.0" y="159.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">closes tags, re-reads content</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,116.0 200.0,121.0"/>
+  <path d="M200.0,128.0L196.0,121.0L204.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="80" y="176" width="240" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="191.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DOM</text>
+  <text x="200.0" y="207.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">now holds an executable node</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,164.0 200.0,169.0"/>
+  <path d="M200.0,176.0L196.0,169.0L204.0,169.0Z" fill="var(--accent)"/>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">What was checked is not what the browser ended up with.</text>
+  <text x="200" y="255" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">DOMPurify is hardened against the known cases.</text>
+</svg>
+```
 
 Defence: don't rely on naive or regex-based sanitizers. Use **DOMPurify**, which is specifically hardened against known mXSS vectors and parses in the same engine that will render. Keep it updated (new mXSS bypasses are found periodically), sanitize as close to the sink as possible, and prefer not inserting user HTML at all. This is the strongest argument against "I wrote my own HTML sanitizer" — mXSS is exactly the class of bug hand-rolled sanitizers miss.
 
@@ -2211,6 +3393,30 @@ They're different attacks, and XSS is strictly more powerful — importantly, **
 CSRF tricks a victim's browser into sending an authenticated request the user didn't intend, but the attacker is *blind* — same-origin policy stops them reading the response or any page content. That's why anti-CSRF tokens work: the attacker can't read the secret token to include it.
 
 XSS runs code *inside* your origin, so it can read the anti-CSRF token straight from the DOM/cookie and forge a perfectly valid request — including the response. So if you have XSS, your CSRF protection is void. That's also why "we have CSRF tokens" is no defence against XSS, and why fixing XSS is the higher priority.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="A CSRF page cannot read the token, while an XSS script in the origin reads it and forges a valid request" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CSRF is outside your origin, XSS is inside</text>
+  <rect x="180" y="34" width="212" height="158" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="286" y="52" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your origin</text>
+  <rect x="206" y="66" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="286.0" y="85.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">anti-CSRF token</text>
+  <rect x="206" y="144" width="160" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="286.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">XSS script</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="286.0,144.0 286.0,103.0"/>
+  <path d="M286.0,96.0L290.0,103.0L282.0,103.0Z" fill="var(--accent)"/>
+  <text x="294" y="124" text-anchor="start" font-size="11.5" fill="var(--accent)">reads it</text>
+  <rect x="8" y="66" width="116" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.0" y="85.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CSRF page</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="124.0,81.0 171.0,81.0"/>
+  <path d="M178.0,81.0L171.0,85.0L171.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="8" y="114" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">can send requests,</text>
+  <text x="8" y="130" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">but blind: it cannot</text>
+  <text x="8" y="146" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">read the token</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With XSS the forged request carries a valid token,</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so CSRF protection is void. Fix XSS first.</text>
+</svg>
+```
 
 | | CSRF | XSS |
 |---|---|---|
@@ -2307,6 +3513,41 @@ This links tightly to **XSS** (which defeats CSRF tokens), **session & token sec
 
 CSRF (Cross-Site Request Forgery) tricks a logged-in victim's browser into sending a **state-changing authenticated request** the user never intended. It exploits **ambient authority**: the browser automatically attaches your session cookie to any request to your site, even one triggered from a *different* site.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="A page on evil.com makes the victim's browser send a bank transfer with the session cookie attached" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CSRF: the browser is tricked into sending</text>
+  <rect x="2.0" y="28" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="45.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">evil.com</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="62.0,54.0 62.0,232.0"/>
+  <rect x="140.0" y="28" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="45.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Victim's browser</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,54.0 200.0,232.0"/>
+  <rect x="278.0" y="28" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="45.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Bank</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="338.0,54.0 338.0,202.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="338.0,226.0 338.0,232.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,80.0 327.0,80.0"/>
+  <path d="M334.0,80.0L327.0,84.0L327.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="269.0" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">logs in</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="334.0,106.0 211.0,106.0"/>
+  <path d="M204.0,106.0L211.0,102.0L211.0,110.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="269.0" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">session cookie</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="196.0,134.0 73.0,134.0"/>
+  <path d="M66.0,134.0L73.0,130.0L73.0,138.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="131.0" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">visits the page</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="66.0,160.0 189.0,160.0"/>
+  <path d="M196.0,160.0L189.0,164.0L189.0,156.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="131.0" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">form that submits</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="204.0,190.0 327.0,190.0"/>
+  <path d="M334.0,190.0L327.0,194.0L327.0,186.0Z" fill="var(--accent)"/>
+  <text x="269.0" y="184" text-anchor="middle" font-size="11.5" fill="var(--accent)">transfer + cookie</text>
+  <rect x="280" y="202" width="116" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="338.0" y="218.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runs as the victim</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The browser attaches the bank's cookie by itself.</text>
+  <text x="200" y="271" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The attacker never sees the response, and does not need to.</text>
+</svg>
+```
+
 The flow: the victim is logged into `bank.example.com`. They visit `evil.com`, which contains:
 
 ```html
@@ -2332,6 +3573,41 @@ The server issues an unpredictable, per-session (or per-request) secret token, e
 </form>
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 210" role="img" aria-label="A request from your page carries cookie and token and is accepted, one from evil.com has only the cookie and is rejected" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The token is the part a forger cannot add</text>
+  <rect x="10" y="38" width="104" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="62.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your page</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,58.0 129.0,58.0"/>
+  <path d="M136.0,58.0L129.0,62.0L129.0,54.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="136" y="38" width="144" height="40" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="142" y="46" width="60" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="172.0" y="62.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cookie</text>
+  <rect x="208" y="46" width="66" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="241.0" y="62.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">token</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="280.0,58.0 297.0,58.0"/>
+  <path d="M304.0,58.0L297.0,62.0L297.0,54.0Z" fill="var(--accent)"/>
+  <rect x="304" y="38" width="86" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="347.0" y="62.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">accepted</text>
+  <rect x="10" y="100" width="104" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">evil.com page</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,120.0 129.0,120.0"/>
+  <path d="M136.0,120.0L129.0,124.0L129.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="136" y="100" width="144" height="40" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="142" y="108" width="60" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="172.0" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cookie</text>
+  <rect x="208" y="108" width="66" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="241.0" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no token</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="280.0,120.0 297.0,120.0"/>
+  <path d="M304.0,120.0L297.0,124.0L297.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="304" y="100" width="86" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">rejected</text>
+  <text x="200" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The browser adds the cookie to both requests.</text>
+  <text x="200" y="183" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same-origin policy stops evil.com from reading the token.</text>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">XSS breaks this: its script runs in your origin.</text>
+</svg>
+```
+
 It works because of the **same-origin policy**: the cross-site attacker's page can't *read* the token — it's in a response from your origin, which SOP forbids the attacker's JS from reading. So the attacker can forge the request but can't include the correct token, and the server rejects it.
 
 Requirements to be effective: the token must be cryptographically random, tied to the user's session, validated on the server for *every* mutating request (POST/PUT/PATCH/DELETE), and not leak via URLs (which end up in logs/referrers). Note the caveat: if the site has **XSS**, the attacker's script runs in your origin and can read the token — so CSRF tokens assume no XSS.
@@ -2346,6 +3622,45 @@ Requirements to be effective: the token must be cryptographically random, tied t
 
 ```http
 Set-Cookie: session=…; HttpOnly; Secure; SameSite=Lax
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" role="img" aria-label="Which requests carry a cookie under SameSite Strict, Lax and None" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">When does the browser attach the cookie?</text>
+  <text x="202" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Strict</text>
+  <text x="278" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">Lax</text>
+  <text x="354" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">None</text>
+  <text x="10" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Same-site request</text>
+  <rect x="166" y="52" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="202.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sent</text>
+  <rect x="242" y="52" width="72" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="278.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sent</text>
+  <rect x="318" y="52" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sent</text>
+  <text x="10" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Link clicked elsewhere</text>
+  <rect x="166" y="86" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="202.0" y="104.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not sent</text>
+  <rect x="242" y="86" width="72" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="278.0" y="104.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sent</text>
+  <rect x="318" y="86" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="104.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sent</text>
+  <text x="10" y="138" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Cross-site form POST</text>
+  <rect x="166" y="120" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="202.0" y="138.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not sent</text>
+  <rect x="242" y="120" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="278.0" y="138.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not sent</text>
+  <rect x="318" y="120" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="138.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sent</text>
+  <text x="10" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Cross-site iframe</text>
+  <rect x="166" y="154" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="202.0" y="172.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not sent</text>
+  <rect x="242" y="154" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="278.0" y="172.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not sent</text>
+  <rect x="318" y="154" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="354.0" y="172.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sent</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lax keeps links working and stops the forged form POST.</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">None must be paired with Secure.</text>
+</svg>
 ```
 
 Caveat — `Lax` is not a complete fix: it still sends the cookie on **top-level GET navigations**, so a state-changing GET endpoint (which you shouldn't have anyway) remains exploitable, and `Lax` doesn't cover every browser/edge case. Best practice is **defence-in-depth**: `SameSite=Lax` cookies *and* anti-CSRF tokens, plus making all mutations non-GET.
@@ -2373,6 +3688,36 @@ url = request.args["image_url"]
 resp = requests.get(url)          # attacker sets url = http://169.254.169.254/...
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="An attacker outside the perimeter sends a URL to the server, which fetches internal targets for them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SSRF: your server makes the request</text>
+  <rect x="8" y="96" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="50.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Attacker</text>
+  <rect x="128" y="32" width="264" height="176" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="136" y="48" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Inside your network</text>
+  <rect x="140" y="96" width="92" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="186.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your server</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="92.0,112.0 133.0,112.0"/>
+  <path d="M140.0,112.0L133.0,116.0L133.0,108.0Z" fill="var(--accent)"/>
+  <text x="66" y="88" text-anchor="middle" font-size="11.5" fill="var(--accent)">a URL to fetch</text>
+  <rect x="262" y="60" width="122" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="323.0" y="79.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Metadata endpoint</text>
+  <rect x="262" y="112" width="122" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="323.0" y="131.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Admin panels</text>
+  <rect x="262" y="164" width="122" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="323.0" y="183.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Databases</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="232.0,106.0 246.0,106.0 246.0,75.0 255.0,75.0"/>
+  <path d="M262.0,75.0L255.0,79.0L255.0,71.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="232.0,118.0 246.0,118.0 246.0,127.0 255.0,127.0"/>
+  <path d="M262.0,127.0L255.0,131.0L255.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,127.0 246.0,179.0 255.0,179.0"/>
+  <path d="M262.0,179.0L255.0,183.0L255.0,175.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="323" y="104" text-anchor="middle" font-size="11" fill="var(--accent)">gives IAM credentials</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The request starts inside, so it is already past the firewall.</text>
+  <text x="200" y="245" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stolen credentials then open the rest of the account.</text>
+</svg>
+```
+
 It's devastating in cloud because the server can reach things the attacker can't: internal admin panels, databases, and above all the **cloud metadata endpoint** at `169.254.169.254`, which historically hands out the instance's IAM credentials. One SSRF → steal instance credentials → pivot across the account. This is exactly how several large breaches (e.g. the 2019 Capital One incident) escalated: SSRF to metadata to credentials to data.
 
 Why the network alone doesn't save you: the request originates from *inside* your perimeter, so it's already past the firewall. The fix has to be in the app (destination allowlisting + blocking internal ranges) plus hardening the metadata service (IMDSv2).
@@ -2384,7 +3729,7 @@ Layered controls, because any single one is bypassable:
 1. **Allowlist destinations, don't blocklist.** If the feature fetches from a known set of hosts, allow only those. Blocklists (`if host == '169.254.169.254'`) miss alternate encodings, DNS names resolving to internal IPs, IPv6, and redirects.
 2. **Resolve then validate, and block private/link-local ranges.** Resolve the hostname to an IP and reject `127.0.0.0/8`, `10/8`, `172.16/12`, `192.168/16`, `169.254/16` (link-local/metadata), `::1`, and IPv6 unique-local — *after* DNS resolution, and re-check after any redirect (DNS rebinding / TOCTOU).
 3. **Disable redirects** or re-validate every hop (an allowed host can 302 to `169.254.169.254`).
-4. **Don't let user URLs hit internal services** — front outbound fetches with a dedicated egress proxy that enforces the allowlist and strips to the metadata range.
+4. **Don't let user URLs hit internal services** — front outbound fetches with a dedicated egress proxy that enforces the allowlist and blocks the metadata range.
 5. **Harden the metadata service** — enforce **IMDSv2** (session tokens, hop limit) so a naive SSRF can't read credentials.
 6. **Least privilege on the instance role** so even a successful SSRF yields minimal creds.
 
@@ -2393,6 +3738,42 @@ ip = resolve(host)
 if is_private_or_link_local(ip):        # after resolution
     raise Reject("destination not allowed")
 resp = requests.get(url, allow_redirects=False, timeout=5)
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="A user-supplied URL passes an allowlist, DNS resolution and an address check before a fetch without redirects" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SSRF: checks before the server fetches</text>
+  <rect x="14" y="30" width="206" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="49.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Host on the allowlist?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="220.0,45.0 243.0,45.0"/>
+  <path d="M250.0,45.0L243.0,49.0L243.0,41.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="256" y="49" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no: reject</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="117.0,60.0 117.0,71.0"/>
+  <path d="M117.0,78.0L113.0,71.0L121.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="78" width="206" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="97.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Resolve name to an IP</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="117.0,108.0 117.0,119.0"/>
+  <path d="M117.0,126.0L113.0,119.0L121.0,119.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="126" width="206" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="117.0" y="145.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Is that IP internal?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="220.0,141.0 243.0,141.0"/>
+  <path d="M250.0,141.0L243.0,145.0L243.0,137.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="256" y="145" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">yes: reject</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="117.0,156.0 117.0,167.0"/>
+  <path d="M117.0,174.0L113.0,167.0L121.0,167.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="174" width="206" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="117.0" y="193.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. Fetch, redirects off</text>
+  <text x="256" y="157" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">private, loopback,</text>
+  <text x="256" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">link-local</text>
+  <text x="14" y="226" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Safety net if a check is bypassed</text>
+  <rect x="14" y="234" width="112" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="251.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">egress proxy</text>
+  <rect x="134" y="234" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="179.0" y="251.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">IMDSv2</text>
+  <rect x="232" y="234" width="154" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="309.0" y="251.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">least-privilege role</text>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Check the address after DNS: a name can point inside.</text>
+</svg>
 ```
 
 Validation-plus-allowlist at the app layer is the primary fix; egress firewalls and IMDSv2 are the safety net.
@@ -2444,6 +3825,28 @@ Fixes: prefer redirecting to a **relative path** or a value chosen from a server
 
 Clickjacking ("UI redress") loads your site in a transparent or disguised iframe on the attacker's page and overlays it so the victim, thinking they're clicking the attacker's UI, actually clicks *your* buttons — confirming a payment, changing a setting, granting a permission — with their authenticated session.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="A transparent iframe of your site lies above the attacker's page and takes the victim's click" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Clickjacking: two pages, one click</text>
+  <text x="296" y="42" text-anchor="middle" font-size="11.5" fill="var(--accent)">victim's click</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="296.0,48.0 296.0,73.0"/>
+  <path d="M296.0,80.0L292.0,73.0L300.0,73.0Z" fill="var(--accent)"/>
+  <rect x="14" y="64" width="372" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="24" y="84" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Your site, in an iframe</text>
+  <text x="24" y="101" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">on top, but transparent</text>
+  <rect x="226" y="80" width="140" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="296.0" y="97.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Confirm payment</text>
+  <rect x="14" y="132" width="372" height="48" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="24" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Attacker's page</text>
+  <text x="24" y="169" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">underneath, and visible</text>
+  <rect x="226" y="143" width="140" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">what they see</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The click lands on your button, with the victim's session.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">frame-ancestors 'none' tells the browser</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not to load your page in a frame at all.</text>
+</svg>
+```
+
 Prevent it by telling the browser your pages may not be framed by other origins:
 
 ```http
@@ -2461,6 +3864,38 @@ Set these on all authenticated/sensitive pages by default. Frame-busting JavaScr
 CORS (Cross-Origin Resource Sharing) is a browser mechanism that **relaxes** the same-origin policy for **reads**: it lets a server opt in to allowing specific other origins' JavaScript to *read* its responses via `Access-Control-Allow-Origin` and friends.
 
 The crucial point: CORS governs whether cross-origin JS may **read a response**, not whether a request may be **sent**. CSRF doesn't need to read anything — a forged form POST changes state and the attacker doesn't care about the response. So CORS is irrelevant to (and cannot prevent) CSRF.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A cross-site form POST reaches the server and changes state, CORS only controls whether the page can read the reply" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CORS decides who reads, not who sends</text>
+  <rect x="2.0" y="28" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="45.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">evil.com page</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="62.0,54.0 62.0,202.0"/>
+  <rect x="140.0" y="28" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="45.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Browser</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,54.0 200.0,202.0"/>
+  <rect x="278.0" y="28" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="45.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Your server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="338.0,54.0 338.0,94.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="338.0,118.0 338.0,202.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="66.0,82.0 189.0,82.0"/>
+  <path d="M196.0,82.0L189.0,86.0L189.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="131.0" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">forged form POST</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="204.0,82.0 327.0,82.0"/>
+  <path d="M334.0,82.0L327.0,86.0L327.0,78.0Z" fill="var(--accent)"/>
+  <text x="269.0" y="76" text-anchor="middle" font-size="11.5" fill="var(--accent)">sent, with cookie</text>
+  <rect x="284" y="94" width="108" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="338.0" y="110.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">state changes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="334.0,146.0 211.0,146.0"/>
+  <path d="M204.0,146.0L211.0,142.0L211.0,150.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="269.0" y="140" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">response</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="196.0,180.0 73.0,180.0"/>
+  <path d="M66.0,180.0L73.0,176.0L73.0,184.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="131.0" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">read? CORS rules</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CSRF is finished before CORS has any say.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stop the write with tokens and SameSite.</text>
+</svg>
+```
 
 Worse, people invert it: they think a restrictive CORS policy blocks CSRF, or they *loosen* CORS thinking it's a firewall. Neither is true — CORS only ever *grants* read access. If anything, a permissive CORS config (Q11) creates a *new* problem: it can let a malicious origin read sensitive cross-origin data. Keep the mental split: **CORS = who can read my responses; CSRF defence = tokens + SameSite for who can trigger my writes.**
 
@@ -2541,7 +3976,7 @@ The point: no single control is complete — `SameSite` + tokens + header check 
 
 Because attackers can make requests *appear* to come from your domain, and "same origin" is not the same as "authorized user intent."
 
-Several failure modes: a **CSRF** request originates from the victim's browser and carries your cookies, so it *is* same-origin from the server's view — yet the user never intended it. An **open redirect** or **SSRF** lets an attacker launder a request through your trusted domain, so a downstream allowlist keyed on "our domain" is bypassed. The **`Referer`/`Origin` header** can be absent, stripped by privacy tools, or spoofed in non-browser clients, so trusting it as the sole check is fragile.
+Several failure modes: a **CSRF** request originates from the victim's browser and carries your cookies, so it *looks* legitimate if the server only checks the cookie — yet the user never intended it. An **open redirect** or **SSRF** lets an attacker launder a request through your trusted domain, so a downstream allowlist keyed on "our domain" is bypassed. The **`Referer`/`Origin` header** can be absent, stripped by privacy tools, or spoofed in non-browser clients, so trusting it as the sole check is fragile.
 
 The correct model is to authenticate *and authorize the specific action* on the server: verify the user's identity (session/token), verify an **unpredictable secret** for state changes (CSRF token), and enforce **object-level authorization** (is *this* user allowed to act on *this* resource — the IDOR/BOLA check). Origin/`Referer` checks are a useful *additional* signal for CSRF defence, never the primary authorization decision. Authorization is about *what this authenticated principal may do*, not *where the packet appears to come from*.
 
@@ -2654,12 +4089,64 @@ What it is *not*: a complete checklist or a certification. "We handle the Top 10
 
 ### Q2. How has the Top 10 evolved, and what changed in the 2021 edition?
 
-The list is refreshed every three to four years as vulnerability data and the threat landscape shift. The 2021 edition (current) made several notable moves:
+The list is refreshed every three to four years as vulnerability data and the threat landscape shift. The 2021 edition made several notable moves:
 
 - **Broken Access Control jumped to #1 (A01)** — it was the most prevalent serious issue in the data. Access-control bugs are everywhere and high-impact.
 - **Two root-cause categories were added:** **A04 Insecure Design** (design-level flaws, a push toward secure-by-design and threat modeling) and **A08 Software & Data Integrity Failures** (supply-chain and update integrity, reflecting SolarWinds-era attacks and insecure deserialization).
 - **A10 SSRF was added** via the community survey — not top by raw incidence, but flagged as important/high-impact due to cloud metadata exposure.
 - **Renames/merges:** "Sensitive Data Exposure" → **A02 Cryptographic Failures** (focus on the cause, not the symptom); **XSS merged into A03 Injection**; **XXE merged into A05 Security Misconfiguration**; "Broken Authentication" → **A07 Identification & Authentication Failures**; logging rose to **A09**.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="The 2021 OWASP categories that were new, renamed, merged or moved" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What moved in the 2021 edition</text>
+  <text x="172" y="43" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">up to first place</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="178.0,39.0 197.0,39.0"/>
+  <path d="M204.0,39.0L197.0,43.0L197.0,35.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="204" y="28" width="188" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="43.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A01 Broken Access Control</text>
+  <text x="172" y="70" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">was Sensitive Data Exposure</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="178.0,66.0 197.0,66.0"/>
+  <path d="M204.0,66.0L197.0,70.0L197.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="204" y="55" width="188" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A02 Cryptographic Failures</text>
+  <text x="172" y="97" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">XSS merged in</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="178.0,93.0 197.0,93.0"/>
+  <path d="M204.0,93.0L197.0,97.0L197.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="204" y="82" width="188" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="97.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A03 Injection</text>
+  <text x="172" y="124" text-anchor="end" font-size="11.5" fill="var(--accent)">new</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="178.0,120.0 197.0,120.0"/>
+  <path d="M204.0,120.0L197.0,124.0L197.0,116.0Z" fill="var(--accent)"/>
+  <rect x="204" y="109" width="188" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="298.0" y="124.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A04 Insecure Design</text>
+  <text x="172" y="151" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">XXE merged in</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="178.0,147.0 197.0,147.0"/>
+  <path d="M204.0,147.0L197.0,151.0L197.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="204" y="136" width="188" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="151.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A05 Misconfiguration</text>
+  <text x="172" y="178" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">was Broken Authentication</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="178.0,174.0 197.0,174.0"/>
+  <path d="M204.0,174.0L197.0,178.0L197.0,170.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="204" y="163" width="188" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="178.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A07 Identification &amp; Auth</text>
+  <text x="172" y="205" text-anchor="end" font-size="11.5" fill="var(--accent)">new</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="178.0,201.0 197.0,201.0"/>
+  <path d="M204.0,201.0L197.0,205.0L197.0,197.0Z" fill="var(--accent)"/>
+  <rect x="204" y="190" width="188" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="298.0" y="205.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A08 Integrity Failures</text>
+  <text x="172" y="232" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">moved up</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="178.0,228.0 197.0,228.0"/>
+  <path d="M204.0,228.0L197.0,232.0L197.0,224.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="204" y="217" width="188" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="232.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A09 Logging &amp; Monitoring</text>
+  <text x="172" y="259" text-anchor="end" font-size="11.5" fill="var(--accent)">new, from the survey</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="178.0,255.0 197.0,255.0"/>
+  <path d="M204.0,255.0L197.0,259.0L197.0,251.0Z" fill="var(--accent)"/>
+  <rect x="204" y="244" width="188" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="298.0" y="259.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A10 SSRF</text>
+  <text x="200" y="292" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The theme: name the root cause, not the symptom.</text>
+</svg>
+```
 
 The theme: a shift toward **root causes** (design, supply chain) and away from purely symptom-based categories — signalling the industry cares about *how software is built and sourced*, not just input filtering.
 
@@ -2669,6 +4156,31 @@ The theme: a shift toward **root causes** (design, supply chain) and away from p
 
 ```http
 GET /api/orders/1024      # I'm user A; order 1024 belongs to user B — and it returns it
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="User A asks for an order that belongs to user B and is stopped by the ownership check" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Logged in is not the same as allowed</text>
+  <rect x="14" y="30" width="230" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.0" y="48.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">User A: GET /api/orders/1024</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="129.0,58.0 129.0,75.0"/>
+  <path d="M129.0,82.0L125.0,75.0L133.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="82" width="230" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="129.0" y="101.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Is the user logged in?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="129.0,112.0 129.0,131.0"/>
+  <path d="M129.0,138.0L125.0,131.0L133.0,131.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="137" y="129" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="138" width="230" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="129.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Does A own order 1024?</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="244.0,153.0 283.0,153.0"/>
+  <path d="M290.0,153.0L283.0,157.0L283.0,149.0Z" fill="var(--accent)"/>
+  <text x="266" y="146" text-anchor="middle" font-size="11.5" fill="var(--accent)">no</text>
+  <rect x="290" y="138" width="98" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="339.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">deny</text>
+  <text x="339" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">it is B's order</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stop after the first check and the API returns B's order.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Run both on the server, on every request.</text>
+</svg>
 ```
 
 **One prevention:** **enforce authorization server-side on every request, denying by default**, and check that the authenticated principal owns/may access the *specific object* — not just that they're logged in. Concretely: centralise access checks, deny by default, verify object ownership (`order.user_id == session.user_id`) rather than trusting client-supplied IDs, and never rely on hiding UI elements. Use unpredictable IDs as defence-in-depth, but the real fix is the server-side object-level check on every access.
@@ -2693,6 +4205,36 @@ GET /api/orders/1024      # I'm user A; order 1024 belongs to user B — and it 
 ```sql
 -- Fixed: parameterized
 SELECT * FROM users WHERE name = ?      -- input bound as data, never parsed as SQL
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Concatenated input is parsed as SQL, bound input stays data" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Injection: does the input become code?</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Concatenated: one string</text>
+  <rect x="14" y="50" width="176" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SELECT ... name = '</text>
+  <rect x="190" y="50" width="70" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="225.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">input</text>
+  <rect x="260" y="50" width="26" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="273.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">'</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,80.0 150.0,95.0"/>
+  <path d="M150.0,102.0L146.0,95.0L154.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="102" width="272" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="150.0" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SQL parser reads all of it</text>
+  <text x="296" y="113" text-anchor="start" font-size="11.5" fill="var(--accent)">input can</text>
+  <text x="296" y="128" text-anchor="start" font-size="11" fill="var(--accent)">change the query</text>
+  <text x="14" y="162" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Parameterized: two separate parts</text>
+  <rect x="14" y="170" width="176" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="189.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SELECT ... name = ?</text>
+  <rect x="216" y="170" width="70" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="251.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">input</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,200.0 102.0,211.0"/>
+  <path d="M102.0,218.0L98.0,211.0L106.0,211.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="251.0,200.0 251.0,211.0"/>
+  <path d="M251.0,218.0L247.0,211.0L255.0,211.0Z" fill="var(--accent)"/>
+  <text x="102" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">parsed as SQL, fixed</text>
+  <text x="270" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bound as data, never parsed</text>
+</svg>
 ```
 
 Parameterization keeps the code/data boundary intact: the query structure is fixed, user input is bound as pure data. Use ORMs/prepared statements for SQL, safe APIs (no `exec` with shell strings) for commands, and **output encoding** for XSS. Input validation is helpful defence-in-depth but is *not* the primary fix — the fix is separating code from data at the interpreter.
@@ -2743,7 +4285,7 @@ Parameterization keeps the code/data boundary intact: the query structure is fix
 
 No — it's ordered primarily by **prevalence and data** (incidence rates across the analysed application population), tempered by **survey input** for emerging risks. It is *not* a severity ranking.
 
-The practical implications: (1) A lower-ranked category can be **catastrophic in your specific app** — SSRF is A10 but was the pivot in the Capital One breach; rank it by *your* context, not the list position. (2) The list reflects *how common* a class of flaw is in the wild, which is a decent proxy for "where you're statistically likely to have a problem," but your own threat model should reweight it. (3) Two categories (A04 Insecure Design, A10 SSRF) got their placement partly from survey/community input rather than pure data, precisely because raw incidence undercounts high-impact-but-less-frequent risks.
+The practical implications: (1) A lower-ranked category can be **catastrophic in your specific app** — SSRF is A10 but was the pivot in the Capital One breach; rank it by *your* context, not the list position. (2) The list reflects *how common* a class of flaw is in the wild, which is a decent proxy for "where you're statistically likely to have a problem," but your own threat model should reweight it. (3) Two categories (A09 Security Logging & Monitoring Failures, A10 SSRF) got their placement partly from survey/community input rather than pure data, precisely because raw incidence undercounts high-impact-but-less-frequent risks.
 
 So: use the ranking to guide *where to look first*, but drive remediation priority off **risk = likelihood × impact** for your application, not off the ordinal number.
 
@@ -2891,6 +4433,46 @@ Key nuance: they defend *different* attacks and don't substitute for each other.
 
 Attack shape: the attacker obtains a valid session ID (e.g., the app accepts a session ID from a URL parameter, or the attacker plants one via a subdomain cookie), tricks the victim into using it, the victim logs in, and — if the server keeps the same ID across the login boundary — the attacker now shares an authenticated session.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="An attacker plants a known session ID, and rotating the ID at login makes it useless" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Session fixation: who knows the ID at login</text>
+  <rect x="10" y="34" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Attacker</text>
+  <rect x="162" y="34" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="202.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Victim</text>
+  <rect x="300" y="34" width="90" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,50.0 155.0,50.0"/>
+  <path d="M162.0,50.0L155.0,54.0L155.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="134" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ID X</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.0,50.0 293.0,50.0"/>
+  <path d="M300.0,50.0L293.0,54.0L293.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="271" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">login</text>
+  <text x="271" y="66" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">with X</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="345.0,66.0 345.0,86.0 200.0,86.0 200.0,96.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,96.0 102.0,96.0 102.0,105.0"/>
+  <path d="M102.0,112.0L98.0,105.0L106.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,96.0 298.0,96.0 298.0,105.0"/>
+  <path d="M298.0,112.0L294.0,105.0L302.0,105.0Z" fill="var(--accent)"/>
+  <rect x="10" y="112" width="184" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server keeps X</text>
+  <rect x="206" y="112" width="184" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="298.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Server issues new ID</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,140.0 102.0,159.0"/>
+  <path d="M102.0,166.0L98.0,159.0L106.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="298.0,140.0 298.0,159.0"/>
+  <path d="M298.0,166.0L294.0,159.0L302.0,159.0Z" fill="var(--accent)"/>
+  <rect x="10" y="166" width="184" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">X is now logged in,</text>
+  <text x="102" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and the attacker has X</text>
+  <rect x="206" y="166" width="184" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298" y="184" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">X is dead,</text>
+  <text x="298" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the attacker has nothing</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rotate the ID at login and at every privilege change.</text>
+  <text x="200" y="255" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Never accept a session ID from a URL.</text>
+</svg>
+```
+
 The fix is one line of discipline: **rotate (regenerate) the session identifier on every privilege change**, especially at login.
 
 ```javascript
@@ -2908,6 +4490,51 @@ They cap different risks, so use both.
 
 - **Idle (inactivity) timeout** — session expires after N minutes of *no activity* (e.g., 15–30 min for sensitive apps). Limits the window when a user walks away from an unlocked device or a token sits unused.
 - **Absolute timeout** — session expires N hours/days after *creation* regardless of activity (e.g., 8–24 hours). Caps the total lifetime so a stolen-but-actively-used session can't live forever by staying "active."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Idle timeout ends an abandoned session, absolute timeout ends one that is kept active" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two timeouts, two different risks</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">User walks away</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,82.0 379.0,82.0"/>
+  <path d="M386.0,82.0L379.0,86.0L379.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="68" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="38" y="68" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="60" y="68" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="76" y="68" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="68" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="220.0,56.0 220.0,90.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="107.0,98.0 213.0,98.0"/>
+  <path d="M220.0,98.0L213.0,102.0L213.0,94.0Z" fill="var(--accent)"/>
+  <path d="M100.0,98.0L107.0,94.0L107.0,102.0Z" fill="var(--accent)"/>
+  <text x="160.0" y="114" text-anchor="middle" font-size="11.5" fill="var(--accent)">idle limit</text>
+  <text x="230" y="74" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">session ends</text>
+  <text x="14" y="136" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Thief keeps it active</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,176.0 379.0,176.0"/>
+  <path d="M386.0,176.0L379.0,180.0L379.0,172.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="20" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="40" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="60" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="80" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="100" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="120" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="140" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="160" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="180" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="200" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="220" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="240" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="260" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="280" y="162" width="4" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="310.0,150.0 310.0,184.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="27.0,192.0 303.0,192.0"/>
+  <path d="M310.0,192.0L303.0,196.0L303.0,188.0Z" fill="var(--accent)"/>
+  <path d="M20.0,192.0L27.0,188.0L27.0,196.0Z" fill="var(--accent)"/>
+  <text x="165.0" y="208" text-anchor="middle" font-size="11.5" fill="var(--accent)">absolute limit, from creation</text>
+  <text x="318" y="168" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ends</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bars are requests, time runs to the right.</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Activity resets the idle clock, never the absolute one.</text>
+</svg>
+```
 
 Without an absolute cap, an attacker who steals an active session and keeps it warm never gets logged out. Without an idle cap, an abandoned session on a shared machine stays open. Sensitive operations (changing password, payment) should also demand **re-authentication** even inside a live session. On timeout, invalidate server-side, not just client-side — deleting the cookie without killing the server record leaves a replayable ID.
 
@@ -2954,6 +4581,41 @@ use RT1 → invalidate RT1, issue RT2   (normal)
 attacker replays RT1 → already used → REVOKE family F, force re-login
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Using RT1 issues RT2, and replaying RT1 revokes the whole token family" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Refresh tokens: each one works once</text>
+  <rect x="84" y="32" width="306" height="82" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="94" y="48" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Token family F</text>
+  <rect x="8" y="66" width="56" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="36.0" y="86.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">login</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="64.0,82.0 91.0,82.0"/>
+  <path d="M98.0,82.0L91.0,86.0L91.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="98" y="66" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="146.0" y="86.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">RT1 (used)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="194.0,82.0 261.0,82.0"/>
+  <path d="M268.0,82.0L261.0,86.0L261.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="231" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">use RT1</text>
+  <rect x="268" y="66" width="110" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="323.0" y="86.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">RT2 (current)</text>
+  <rect x="8" y="146" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="48.0" y="166.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Attacker</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="88.0,162.0 146.0,162.0 146.0,105.0"/>
+  <path d="M146.0,98.0L150.0,105.0L142.0,105.0Z" fill="var(--accent)"/>
+  <text x="154" y="134" text-anchor="start" font-size="11.5" fill="var(--accent)">replays the stolen RT1</text>
+  <rect x="170" y="146" width="90" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="215.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">already used</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="146.0,162.0 163.0,162.0"/>
+  <path d="M170.0,162.0L163.0,166.0L163.0,158.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="260.0,162.0 279.0,162.0"/>
+  <path d="M286.0,162.0L279.0,166.0L279.0,158.0Z" fill="var(--accent)"/>
+  <rect x="286" y="146" width="104" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="338.0" y="166.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">revoke F</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">RT2 dies too, so the user has to log in again.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The server cannot tell thief from owner:</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a second use is the signal that a token leaked.</text>
+</svg>
+```
+
 Store refresh tokens hashed server-side, bind them to a client/device, and give them an absolute lifetime. Rotation converts "silent long-lived theft" into "detectable one-time race."
 
 ### Q7. Where should I store tokens in the browser — cookie or localStorage?
@@ -2985,6 +4647,40 @@ PKCE binds the code to the specific client instance that started the flow:
 5. Auth server checks SHA256(code_verifier) == stored code_challenge
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 296" role="img" aria-label="The client sends a hash first and the original verifier later, so an intercepted code cannot be redeemed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PKCE: a stolen code is not enough</text>
+  <rect x="10.0" y="28" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="45.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Client</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="70.0,54.0 70.0,186.0"/>
+  <rect x="270.0" y="28" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="45.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Auth server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="330.0,54.0 330.0,152.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="330.0,180.0 330.0,186.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,82.0 319.0,82.0"/>
+  <path d="M326.0,82.0L319.0,86.0L319.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">code_challenge = SHA256(verifier)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="326.0,112.0 81.0,112.0"/>
+  <path d="M74.0,112.0L81.0,108.0L81.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">authorization code</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="74.0,142.0 319.0,142.0"/>
+  <path d="M326.0,142.0L319.0,146.0L319.0,138.0Z" fill="var(--accent)"/>
+  <text x="200.0" y="136" text-anchor="middle" font-size="11.5" fill="var(--accent)">code + code_verifier</text>
+  <rect x="238" y="152" width="154" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="315.0" y="170.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash matches: tokens</text>
+  <text x="14" y="208" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">An attacker who intercepts the code</text>
+  <rect x="14" y="218" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="237.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">code, no verifier</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,233.0 265.0,233.0"/>
+  <path d="M272.0,233.0L265.0,237.0L265.0,229.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="199" y="227" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tries to redeem it</text>
+  <rect x="272" y="218" width="116" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="237.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">refused</text>
+  <text x="200" y="270" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The verifier stays with the client that started the flow</text>
+  <text x="200" y="286" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">until it redeems the code.</text>
+</svg>
+```
+
 A stolen code is useless without the matching `code_verifier`, which never left the legitimate client. PKCE replaced the deprecated implicit flow and, under OAuth 2.1, is recommended for **all** clients — confidential ones too, not just public.
 
 ### Q9. What are the state and nonce parameters in OAuth/OIDC for?
@@ -2993,6 +4689,35 @@ Different jobs, both anti-tampering:
 
 - **`state`** (OAuth) — a random, unguessable value the client generates, sends on `/authorize`, and verifies on the callback. It's **CSRF protection for the OAuth flow**: it ensures the callback the client receives corresponds to a flow *this user actually started*, not one an attacker injected. Bind it to the user's session and reject a mismatch.
 - **`nonce`** (OIDC) — a random value the client sends that the identity provider echoes *inside the signed ID token*. The client checks it matches. This **binds the ID token to this specific authentication request** and prevents ID-token replay.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The client sends state and nonce, then checks state on the callback and nonce inside the ID token" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">state guards the redirect, nonce the token</text>
+  <rect x="10.0" y="28" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="45.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Client</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="70.0,54.0 70.0,122.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="70.0,148.0 70.0,182.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="70.0,208.0 70.0,212.0"/>
+  <rect x="270.0" y="28" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="45.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">Identity provider</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="330.0,54.0 330.0,212.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,82.0 319.0,82.0"/>
+  <path d="M326.0,82.0L319.0,86.0L319.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/authorize with state and nonce</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="326.0,112.0 81.0,112.0"/>
+  <path d="M74.0,112.0L81.0,108.0L81.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">callback with state</text>
+  <rect x="12" y="122" width="194" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="109.0" y="139.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same state as my session?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="326.0,172.0 81.0,172.0"/>
+  <path d="M74.0,172.0L81.0,168.0L81.0,176.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200.0" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">signed ID token with nonce</text>
+  <rect x="12" y="182" width="194" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="109.0" y="199.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same nonce as I sent?</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">state fails: this user did not start the flow.</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nonce fails: the ID token is from another request.</text>
+</svg>
+```
 
 Rule of thumb: `state` protects the *browser redirect* (transport-level CSRF/mix-up); `nonce` protects the *ID token* (replay). Omitting `state` is a classic OAuth CSRF hole ("login CSRF" — attacker logs the victim into the attacker's account). Always generate both fresh per flow, from a CSPRNG, and validate on return.
 
@@ -3267,6 +4992,29 @@ Testing             : ~10x   (bug cycle, re-test)
 Production          : ~30–100x (incident, patch, disclosure, fines)
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Bars for the relative cost of a fix: 1x in design, 5x in coding, 10x in testing, 30 to 100x in production" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cost of fixing a defect, by phase found</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,222.0 386.0,222.0"/>
+  <rect x="34" y="220.3" width="60" height="1.7" fill="currentColor" fill-opacity="0.3"/>
+  <text x="64" y="214.3" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1x</text>
+  <text x="64" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Design</text>
+  <rect x="124" y="213.5" width="60" height="8.5" fill="currentColor" fill-opacity="0.3"/>
+  <text x="154" y="207.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">~5x</text>
+  <text x="154" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Coding</text>
+  <rect x="214" y="205.0" width="60" height="17.0" fill="currentColor" fill-opacity="0.3"/>
+  <text x="244" y="199.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">~10x</text>
+  <text x="244" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Testing</text>
+  <rect x="304" y="52.0" width="60" height="119.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="304" y="171.0" width="60" height="51.0" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="334" y="46.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">~30-100x</text>
+  <text x="334" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Production</text>
+  <text x="24" y="80" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Drawn to scale. The pale part</text>
+  <text x="24" y="96" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">is the range from 30x to 100x.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Design flaws that reach production sit in the tall bar.</text>
+</svg>
+```
+
 Implications for how you invest:
 
 1. **Front-load cheap activities** — threat modeling and secure requirements cost little and prevent expensive design flaws. Highest ROI in the whole program.
@@ -3286,6 +5034,51 @@ Off-road: every team hand-rolls auth  → N chances to get it wrong
 Paved:    one vetted auth library     → fix once, everyone benefits
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="Three teams with their own auth code compared with three teams sharing one vetted library" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Off-road and paved: where auth gets fixed</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Off-road</text>
+  <text x="214" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Paved road</text>
+  <rect x="14" y="52" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Team 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,67.0 93.0,67.0"/>
+  <path d="M100.0,67.0L93.0,71.0L93.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="100" y="52" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="142.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">own auth</text>
+  <rect x="214" y="52" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="245.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Team 1</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="276.0,67.0 293.0,67.0"/>
+  <path d="M300.0,67.0L293.0,71.0L293.0,63.0Z" fill="var(--accent)"/>
+  <rect x="14" y="96" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="115.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Team 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,111.0 93.0,111.0"/>
+  <path d="M100.0,111.0L93.0,115.0L93.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="100" y="96" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="142.0" y="115.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">own auth</text>
+  <rect x="214" y="96" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="245.0" y="115.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Team 2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="276.0,111.0 293.0,111.0"/>
+  <path d="M300.0,111.0L293.0,115.0L293.0,107.0Z" fill="var(--accent)"/>
+  <rect x="14" y="140" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Team 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,155.0 93.0,155.0"/>
+  <path d="M100.0,155.0L93.0,159.0L93.0,151.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="100" y="140" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="142.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">own auth</text>
+  <rect x="214" y="140" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="245.0" y="159.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Team 3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="276.0,155.0 293.0,155.0"/>
+  <path d="M300.0,155.0L293.0,159.0L293.0,151.0Z" fill="var(--accent)"/>
+  <rect x="300" y="52" width="90" height="118" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345" y="107" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">one vetted</text>
+  <text x="345" y="123" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">auth library</text>
+  <text x="99" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a chance to err per team</text>
+  <text x="302" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fix once, all benefit</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The road must stay the easier option,</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">or teams leave it.</text>
+</svg>
+```
+
 It also concentrates security effort: harden the shared library once and every consumer improves; patch a CVE centrally and it propagates. The strategic goal from Q3 realized — **make the secure path the path of least resistance**, so security scales without policing every team. The tradeoff is you must keep the paved road genuinely easier and up to date, or teams go off-road.
 
 ### Q10. How does secure development fit into an agile / DevSecOps workflow?
@@ -3298,6 +5091,44 @@ You decompose the heavyweight SSDLC activities into small, per-sprint, mostly-au
 - **Build/CI** — automated gates: SCA for CVEs, secret scan, artifact signing (the "Sec" injected into CI/CD → DevSecOps).
 - **Deploy** — secure-by-default infrastructure-as-code, config scanning.
 - **Operate** — logging, monitoring, alerting, and an IR runbook; feed incidents back into requirements.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="Six delivery stages each with its security activity, and operations feeding back into the backlog" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Security work spread across the workflow</text>
+  <rect x="44" y="28" width="86" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="87.0" y="45.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Backlog</text>
+  <text x="144" y="45" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">abuse cases on the ticket</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="87.0,54.0 87.0,57.0"/>
+  <path d="M87.0,64.0L83.0,57.0L91.0,57.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="64" width="86" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="87.0" y="81.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Design</text>
+  <text x="144" y="81" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">short threat model per feature</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="87.0,90.0 87.0,93.0"/>
+  <path d="M87.0,100.0L83.0,93.0L91.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="100" width="86" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="87.0" y="117.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Code</text>
+  <text x="144" y="117" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">SAST, secret scan, review</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="87.0,126.0 87.0,129.0"/>
+  <path d="M87.0,136.0L83.0,129.0L91.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="136" width="86" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="87.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Build</text>
+  <text x="144" y="153" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">CVE scan, signed artifacts</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="87.0,162.0 87.0,165.0"/>
+  <path d="M87.0,172.0L83.0,165.0L91.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="172" width="86" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="87.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Deploy</text>
+  <text x="144" y="189" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">scanned, secure-default IaC</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="87.0,198.0 87.0,201.0"/>
+  <path d="M87.0,208.0L83.0,201.0L91.0,201.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="44" y="208" width="86" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="87.0" y="225.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Operate</text>
+  <text x="144" y="225" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">monitoring, alerts, IR runbook</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="44.0,221.0 22.0,221.0 22.0,41.0 37.0,41.0"/>
+  <path d="M44.0,41.0L37.0,45.0L37.0,37.0Z" fill="var(--accent)"/>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="var(--accent)">Incidents in operation become new requirements.</text>
+  <text x="200" y="274" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Small, automated and owned by the team at every stage.</text>
+</svg>
+```
 
 The philosophy shift is **DevSecOps**: security is automated into the pipeline and *owned by the team*, not handed to a separate gate at the end. The key is keeping each activity lightweight and automated — the failure mode is bolting waterfall-era security ceremony onto two-week sprints and killing velocity, which just gets security bypassed.
 
@@ -3452,6 +5283,34 @@ Three vantage points on the same app:
 | Finds | Injection sinks, hardcoded secrets, insecure APIs | Config issues, auth flaws, runtime-only bugs | Both, with data-flow context |
 | Blind to | Runtime/config, reachability | Code internals, unreached paths | Uninstrumented paths |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="SAST reads source code, DAST probes the running app from outside, IAST watches from inside it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where SAST, DAST and IAST stand</text>
+  <rect x="14" y="36" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="59.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SAST</text>
+  <rect x="14" y="100" width="90" height="50" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="129.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Source code</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="59.0,66.0 59.0,93.0"/>
+  <path d="M59.0,100.0L55.0,93.0L63.0,93.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,125.0 153.0,125.0"/>
+  <path d="M160.0,125.0L153.0,129.0L153.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="132" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">deploy</text>
+  <rect x="160" y="82" width="122" height="86" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="221" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Running app</text>
+  <rect x="176" y="112" width="90" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="221.0" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">IAST agent</text>
+  <rect x="322" y="110" width="66" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="355.0" y="129.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DAST</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="322.0,125.0 289.0,125.0"/>
+  <path d="M282.0,125.0L289.0,121.0L289.0,129.0Z" fill="var(--accent)"/>
+  <text x="355" y="158" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">acts like</text>
+  <text x="355" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">an attacker</text>
+  <text x="14" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">SAST: sees the line, not whether it is reachable.</text>
+  <text x="14" y="219" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">DAST: sees real behaviour, not the line.</text>
+  <text x="14" y="238" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">IAST: sees both, but only on paths the tests run.</text>
+</svg>
+```
+
 **SAST** reads code before it runs — earliest and cheapest to fix, but noisy because it can't tell if a "vulnerable" path is actually reachable. **DAST** behaves like an attacker hitting the deployed app — what it reports is real (low false positives) but it can't tell you *where* in the code the bug is and only tests what it can reach/crawl. **IAST** instruments the running app so it watches actual data flow from inside — combining SAST's code-level pinpointing with DAST's runtime truth, at the cost of setup and runtime overhead. Use them together; they cover each other's blind spots.
 
 ### Q2. Why does SAST produce so many false positives, and how do you manage them?
@@ -3492,6 +5351,40 @@ Deploy it in layers (defense in depth):
 - **CI / push scan** — a gate that fails the build if a secret is detected in the diff.
 - **Repository history scan** — periodic full-history scan, because a secret committed once *stays in git history* even after you delete it in a later commit.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Secret scanning before commit, in CI and over history, with rotation needed once a secret is shared" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three places to catch a secret</text>
+  <rect x="10" y="36" width="116" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="68.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pre-commit</text>
+  <text x="68" y="88" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">before history</text>
+  <rect x="142" y="36" width="116" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CI / push scan</text>
+  <text x="200" y="88" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fails the build</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,53.0 135.0,53.0"/>
+  <path d="M142.0,53.0L135.0,57.0L135.0,49.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="274" y="36" width="116" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">History scan</text>
+  <text x="332" y="88" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">finds old leaks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,53.0 267.0,53.0"/>
+  <path d="M274.0,53.0L267.0,57.0L267.0,49.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="116" width="116" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">caught here:</text>
+  <text x="68" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">nothing to rotate</text>
+  <rect x="142" y="116" width="248" height="44" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="266" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">already in a shared repo:</text>
+  <text x="266" y="150" text-anchor="middle" font-size="11.5" fill="var(--accent)">treat as leaked and rotate</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="68.0,96.0 68.0,109.0"/>
+  <path d="M68.0,116.0L64.0,109.0L72.0,109.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,96.0 200.0,109.0"/>
+  <path d="M200.0,116.0L196.0,109.0L204.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="332.0,96.0 332.0,109.0"/>
+  <path d="M332.0,116.0L328.0,109.0L336.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Deleting it in a later commit does not help:</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">it stays in history and in every clone.</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Best of all, keep secrets in a manager, not in code.</text>
+</svg>
+```
+
 Critical nuance: **once a secret hits a shared repo, treat it as compromised and rotate it** — removing it from the latest commit doesn't remove it from history or from anywhere it was already cloned/cached. So secret scanning is really two jobs: *prevent* new leaks (pre-commit/CI) and *detect + trigger rotation* for ones that got through. Pair it with proper secrets management (Vault/cloud secret manager) so secrets aren't in the code to leak in the first place.
 
 ### Q5. What is fuzzing and what kinds of bugs does it find?
@@ -3520,6 +5413,35 @@ The decisive difference is **chaining and context**. A scanner reports isolated 
 ```
 Scanner:  breadth, automated, finds known patterns, isolated findings
 Pentest:  depth, human, chains findings, finds logic/authz flaws
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="A scanner reports separate findings, a pentester joins an info leak, an IDOR and a logic flaw into one breach" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A scan lists findings, a pentest chains them</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Vulnerability scan: isolated findings</text>
+  <rect x="14" y="50" width="108" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">finding</text>
+  <rect x="146" y="50" width="108" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">finding</text>
+  <rect x="278" y="50" width="108" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="332.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">finding</text>
+  <text x="14" y="110" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Penetration test: one path</text>
+  <rect x="14" y="118" width="108" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="68.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">info leak</text>
+  <text x="68" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a valid user</text>
+  <rect x="146" y="118" width="108" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">IDOR</text>
+  <text x="200" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">another tenant</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="122.0,133.0 139.0,133.0"/>
+  <path d="M146.0,133.0L139.0,137.0L139.0,129.0Z" fill="var(--accent)"/>
+  <rect x="278" y="118" width="108" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="332.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">logic flaw</text>
+  <text x="332" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">escalation</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="254.0,133.0 271.0,133.0"/>
+  <path d="M278.0,133.0L271.0,137.0L271.0,129.0Z" fill="var(--accent)"/>
+  <text x="200" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each step may look minor alone; together they are a breach.</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Scanners also cannot see logic and authorization flaws.</text>
+</svg>
 ```
 
 Use both: scanners for continuous broad coverage (cheap, frequent), pentests for periodic deep validation (expensive, targeted). A scan is a spell-checker; a pentest is an editor. Neither replaces the other, and neither proves the absence of vulnerabilities.
@@ -3601,6 +5523,36 @@ Three thousand raw findings is a signal problem, not a security posture — most
 4. **Mark false positives** with documented justification so they're *suppressed and don't recur* — this is what keeps the tool credible.
 5. **Baseline the backlog.** Accept existing findings into a managed backlog and configure the gate so only **new** findings introduced by a change can fail the build — you stop the bleeding without blocking all delivery.
 6. **Feed back into tuning** — adjust/suppress noisy rules for your stack so the next scan is cleaner.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="SAST findings narrow from raw output through grouping, ranking and validation to tickets" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">From 3,000 findings to a few tickets</text>
+  <rect x="35.0" y="28" width="330" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="46.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3,000 raw findings</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,56.0 200.0,59.0"/>
+  <path d="M200.0,66.0L196.0,59.0L204.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="60.0" y="66" width="280" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="84.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">grouped: a few hundred issues</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,94.0 200.0,97.0"/>
+  <path d="M200.0,104.0L196.0,97.0L204.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="85.0" y="104" width="230" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="122.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">top tier: severe, reachable</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,132.0 200.0,135.0"/>
+  <path d="M200.0,142.0L196.0,135.0L204.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="110.0" y="142" width="180" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">confirmed exploitable</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,170.0 200.0,173.0"/>
+  <path d="M200.0,180.0L196.0,173.0L204.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="135.0" y="180" width="130" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="198.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tickets</text>
+  <text x="14" y="236" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">What does not become a ticket</text>
+  <rect x="14" y="244" width="180" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="261.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">false: suppress, say why</text>
+  <rect x="206" y="244" width="180" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296.0" y="261.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the rest: baseline</text>
+  <text x="200" y="285" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">After that, only new findings can fail the build.</text>
+</svg>
+```
 
 The governing principle from Q2: a scanner is only valuable if developers trust it. Triage is really *trust engineering* — convert a wall of noise into a small stream of validated, actionable, non-recurring findings.
 
@@ -3792,11 +5744,62 @@ The trap is that a naive rotation invalidates the old password while services ar
 3. Once telemetry confirms no one is authenticating as A, **revoke** A.
 4. Next cycle, the roles swap.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="Credential B becomes valid before credential A is revoked, so one that services hold is always valid" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rotating a credential: overlap the two</text>
+  <text x="10" y="66" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <text x="10" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="30" y="48" width="230" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="145.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A valid</text>
+  <rect x="110" y="94" width="270" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="320" y="112" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B valid</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,146.0 379.0,146.0"/>
+  <path d="M386.0,146.0L379.0,150.0L379.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="372" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="110.0,38.0 110.0,150.0"/>
+  <text x="110" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1. create B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="180.0,122.0 180.0,150.0"/>
+  <text x="180" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2. serve B</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="260.0,38.0 260.0,150.0"/>
+  <text x="260" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3. revoke A</text>
+  <text x="185" y="38" text-anchor="middle" font-size="11.5" fill="var(--accent)">overlap</text>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Revoke A only when nobody still logs in with it.</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The only valid credential is never one nobody has yet.</text>
+</svg>
+```
+
 Dynamic secrets sidestep this entirely — each instance already has its own short-lived credential, so "rotation" is just expiry. For static secrets, the overlap window is the key idea: **never have a moment where the only valid credential is one nobody has yet.** Automate the whole thing; manual rotation is skipped rotation.
 
 ### Q5. What is dependency confusion and how do you defend against it?
 
 **Dependency confusion** exploits how package managers resolve names across public and private registries. If your build references an internal package `@acme/auth` that lives only in a private registry, an attacker publishes a package named `@acme/auth` to the *public* registry with a higher version number. A misconfigured resolver, seeing "newer," pulls the public malicious one — which runs an install script on your build machine.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A build asks for an internal package name and the resolver takes the attacker's newer public copy" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Dependency confusion: newer wins</text>
+  <rect x="118" y="30" width="164" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">build needs @acme/auth</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,73.0"/>
+  <path d="M200.0,80.0L196.0,73.0L204.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="80" width="120" height="28" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="98.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">resolver</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="140.0,94.0 91.0,94.0 91.0,123.0"/>
+  <path d="M91.0,130.0L87.0,123.0L95.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="260.0,94.0 309.0,94.0 309.0,123.0"/>
+  <path d="M309.0,130.0L305.0,123.0L313.0,123.0Z" fill="var(--accent)"/>
+  <text x="309" y="86" text-anchor="middle" font-size="11.5" fill="var(--accent)">picks the newer</text>
+  <rect x="14" y="130" width="154" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="91" y="150" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Private registry</text>
+  <text x="91" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the real package</text>
+  <rect x="232" y="130" width="154" height="58" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="309" y="150" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Public registry</text>
+  <text x="309" y="166" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">attacker's copy,</text>
+  <text x="309" y="181" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">higher version</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Its install script then runs on the build machine.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fix: map the scope to the private registry only,</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and pin versions and hashes in a lockfile.</text>
+</svg>
+```
 
 **Defenses:**
 - **Scope/namespace** internal packages and reserve that scope on the public registry so no one else can claim it.
@@ -3836,6 +5839,39 @@ Signing lets a consumer **verify who produced an artifact and that it hasn't bee
 
 **Sigstore** made this practical by removing the hardest part — key management. Instead of long-lived signing keys you have to protect, cosign uses **keyless signing**: it authenticates the signer via an OIDC identity (e.g. the CI workflow's identity), gets a short-lived certificate from the Fulcio CA, signs, and records the signature in the **Rekor** public transparency log. Verification checks the signature, the certificate's identity, and the transparency-log entry.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="A CI job proves its identity, gets a short-lived certificate, signs and logs, and the consumer verifies" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Keyless signing: no key to protect</text>
+  <rect x="14" y="30" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="48.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CI workflow</text>
+  <text x="140" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">shows its OIDC identity</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,58.0 70.0,65.0"/>
+  <path d="M70.0,72.0L66.0,65.0L74.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="72" width="112" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="70.0" y="90.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fulcio CA</text>
+  <text x="140" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">issues a short-lived certificate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,100.0 70.0,107.0"/>
+  <path d="M70.0,114.0L66.0,107.0L74.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="114" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="132.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cosign</text>
+  <text x="140" y="132" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">signs the image</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,142.0 70.0,149.0"/>
+  <path d="M70.0,156.0L66.0,149.0L74.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="156" width="112" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="174.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rekor</text>
+  <text x="140" y="174" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">records it in a public log</text>
+  <text x="14" y="208" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before deploy, the consumer checks</text>
+  <rect x="14" y="216" width="100" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="233.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">signature</text>
+  <rect x="122" y="216" width="130" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="187.0" y="233.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">signer identity</text>
+  <rect x="260" y="216" width="126" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="323.0" y="233.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">log entry</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Proves who built it, not that it is safe:</text>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">compromised source still gets a valid signature.</text>
+</svg>
+```
+
 ```bash
 # sign an image with the CI workflow identity (keyless)
 cosign sign $IMAGE
@@ -3851,6 +5887,38 @@ Crucially, **signing proves authenticity, not safety.** A signed image built fro
 
 The problem it solves is the SolarWinds-class attack: the source was clean, but the **build system** was compromised and injected malicious code during compilation. Reviewing source or signing the output doesn't catch that — the malicious bits were added between source and artifact. Provenance closes the gap by making the build itself attestable:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Malicious code enters at the build step, between a clean source and a signed artifact" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The gap that provenance closes</text>
+  <rect x="10" y="78" width="96" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Source</text>
+  <rect x="146" y="78" width="108" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Build system</text>
+  <rect x="294" y="78" width="96" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="342.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Artifact</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,95.0 139.0,95.0"/>
+  <path d="M146.0,95.0L139.0,99.0L139.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,95.0 287.0,95.0"/>
+  <path d="M294.0,95.0L287.0,99.0L287.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="40" text-anchor="middle" font-size="11.5" fill="var(--accent)">malicious code injected</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,46.0 200.0,71.0"/>
+  <path d="M200.0,78.0L196.0,71.0L204.0,71.0Z" fill="var(--accent)"/>
+  <text x="58" y="130" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">clean</text>
+  <text x="342" y="130" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">signed, but bad</text>
+  <rect x="10" y="150" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="168.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">code review</text>
+  <rect x="118" y="150" width="164" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">provenance</text>
+  <rect x="294" y="150" width="96" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="342.0" y="168.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">signature</text>
+  <text x="58" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sees no fault</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">commit, builder, inputs</text>
+  <text x="342" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sees no fault</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Before deploying, ask: did our trusted CI</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">build this from our tagged commit?</text>
+</svg>
+```
+
 - Higher SLSA levels require a **hardened, isolated builder**, **non-falsifiable provenance**, and that the build be **reproducible/scripted** rather than run on a developer's laptop.
 - Consumers verify provenance before deploying — "was this built by our trusted CI from our tagged commit?" If not, reject.
 
@@ -3862,6 +5930,36 @@ A lockfile records the **exact resolved version and content hash** of every depe
 
 1. **Prevents silent substitution.** With a floating range like `^1.2.0`, a compromised `1.2.7` published tomorrow gets pulled on the next CI run with no diff and no review. A pinned lockfile means version changes are explicit commits that go through code review.
 2. **Detects tampering.** The recorded hash is verified on install (`npm ci`, `pip install --require-hashes`). If a registry serves swapped content for a known version, the hash mismatch fails the build.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A floating range pulls a compromised version silently, a lockfile holds the version and checks the hash" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What a lockfile stops</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Floating range</text>
+  <rect x="14" y="50" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="56.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">^1.2.0</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="98.0,65.0 183.0,65.0"/>
+  <path d="M190.0,65.0L183.0,69.0L183.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="144" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">next CI run</text>
+  <rect x="190" y="50" width="196" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="288.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1.2.7, compromised</text>
+  <text x="288" y="96" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no diff, no review</text>
+  <text x="14" y="126" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Lockfile: exact version + hash</text>
+  <rect x="14" y="136" width="130" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new version</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="144.0,151.0 183.0,151.0"/>
+  <path d="M190.0,151.0L183.0,155.0L183.0,147.0Z" fill="var(--accent)"/>
+  <rect x="190" y="136" width="196" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="288.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a commit someone reviews</text>
+  <rect x="14" y="178" width="130" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="197.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">swapped content</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="144.0,193.0 183.0,193.0"/>
+  <path d="M190.0,193.0L183.0,197.0L183.0,189.0Z" fill="var(--accent)"/>
+  <rect x="190" y="178" width="196" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="288.0" y="197.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hash mismatch, build fails</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Pinning alone goes stale: add a bot that opens</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">update pull requests, so patches still arrive.</text>
+</svg>
+```
 
 The tension is with **patching**: aggressive pinning can leave you on vulnerable versions if you never update. The resolution is *pin + automate updates* — pin for reproducibility and review, and run an automated dependency updater (Dependabot/Renovate) that opens reviewable PRs so security patches flow in deliberately rather than automatically or never.
 
@@ -4070,6 +6168,38 @@ In standard **TLS**, only the *server* authenticates with a certificate; the cli
 
 Certificate validation is the step that guarantees you're talking to the *real* server and not a machine-in-the-middle. Without it, an attacker on the path presents their own certificate, the client accepts it, and the "encrypted" channel is encrypted *to the attacker*, who reads and modifies everything before forwarding.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="With validation off the client accepts an attacker's certificate, with validation on it refuses" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Encrypted, but to whom?</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Validation off</text>
+  <rect x="14" y="52" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <rect x="156" y="52" width="88" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Attacker</text>
+  <rect x="306" y="52" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Real API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="101.0,68.0 149.0,68.0"/>
+  <path d="M156.0,68.0L149.0,72.0L149.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M94.0,68.0L101.0,64.0L101.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="251.0,68.0 299.0,68.0"/>
+  <path d="M306.0,68.0L299.0,72.0L299.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M244.0,68.0L251.0,64.0L251.0,72.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="125" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">TLS</text>
+  <text x="200" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">shows its own certificate, reads and changes everything</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Validation on (the default)</text>
+  <rect x="14" y="148" width="80" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="54.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Client</text>
+  <rect x="156" y="148" width="88" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Attacker</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="156.0,164.0 101.0,164.0"/>
+  <path d="M94.0,164.0L101.0,160.0L101.0,168.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="256" y="160" text-anchor="start" font-size="11.5" fill="var(--accent)">certificate fails</text>
+  <text x="256" y="176" text-anchor="start" font-size="11.5" fill="var(--accent)">the check: refused</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In both cases the URL still says https.</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If a certificate fails, fix the cause, not the check.</text>
+</svg>
+```
+
 The classic anti-pattern is disabling verification to silence an error in dev:
 
 ```python
@@ -4105,6 +6235,35 @@ Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
 
 It defends against **SSL-stripping** and downgrade attacks. Without HSTS, a user typing `acme.com` first hits `http://`, and an on-path attacker can intercept that plaintext request and keep the whole session on HTTP (or a lookalike), stripping the redirect to HTTPS. With HSTS remembered, the browser upgrades to HTTPS *before* sending anything, so there's no plaintext request to hijack.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Without HSTS the first request is http and can be hijacked, with HSTS the browser starts on https" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">HSTS removes the plaintext first request</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Without HSTS</text>
+  <rect x="14" y="52" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Browser</text>
+  <rect x="168" y="52" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="210.0" y="72.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Attacker</text>
+  <rect x="312" y="52" width="76" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="72.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">acme.com</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,68.0 161.0,68.0"/>
+  <path d="M168.0,68.0L161.0,72.0L161.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="131" y="61" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">http://</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="252.0,68.0 305.0,68.0"/>
+  <path d="M312.0,68.0L305.0,72.0L305.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">drops the redirect and keeps the user on http</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">With HSTS remembered</text>
+  <rect x="14" y="148" width="80" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="54.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Browser</text>
+  <rect x="312" y="148" width="76" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="168.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">acme.com</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="94.0,164.0 305.0,164.0"/>
+  <path d="M312.0,164.0L305.0,168.0L305.0,160.0Z" fill="var(--accent)"/>
+  <text x="203" y="156" text-anchor="middle" font-size="11.5" fill="var(--accent)">https:// before anything is sent</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The very first visit is still open, before the header is seen.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The preload list, built into the browser, closes that gap.</text>
+</svg>
+```
+
 The gap is the *very first* visit before the header is seen. The **preload list** closes it — domains on the browser-baked-in HSTS preload list are HTTPS-only from the first byte, even on a fresh browser. Set a long `max-age`, include subdomains carefully, and preload for high-value domains.
 
 ### Q6. Explain network segmentation and why it matters even inside a "trusted" network.
@@ -4132,6 +6291,51 @@ The **perimeter/VPN** model is the opposite: a hard boundary (firewall, VPN) sep
 | After breach | Lateral movement is easy | Every hop re-verified |
 | Enforcement | At the boundary | Everywhere, continuously |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="In a perimeter network a breached host reaches everything, in zero trust each hop is checked" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">After one breach: perimeter and zero trust</text>
+  <rect x="8" y="30" width="186" height="166" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="101" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Perimeter / VPN</text>
+  <rect x="16" y="100" width="64" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="48.0" y="120.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">breached</text>
+  <rect x="140" y="62" width="46" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="163.0" y="81.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">App</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="80.0,116.0 96.0,116.0 96.0,77.0 133.0,77.0"/>
+  <path d="M140.0,77.0L133.0,81.0L133.0,73.0Z" fill="var(--accent)"/>
+  <rect x="140" y="106" width="46" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="163.0" y="125.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">API</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="80.0,116.0 96.0,116.0 96.0,121.0 133.0,121.0"/>
+  <path d="M140.0,121.0L133.0,125.0L133.0,117.0Z" fill="var(--accent)"/>
+  <rect x="140" y="150" width="46" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="163.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">DB</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="80.0,116.0 96.0,116.0 96.0,165.0 133.0,165.0"/>
+  <path d="M140.0,165.0L133.0,169.0L133.0,161.0Z" fill="var(--accent)"/>
+  <rect x="206" y="30" width="186" height="166" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="299" y="48" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Zero trust</text>
+  <rect x="214" y="100" width="64" height="32" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="246.0" y="120.2" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">breached</text>
+  <rect x="338" y="62" width="46" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="361.0" y="81.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">App</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="278.0,116.0 294.0,116.0 294.0,77.0 305.0,77.0"/>
+  <path d="M312.0,77.0L305.0,81.0L305.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="312" y="64" width="12" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="338" y="106" width="46" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="361.0" y="125.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="278.0,116.0 294.0,116.0 294.0,121.0 305.0,121.0"/>
+  <path d="M312.0,121.0L305.0,125.0L305.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="312" y="108" width="12" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="338" y="150" width="46" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="361.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">DB</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="278.0,116.0 294.0,116.0 294.0,165.0 305.0,165.0"/>
+  <path d="M312.0,165.0L305.0,169.0L305.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="312" y="152" width="12" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="101" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">inside means trusted</text>
+  <text x="299" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">identity checked per request</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Trust comes from verified identity,</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">not from where the request starts.</text>
+</svg>
+```
+
 Why perimeter failed: cloud, remote work, mobile, and microservices erased the clean inside/outside line, and flat trusted interiors let one breach become total compromise. Zero trust rebuilds security around **identity + least privilege + continuous verification** — mTLS between services, per-request authorization, device posture checks, and no standing implicit trust. A VPN can be *part* of a zero-trust setup, but a VPN alone is still perimeter thinking.
 
 ### Q8. Explain the cloud shared responsibility model. Who secures what?
@@ -4146,6 +6350,52 @@ IaaS (VM):     you patch OS, app, data, IAM, network   | provider: hardware/hype
 PaaS (managed  you handle data, IAM, app config         | provider: OS + runtime
   DB/queue):
 SaaS:          you handle data + access config           | provider: nearly everything else
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="Layers secured by the customer and by the provider for IaaS, PaaS and SaaS" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Shared responsibility: the line moves up</text>
+  <text x="161" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">IaaS</text>
+  <text x="253" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PaaS</text>
+  <text x="345" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SaaS</text>
+  <text x="10" y="66" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Data</text>
+  <rect x="118" y="48" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="161.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you</text>
+  <rect x="210" y="48" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="253.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you</text>
+  <rect x="302" y="48" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you</text>
+  <text x="10" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Access (IAM)</text>
+  <rect x="118" y="80" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="161.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you</text>
+  <rect x="210" y="80" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="253.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you</text>
+  <rect x="302" y="80" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="345.0" y="98.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you</text>
+  <text x="10" y="130" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">App config</text>
+  <rect x="118" y="112" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="161.0" y="130.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you</text>
+  <rect x="210" y="112" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="253.0" y="130.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you</text>
+  <rect x="302" y="112" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="130.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">provider</text>
+  <text x="10" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">OS, patching</text>
+  <rect x="118" y="144" width="86" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="161.0" y="162.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">you</text>
+  <rect x="210" y="144" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="253.0" y="162.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">provider</text>
+  <rect x="302" y="144" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="162.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">provider</text>
+  <text x="10" y="194" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Hardware</text>
+  <rect x="118" y="176" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="161.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">provider</text>
+  <rect x="210" y="176" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="253.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">provider</text>
+  <rect x="302" y="176" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">provider</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Data and access are yours in every column.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Most cloud breaches are customer misconfigurations.</text>
+</svg>
 ```
 
 The higher up the stack (IaaS -> PaaS -> SaaS) the more the provider handles, but **you never fully offload — data and access control are always yours.** The most common and costly misunderstanding is assuming the provider secures your *configuration*: a public S3 bucket or an over-permissive role is entirely the customer's responsibility. Most cloud breaches are customer-side misconfigurations, not provider failures. Knowing exactly where the line sits for each service you use is the practical skill.
@@ -4245,6 +6495,30 @@ They're firewalls at different layers, and interviewers like to see you place ea
 - **Security groups** are your primary instance-level control — stateful and allow-only, attach one per role (web SG, app SG, db SG) and reference SGs as sources for clean tiering.
 - **NACLs** are a coarse subnet-wide backstop, stateless, and support explicit *deny* (useful for blocking a bad IP range across a whole subnet). Defense-in-depth beneath security groups.
 - **Network policies** move the same segmentation idea *inside* Kubernetes, controlling pod-to-pod traffic by label — covered more in the container topic.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="A NACL at the subnet edge, a security group at the instance, a network policy at the pod" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three firewalls, three scopes</text>
+  <rect x="10" y="30" width="380" height="160" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="20" y="48" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Subnet: NACL</text>
+  <text x="20" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stateless, allow and deny</text>
+  <rect x="30" y="76" width="340" height="102" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="40" y="94" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Instance: security group</text>
+  <text x="40" y="110" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">stateful, allow only</text>
+  <rect x="50" y="122" width="140" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="120" y="140" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pod</text>
+  <text x="120" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">network policy</text>
+  <rect x="210" y="122" width="140" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="280" y="140" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pod</text>
+  <text x="280" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">network policy</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="197.0,144.0 203.0,144.0"/>
+  <path d="M210.0,144.0L203.0,148.0L203.0,140.0Z" fill="var(--accent)"/>
+  <path d="M190.0,144.0L197.0,140.0L197.0,148.0Z" fill="var(--accent)"/>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stateless means the NACL needs a rule for return traffic too.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Network policies apply inside Kubernetes, by pod label.</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">All three: reach only what you must.</text>
+</svg>
+```
 
 All three implement the same principle — **segmentation and least-privilege network access** — but at instance, subnet, and pod granularity respectively. Layering them is defense in depth; the key gotcha to state is stateful-vs-stateless (NACLs need explicit return rules, security groups don't).
 
@@ -4360,6 +6634,33 @@ The practical consequence: because isolation is weaker, containers demand **defe
 
 A secure image is **minimal, scanned, non-root, secret-free, and signed.** The attacker's toolkit inside a container is whatever you shipped, so ship as little as possible.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 222" role="img" aria-label="A build stage full of tools passes one binary to a small final image" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Multi-stage build: only the binary crosses</text>
+  <rect x="10" y="32" width="160" height="142" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Build stage</text>
+  <rect x="24" y="60" width="132" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">compilers</text>
+  <rect x="24" y="90" width="132" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="107.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">dev tooling, source</text>
+  <rect x="24" y="136" width="132" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="90.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/app</text>
+  <rect x="230" y="32" width="160" height="142" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Final image</text>
+  <text x="310" y="72" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">distroless base</text>
+  <text x="310" y="90" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no shell</text>
+  <text x="310" y="108" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no package manager</text>
+  <text x="310" y="126" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user: nonroot</text>
+  <rect x="244" y="136" width="132" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="310.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">/app</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="156.0,149.0 237.0,149.0"/>
+  <path d="M244.0,149.0L237.0,153.0L237.0,145.0Z" fill="var(--accent)"/>
+  <text x="200" y="141" text-anchor="middle" font-size="11.5" fill="var(--accent)">COPY</text>
+  <text x="200" y="194" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The build tools stay behind, so code running inside</text>
+  <text x="200" y="211" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the container finds almost nothing to pivot with.</text>
+</svg>
+```
+
 ```dockerfile
 # multi-stage: build tools stay out of the final image
 FROM golang:1.22 AS build
@@ -4446,6 +6747,45 @@ Also: short-lived/rotating credentials over long-lived ones, and never log secre
 
 By default, **Kubernetes networking is wide open** — every pod can reach every other pod across namespaces. That means a single compromised pod can freely scan and attack the entire cluster: lateral movement with no friction.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="By default all pods reach each other; with default-deny only web to api is allowed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pod traffic before and after default-deny</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Default: every pod can reach every pod</text>
+  <rect x="14" y="50" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">web</text>
+  <rect x="155" y="50" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">api</text>
+  <rect x="296" y="50" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">other pod</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="111.0,65.0 148.0,65.0"/>
+  <path d="M155.0,65.0L148.0,69.0L148.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M104.0,65.0L111.0,61.0L111.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="252.0,65.0 289.0,65.0"/>
+  <path d="M296.0,65.0L289.0,69.0L289.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M245.0,65.0L252.0,61.0L252.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="59.0,87.0 59.0,100.0 341.0,100.0 341.0,87.0"/>
+  <path d="M341.0,80.0L345.0,87.0L337.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M59.0,80.0L63.0,87.0L55.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Default-deny, plus one allow rule</text>
+  <rect x="14" y="160" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="59.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">web</text>
+  <rect x="155" y="160" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">api</text>
+  <rect x="296" y="160" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="179.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">other pod</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,175.0 148.0,175.0"/>
+  <path d="M155.0,175.0L148.0,179.0L148.0,171.0Z" fill="var(--accent)"/>
+  <text x="129" y="154" text-anchor="middle" font-size="11.5" fill="var(--accent)">port 8080</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,175.0 270.0,175.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="257.0,170.0 267.0,180.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="257.0,180.0 267.0,170.0"/>
+  <text x="270" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">denied</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only the flows you list get in. A compromised pod</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">can no longer reach the whole cluster.</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Needs a CNI plugin that enforces it.</text>
+</svg>
+```
+
 A **NetworkPolicy** is a Kubernetes resource that restricts pod traffic by label selector. The essential first move is a **default-deny** policy per namespace, then explicitly allow only the flows you need:
 
 ```yaml
@@ -4465,7 +6805,42 @@ Then add targeted allow policies (e.g. "the `api` pods may receive traffic only 
 **Pod Security Standards** are Kubernetes' predefined security profiles for pod configuration, in three levels:
 - **Privileged** — unrestricted (no guardrails).
 - **Baseline** — blocks known-dangerous settings (host namespaces, privileged mode).
-- **Restricted** — hardened best practice: non-root, drop-all capabilities, no privilege escalation, read-only root fs, seccomp on.
+- **Restricted** — hardened best practice: non-root, drop-all capabilities, no privilege escalation, seccomp on.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="A pod request passes the API server and admission control, then is stored or rejected" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Admission control: checked before it is stored</text>
+  <rect x="10" y="34" width="102" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="61.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">kubectl apply</text>
+  <rect x="140" y="34" width="90" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="185.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API server</text>
+  <rect x="258" y="34" width="132" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="324.0" y="54.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Admission control</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,50.0 133.0,50.0"/>
+  <path d="M140.0,50.0L133.0,54.0L133.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,50.0 251.0,50.0"/>
+  <path d="M258.0,50.0L251.0,54.0L251.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="285.0,66.0 285.0,90.0 185.0,90.0 185.0,109.0"/>
+  <path d="M185.0,116.0L181.0,109.0L189.0,109.0Z" fill="var(--accent)"/>
+  <text x="235" y="84" text-anchor="middle" font-size="11.5" fill="var(--accent)">breaks policy</text>
+  <rect x="140" y="116" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="185.0" y="135.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rejected</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="345.0,66.0 345.0,109.0"/>
+  <path d="M345.0,116.0L341.0,109.0L349.0,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="338" y="104" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">passes</text>
+  <rect x="300" y="116" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="135.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">etcd</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="345.0,146.0 345.0,163.0"/>
+  <path d="M345.0,170.0L341.0,163.0L349.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="300" y="170" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="189.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Scheduler</text>
+  <text x="14" y="170" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Pod Security Standards</text>
+  <text x="14" y="188" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Privileged: no guardrails</text>
+  <text x="14" y="205" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Baseline: blocks known-dangerous</text>
+  <text x="14" y="222" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Restricted: hardened best practice</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Label a namespace with a level and violating pods are refused.</text>
+</svg>
+```
 
 They matter because the *default* pod settings are permissive — insecure by default. **Admission control** is the enforcement mechanism: an **admission controller** intercepts every resource at create/update time, *before* it's persisted or scheduled, and can validate, mutate, or **reject** it.
 
@@ -4495,6 +6870,34 @@ Same machinery as the supply-chain topic, with **OCI images** as the artifact. T
 ```bash
 cosign sign $REGISTRY/app@sha256:...        # sign at build (keyless via CI identity)
 cosign verify --certificate-identity=... $REGISTRY/app@sha256:...   # verify before run
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="A tag can move to another image after verification; a digest always names the same image" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Verify one image, run the same image</text>
+  <text x="170" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">you verified</text>
+  <text x="325" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">the cluster runs</text>
+  <text x="14" y="68" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">By tag</text>
+  <text x="14" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">app:latest</text>
+  <rect x="120" y="54" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">image A</text>
+  <rect x="275" y="54" width="100" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="325.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">image B</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="220.0,71.0 268.0,71.0"/>
+  <path d="M275.0,71.0L268.0,75.0L268.0,67.0Z" fill="var(--accent)"/>
+  <text x="247" y="106" text-anchor="middle" font-size="11.5" fill="var(--accent)">someone moved the tag</text>
+  <text x="14" y="144" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">By digest</text>
+  <text x="14" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">app@sha256:...</text>
+  <rect x="120" y="130" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="170.0" y="151.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">image A</text>
+  <rect x="275" y="130" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325.0" y="151.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">image A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="220.0,147.0 268.0,147.0"/>
+  <path d="M275.0,147.0L268.0,151.0L268.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="247" y="182" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">provably identical</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Admission rejects images not signed by a trusted identity.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A signature proves origin and integrity, not safety.</text>
+</svg>
 ```
 
 Then **enforce verification at admission**: a policy controller (Kyverno, OPA/Gatekeeper, or Sigstore's policy-controller) rejects any pod whose image isn't signed by a trusted identity, so unsigned or third-party images can't schedule. Pin images by **digest** (`@sha256:...`), never by mutable tag like `latest`, so "the image you verified" and "the image that runs" are provably identical.
@@ -4539,11 +6942,12 @@ spec:
       allowPrivilegeEscalation: false
       readOnlyRootFilesystem: true
       capabilities: { drop: ["ALL"] }
+      seccompProfile: { type: RuntimeDefault }
     envFrom:
     - secretRef: { name: app-db }     # secret injected, not inlined
 ```
 
-The theme: strip host access, run least-privilege/non-root, inject secrets, pin+verify the image — and enforce all of it with a **restricted Pod Security Standard** so this manifest is *rejected* rather than merely reviewed.
+The theme: strip host access, run least-privilege/non-root, inject secrets, pin+verify the image — and enforce the pod settings with a **restricted Pod Security Standard** (and the image rules with a policy engine) so this manifest is *rejected* rather than merely reviewed.
 
 ### Q12. How do you secure the container image supply chain end to end?
 
@@ -4566,6 +6970,50 @@ The through-line: every stage adds verification, and **admission control is the 
 ### Q13. When is a container's isolation not enough, and what stronger boundaries exist?
 
 Because containers share the host kernel, standard container isolation is inadequate when you're running **genuinely untrusted or hostile code** on shared infrastructure — multi-tenant SaaS running customer code, CI running arbitrary PRs, AI agents executing generated code, or malware analysis. A kernel exploit from inside any container threatens the host and every co-tenant.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="A standard container, a gVisor sandbox and a microVM, with more isolation from left to right" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What stands between the app and the host kernel</text>
+  <text x="69" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Container</text>
+  <rect x="8" y="50" width="122" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App</text>
+  <rect x="8" y="176" width="122" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Host kernel</text>
+  <text x="200" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">gVisor</text>
+  <rect x="139" y="50" width="122" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App</text>
+  <rect x="139" y="176" width="122" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Host kernel</text>
+  <text x="331" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">MicroVM</text>
+  <rect x="270" y="50" width="122" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App</text>
+  <rect x="270" y="176" width="122" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Host kernel</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="69.0,80.0 69.0,169.0"/>
+  <path d="M69.0,176.0L65.0,169.0L73.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="76" y="118" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">direct</text>
+  <text x="76" y="133" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">syscalls</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,80.0 200.0,97.0"/>
+  <path d="M200.0,104.0L196.0,97.0L204.0,97.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="139" y="104" width="122" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="123.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="currentColor">User-space kernel</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,134.0 200.0,169.0"/>
+  <path d="M200.0,176.0L196.0,169.0L204.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">rarely</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="331.0,80.0 331.0,85.0"/>
+  <path d="M331.0,92.0L327.0,85.0L335.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="270" y="92" width="122" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Its own kernel</text>
+  <rect x="270" y="134" width="122" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="331.0" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Hypervisor</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="331.0,122.0 331.0,134.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="331.0,164.0 331.0,176.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,224.0 379.0,224.0"/>
+  <path d="M386.0,224.0L379.0,228.0L379.0,220.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stronger isolation</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Hostile multi-tenant code needs a real hypervisor boundary.</text>
+</svg>
+```
 
 **Stronger boundaries, roughly increasing isolation:**
 - **Sandboxed runtimes (gVisor)** — intercept the container's syscalls in a user-space kernel, so the workload rarely touches the real host kernel directly. Reduced escape surface with modest overhead.
@@ -4712,11 +7160,75 @@ Both are out-of-bounds writes; they differ in *what sits next to the buffer*.
 | Primary mitigation | Stack canaries + NX + ASLR | Safe unlinking, heap hardening, allocator integrity checks |
 | Determinism | Fairly deterministic layout | Layout depends on allocation order ("heap grooming/feng shui") |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A stack overflow reaches the return address, a heap overflow reaches metadata and other objects" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What sits next to the buffer</text>
+  <text x="115" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stack</text>
+  <text x="305" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Heap</text>
+  <rect x="36" y="50" width="158" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="115.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Return address</text>
+  <rect x="36" y="86" width="158" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="115.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Saved registers</text>
+  <rect x="36" y="122" width="158" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="115.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buffer</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="24.0,152.0 24.0,61.0"/>
+  <path d="M24.0,54.0L28.0,61.0L20.0,61.0Z" fill="var(--accent)"/>
+  <rect x="226" y="50" width="158" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="305.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Another object</text>
+  <rect x="226" y="86" width="158" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="305.0" y="106.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Heap metadata</text>
+  <rect x="226" y="122" width="158" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="305.0" y="142.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Buffer</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="214.0,152.0 214.0,61.0"/>
+  <path d="M214.0,54.0L218.0,61.0L210.0,61.0Z" fill="var(--accent)"/>
+  <text x="115" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">takes over when the</text>
+  <text x="115" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">function returns</text>
+  <text x="305" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">takes over later, on the</text>
+  <text x="305" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">next alloc, free or call</text>
+  <text x="115" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">canaries, NX, ASLR</text>
+  <text x="305" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">safe unlinking,</text>
+  <text x="305" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">allocator checks</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Arrow: the way the overflow writes.</text>
+</svg>
+```
+
 Stack overflows are the textbook case because the return address is right there. Heap overflows are subtler: the attacker corrupts allocator bookkeeping or an adjacent object's function pointer, and the hijack fires later when that metadata or object is used. Modern allocators add integrity checks (safe unlinking) precisely to catch heap metadata corruption.
 
 ### Q3. What is a use-after-free, and why is it exploitable rather than just a crash?
 
 A use-after-free dereferences a pointer whose memory has already been `free()`d. It's not merely a crash because the freed block usually gets **reallocated** — and if the attacker can trigger an allocation of the same size in between, they control what the stale pointer now points at.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A pointer keeps its address after free, and the block is reused for attacker data" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Use-after-free: the pointer outlives the object</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1. malloc: p points at a live object</text>
+  <rect x="14" y="50" width="34" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="31.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">p</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="48.0,64.0 89.0,64.0"/>
+  <path d="M96.0,64.0L89.0,68.0L89.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="96" y="50" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="161.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">object</text>
+  <text x="238" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">handler is genuine</text>
+  <text x="14" y="102" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2. free(p): p still holds the address</text>
+  <rect x="14" y="112" width="34" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="31.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">p</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="48.0,126.0 89.0,126.0"/>
+  <path d="M96.0,126.0L89.0,130.0L89.0,122.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="96" y="112" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="161.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">freed block</text>
+  <text x="238" y="130" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">p is now stale</text>
+  <text x="14" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">3. A same-size allocation reuses the block</text>
+  <rect x="14" y="174" width="34" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="31.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">p</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="48.0,188.0 89.0,188.0"/>
+  <path d="M96.0,188.0L89.0,192.0L89.0,184.0Z" fill="var(--accent)"/>
+  <rect x="96" y="174" width="130" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="161.0" y="192.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">attacker data</text>
+  <text x="238" y="192" text-anchor="start" font-size="11.5" fill="var(--accent)">fake handler</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">p-&gt;handler() now jumps where the attacker chose.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rust rejects this at compile time; a GC never frees it early.</text>
+</svg>
+```
 
 ```c
 Object *p = malloc(sizeof(Object));
@@ -4734,7 +7246,8 @@ On its own, integer overflow is a wrap-around (`UINT_MAX + 1 == 0`). It becomes 
 ```c
 // Vulnerable: len * size can wrap to a small value
 void *buf = malloc(count * size);   // count*size overflows → tiny allocation
-memcpy(buf, src, count * size);     // ...but this copies the real (huge) length → heap overflow
+for (size_t i = 0; i < count; i++)  // ...but this writes all count elements → heap overflow
+    memcpy((char *)buf + i * size, (const char *)src + i * size, size);
 
 // Fixed: use overflow-checked allocation / explicit check
 if (count != 0 && size > SIZE_MAX / count) return ERR;  // would overflow
@@ -4767,6 +7280,39 @@ The point of an interview answer: state clearly that **each is individually bypa
 ### Q7. If NX makes the stack non-executable, how do attackers still run code? (ROP)
 
 Via **Return-Oriented Programming**. Since NX stops *injected* code from executing, attackers instead reuse **code that's already executable** — small snippets ("gadgets") ending in `ret`, scattered through the program and its libraries. By overflowing the stack with a sequence of gadget addresses, each gadget does a tiny operation and "returns" into the next, chaining into arbitrary computation — all using legitimately executable memory, so NX never triggers.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Overflowed stack addresses each lead to an existing snippet that returns to the next address" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ROP: chaining code that is already there</text>
+  <text x="80" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Overflowed stack</text>
+  <text x="300" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Existing code</text>
+  <rect x="14" y="52" width="132" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="80.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gadget address 1</text>
+  <rect x="236" y="52" width="140" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="72.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tiny step, then ret</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="146.0,63.0 229.0,63.0"/>
+  <path d="M236.0,63.0L229.0,67.0L229.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="236.0,77.0 152.7,103.9"/>
+  <path d="M146.0,106.0L151.4,100.0L153.9,107.7Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="100" width="132" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="80.0" y="120.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gadget address 2</text>
+  <rect x="236" y="100" width="140" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="120.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tiny step, then ret</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="146.0,111.0 229.0,111.0"/>
+  <path d="M236.0,111.0L229.0,115.0L229.0,107.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="236.0,125.0 152.7,151.9"/>
+  <path d="M146.0,154.0L151.4,148.0L153.9,155.7Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="148" width="132" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="80.0" y="168.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gadget address 3</text>
+  <rect x="236" y="148" width="140" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="168.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tiny step, then ret</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="146.0,159.0 229.0,159.0"/>
+  <path d="M236.0,159.0L229.0,163.0L229.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing is injected as code, so NX never triggers.</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ASLR hides the addresses; CFI rejects the jumps.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashed: ret moves on to the next address.</text>
+</svg>
+```
 
 ROP is why NX alone isn't enough. The counter-mitigations: **ASLR** (you can't chain gadgets whose addresses you don't know — hence ROP usually needs an info-leak first) and **CFI** (a `ret` or indirect jump into the middle of a function is not a valid control-flow target, so the chain is rejected). It's an arms race, which is the real lesson: mitigations raise cost, memory-safe languages remove the game.
 
@@ -4809,6 +7355,41 @@ Better still, use `snprintf`, `strlcpy` (BSD), or a bounded string type. The sen
 ### Q11. What is a double-free, and why is it dangerous?
 
 A double-free calls `free()` twice on the same pointer. It's dangerous because it **corrupts the allocator's internal free-list**: the second free re-inserts an already-freed chunk, and a carefully-timed sequence of allocations can then hand the attacker two live pointers to the same memory, or trick the allocator into returning an attacker-controlled address from a later `malloc` — a write-what-where primitive.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Freeing a chunk twice puts it on the free list twice, so two pointers get the same memory" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Double-free: one chunk on the free list twice</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1. free(p)</text>
+  <text x="14" y="69" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">free list</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,65.0 89.0,65.0"/>
+  <path d="M96.0,65.0L89.0,69.0L89.0,61.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="96" y="51" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="136.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">chunk A</text>
+  <text x="14" y="106" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2. free(p) again</text>
+  <text x="14" y="135" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">free list</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,131.0 89.0,131.0"/>
+  <path d="M96.0,131.0L89.0,135.0L89.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="96" y="117" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="136.0" y="135.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">chunk A</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="176.0,131.0 199.0,131.0"/>
+  <path d="M206.0,131.0L199.0,135.0L199.0,127.0Z" fill="var(--accent)"/>
+  <rect x="206" y="117" width="80" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="246.0" y="135.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">chunk A</text>
+  <text x="296" y="135" text-anchor="start" font-size="11.5" fill="var(--accent)">again</text>
+  <text x="14" y="172" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">3. Two later allocations</text>
+  <rect x="14" y="183" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pointer 1</text>
+  <rect x="296" y="183" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pointer 2</text>
+  <rect x="155" y="183" width="80" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">chunk A</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,197.0 148.0,197.0"/>
+  <path d="M155.0,197.0L148.0,201.0L148.0,193.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="296.0,197.0 242.0,197.0"/>
+  <path d="M235.0,197.0L242.0,193.0L242.0,201.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Two live pointers now share one piece of memory.</text>
+</svg>
+```
 
 Defences: null the pointer immediately after freeing (`free(p); p = NULL;` — freeing NULL is a no-op), use RAII/smart pointers so ownership is unambiguous, and rely on hardened allocators that detect double-frees (glibc's tcache/fastbin checks, hardened_malloc). Systemically, ownership-based languages make it a compile error (Rust won't let you move-then-free twice) and GC languages have no manual free at all. It's really a symptom of unclear ownership — the same root cause as use-after-free.
 
@@ -4951,6 +7532,37 @@ So the honest answer: CVSS Base is a *starting filter*, not a work order. Use En
 
 Traversal abuses a file path built from user input to escape the intended directory using `../` sequences (or absolute paths, or encoded variants like `%2e%2e%2f`).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="User input is joined to the base directory, resolved, and refused if it left the base" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Resolve the path first, then check it</text>
+  <rect x="90" y="30" width="220" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">file = "../../etc/passwd"</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,58.0 200.0,69.0"/>
+  <path d="M200.0,76.0L196.0,69.0L204.0,69.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="90" y="76" width="220" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="94.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">join with BASE_DIR</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,104.0 200.0,115.0"/>
+  <path d="M200.0,122.0L196.0,115.0L204.0,115.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="90" y="122" width="220" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="140.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">resolve .. and symlinks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,150.0 200.0,161.0"/>
+  <path d="M200.0,168.0L196.0,161.0L204.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="90" y="168" width="220" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="187.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Still inside BASE_DIR?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,183.0 52.0,183.0 52.0,201.0"/>
+  <path d="M52.0,208.0L48.0,201.0L56.0,201.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="70" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="208" width="76" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="226.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">open it</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="310.0,183.0 348.0,183.0 348.0,201.0"/>
+  <path d="M348.0,208.0L344.0,201.0L352.0,201.0Z" fill="var(--accent)"/>
+  <text x="330" y="176" text-anchor="middle" font-size="11.5" fill="var(--accent)">no</text>
+  <rect x="310" y="208" width="76" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="348.0" y="226.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">403</text>
+  <text x="200" y="258" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Blocklisting ../ fails against encoded and absolute paths.</text>
+</svg>
+```
+
 ```python
 # Vulnerable: user controls the path, ../ escapes the base dir
 path = os.path.join(BASE_DIR, request.args["file"])   # file = "../../etc/passwd"
@@ -4969,6 +7581,42 @@ The robust pattern is **canonicalise then verify containment**: resolve the path
 
 Deserialization reconstructs an object from a byte stream. It's *insecure* when the stream is **untrusted**, because many serializers will instantiate arbitrary types and invoke their lifecycle methods during reconstruction. An attacker crafts a payload that chains together classes already on your classpath ("gadget chains") to reach code execution — often full **RCE** without ever touching your own logic.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 258" role="img" aria-label="Native deserialization runs code before validation; a data-only format does not" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The damage happens during the rebuild</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Type-resolving serializer</text>
+  <rect x="10" y="52" width="90" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="55.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Untrusted</text>
+  <rect x="128" y="52" width="132" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="194.0" y="71.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rebuild objects</text>
+  <text x="194.0" y="86.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">arbitrary types</text>
+  <rect x="288" y="52" width="104" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="71.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Validate</text>
+  <text x="340.0" y="86.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">too late</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,74.0 121.0,74.0"/>
+  <path d="M128.0,74.0L121.0,78.0L121.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,74.0 281.0,74.0"/>
+  <path d="M288.0,74.0L281.0,78.0L281.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="194.0,96.0 194.0,111.0"/>
+  <path d="M194.0,118.0L190.0,111.0L198.0,111.0Z" fill="var(--accent)"/>
+  <text x="194" y="133" text-anchor="middle" font-size="11.5" fill="var(--accent)">gadget chain runs here</text>
+  <text x="14" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Data-only format, one known type</text>
+  <rect x="10" y="176" width="90" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="55.0" y="202.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Untrusted</text>
+  <rect x="128" y="176" width="132" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="194.0" y="195.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Read JSON</text>
+  <text x="194.0" y="210.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">plain data only</text>
+  <rect x="288" y="176" width="104" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="195.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Validate</text>
+  <text x="340.0" y="210.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">in time</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,198.0 121.0,198.0"/>
+  <path d="M128.0,198.0L121.0,202.0L121.0,194.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,198.0 281.0,198.0"/>
+  <path d="M288.0,198.0L281.0,202.0L281.0,194.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Data that cannot name a type cannot start a chain.</text>
+</svg>
+```
+
 ```java
 // Vulnerable: native deserialization of attacker bytes → gadget-chain RCE
 ObjectInputStream in = new ObjectInputStream(request.getInputStream());
@@ -4983,6 +7631,36 @@ The fixes, in order of preference: **don't deserialize untrusted data with type-
 ### Q4. What is an XXE attack and how do you stop it?
 
 XXE (XML External Entity) abuses an XML parser's DTD/entity feature. XML lets a document define entities that reference **external resources**; if the parser resolves them on untrusted input, an attacker can read local files, make the server issue requests (SSRF, e.g. to a cloud metadata endpoint), or trigger a DoS.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" role="img" aria-label="An XML document names an external entity and the parser reads a file or calls a service" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">XXE: the parser fetches what the document names</text>
+  <rect x="10" y="62" width="112" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="66.0" y="82.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Untrusted XML</text>
+  <text x="66.0" y="97.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">names an entity</text>
+  <rect x="156" y="62" width="92" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="202.0" y="82.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">XML parser</text>
+  <text x="202.0" y="97.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">resolves it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="122.0,85.0 149.0,85.0"/>
+  <path d="M156.0,85.0L149.0,89.0L149.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="284" y="38" width="106" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="337.0" y="58.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Local file</text>
+  <rect x="284" y="100" width="106" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="337.0" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Internal URL</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="248.0,76.0 266.0,76.0 266.0,54.0 277.0,54.0"/>
+  <path d="M284.0,54.0L277.0,58.0L277.0,50.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="248.0,94.0 266.0,94.0 266.0,116.0 277.0,116.0"/>
+  <path d="M284.0,116.0L277.0,120.0L277.0,112.0Z" fill="var(--accent)"/>
+  <text x="337" y="148" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(SSRF)</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="202.0,108.0 202.0,143.0"/>
+  <path d="M202.0,150.0L198.0,143.0L206.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="122" y="150" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="202.0" y="169.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Response</text>
+  <text x="290" y="169" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">file contents</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The fix is parser configuration, not cleaning the XML:</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">turn off DTDs and external entities.</text>
+</svg>
+```
 
 ```xml
 <!-- Attacker payload: entity points at a local file -->
@@ -5030,6 +7708,43 @@ Prevention is a *design-time* activity: **threat model** each feature ("how woul
 ### Q7. What is mass assignment / over-posting, and how do you prevent it?
 
 Mass assignment happens when a framework **auto-binds every field in the request body** to your internal object. If the object has sensitive fields the client shouldn't control, the attacker simply *includes them* and the framework sets them.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Binding the whole body sets isAdmin; an allow-list lets only name and email through" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mass assignment: who chooses the fields?</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Whole body bound to the model</text>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Allow-list in between</text>
+  <rect x="10" y="50" width="104" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62" y="73" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name</text>
+  <text x="62" y="93" text-anchor="middle" font-size="11.5" fill="var(--accent)">isAdmin: true</text>
+  <rect x="286" y="50" width="104" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338" y="73" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name</text>
+  <rect x="10" y="164" width="104" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name</text>
+  <text x="62" y="207" text-anchor="middle" font-size="11.5" fill="var(--accent)">isAdmin: true</text>
+  <rect x="286" y="164" width="104" height="58" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,69.0 279.0,69.0"/>
+  <path d="M286.0,69.0L279.0,73.0L279.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="114.0,89.0 279.0,89.0"/>
+  <path d="M286.0,89.0L279.0,93.0L279.0,85.0Z" fill="var(--accent)"/>
+  <text x="338" y="93" text-anchor="middle" font-size="11.5" fill="var(--accent)">isAdmin: true</text>
+  <text x="62" y="124" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">request</text>
+  <text x="338" y="124" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user model</text>
+  <rect x="154" y="164" width="92" height="58" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="187" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">name</text>
+  <text x="200" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">email</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,183.0 147.0,183.0"/>
+  <path d="M154.0,183.0L147.0,187.0L147.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,183.0 279.0,183.0"/>
+  <path d="M286.0,183.0L279.0,187.0L279.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,203.0 134.0,203.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="135.0,198.0 145.0,208.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="135.0,208.0 145.0,198.0"/>
+  <text x="338" y="207" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">isAdmin unset</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">List what is permitted, never what is forbidden.</text>
+</svg>
+```
 
 ```javascript
 // Vulnerable: whole body bound to the user model
@@ -5135,6 +7850,35 @@ Related terms worth distinguishing: a **PoC** (proof-of-concept) demonstrates th
 ### Q14. How would you defend against business-logic abuse in a promo-code / checkout flow?
 
 You can't scan your way there; you design against the incentive. Work through the **abuse cases**:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="An order moves from unpaid to paid to confirmed; a jump from unpaid to confirmed is refused" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The server owns the order of steps</text>
+  <rect x="10" y="84" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Unpaid</text>
+  <rect x="150" y="84" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Paid</text>
+  <rect x="290" y="84" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Confirmed</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,100.0 143.0,100.0"/>
+  <path d="M150.0,100.0L143.0,104.0L143.0,96.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,100.0 283.0,100.0"/>
+  <path d="M290.0,100.0L283.0,104.0L283.0,96.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="60.0,84.0 60.0,54.0 340.0,54.0 340.0,66.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="335.0,69.0 345.0,79.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="335.0,79.0 345.0,69.0"/>
+  <text x="200" y="42" text-anchor="middle" font-size="11.5" fill="var(--accent)">jump to confirmation: refused</text>
+  <text x="14" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Redeeming a coupon</text>
+  <rect x="14" y="158" width="372" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="24" y="166" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="99.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">apply discount</text>
+  <rect x="226" y="166" width="150" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="301.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mark redeemed</text>
+  <text x="200" y="185" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One atomic step: applying the coupon also marks it</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">redeemed, so it cannot be used twice.</text>
+</svg>
+```
 
 - **Replay / reuse** — coupon used many times, or across accounts. *Defend:* enforce single-use server-side (atomic "mark redeemed" in the same transaction as applying it), bind to account, cap per-user redemptions.
 - **Value manipulation** — negative quantity, negative price, quantity overflow, stacking non-stackable discounts. *Defend:* validate ranges server-side, reject non-positive quantities, enforce mutual-exclusion rules on the server.
@@ -5253,6 +7997,46 @@ IR closes the loop opened by every other topic: the memory-safety and common-vul
 
 The standard NIST/SANS lifecycle has six phases, and the interview answer should stress that they're a *loop*, weighted toward the ends:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="Six phases from prepare to lessons learned, with lessons feeding back into prepare" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Incident response is a loop</text>
+  <rect x="8" y="44" width="108" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="66.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Prepare</text>
+  <text x="62.0" y="81.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">runbooks, drills</text>
+  <rect x="140" y="44" width="116" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="198.0" y="66.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Detect</text>
+  <text x="198.0" y="81.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">triage and scope</text>
+  <rect x="280" y="44" width="112" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="66.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Contain</text>
+  <text x="336.0" y="81.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stop the spread</text>
+  <rect x="280" y="136" width="112" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="158.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. Eradicate</text>
+  <text x="336.0" y="173.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">remove foothold</text>
+  <rect x="140" y="136" width="116" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="198.0" y="158.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5. Recover</text>
+  <text x="198.0" y="173.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">back to good</text>
+  <rect x="8" y="136" width="108" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="158.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">6. Learn</text>
+  <text x="62.0" y="173.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">blameless</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="116.0,69.0 133.0,69.0"/>
+  <path d="M140.0,69.0L133.0,73.0L133.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,69.0 273.0,69.0"/>
+  <path d="M280.0,69.0L273.0,73.0L273.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="336.0,94.0 336.0,129.0"/>
+  <path d="M336.0,136.0L332.0,129.0L340.0,129.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="280.0,161.0 263.0,161.0"/>
+  <path d="M256.0,161.0L263.0,157.0L263.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,161.0 123.0,161.0"/>
+  <path d="M116.0,161.0L123.0,157.0L123.0,165.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,136.0 62.0,101.0"/>
+  <path d="M62.0,94.0L66.0,101.0L58.0,101.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="70" y="119" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">action items</text>
+  <text x="328" y="119" text-anchor="end" font-size="11.5" fill="var(--accent)">in this order</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Stop the bleeding before you operate.</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">How well you prepared decides how the rest goes.</text>
+</svg>
+```
+
 1. **Prepare** — the unglamorous 80%: IR plan and runbooks, roles and on-call, communication channels, logging/monitoring in place, access and tooling ready, and *practice* (tabletops). How well you prepared determines how the incident actually goes.
 2. **Detect & analyse** — identify that something happened (from SIEM alerts, hunting, a report, an external tip), triage severity, and scope it: what's affected, how bad, is it ongoing?
 3. **Contain** — stop the spread *now*: isolate compromised hosts, revoke credentials/sessions, block C2 — short-term containment to halt damage while you plan proper remediation (and while preserving evidence).
@@ -5283,6 +8067,42 @@ The reason is sharp: **logs are widely read, retained, shipped to third-party SI
 ### Q3. What is a SIEM and what role does detection engineering play?
 
 A **SIEM** (Security Information and Event Management) is the platform that **aggregates logs and events from across the estate** — endpoints, servers, network gear, cloud, applications — into one place, then **correlates** them and raises alerts. Its value is correlation across sources: a failed-login spike on the VPN *plus* a new admin account *plus* an outbound connection to an unusual host tells a story no single log does.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="A SIEM correlates three separate events into one alert, using rules that people maintain" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three weak signals, one strong alert</text>
+  <rect x="10" y="34" width="126" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73.0" y="52.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">VPN</text>
+  <text x="73.0" y="67.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">failed-login spike</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="136.0,55.0 167.9,72.6"/>
+  <path d="M174.0,76.0L165.9,76.1L169.8,69.1Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="84" width="126" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73.0" y="102.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Accounts</text>
+  <text x="73.0" y="117.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new admin</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="136.0,105.0 167.8,88.3"/>
+  <path d="M174.0,85.0L169.7,91.8L165.9,84.7Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="134" width="126" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="73.0" y="152.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Network</text>
+  <text x="73.0" y="167.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">unusual outbound</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="136.0,155.0 170.3,99.9"/>
+  <path d="M174.0,94.0L173.7,102.1L166.9,97.8Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="174" y="62" width="96" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="222.0" y="82.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SIEM</text>
+  <text x="222.0" y="97.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">correlates</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="270.0,85.0 297.0,85.0"/>
+  <path d="M304.0,85.0L297.0,89.0L297.0,81.0Z" fill="var(--accent)"/>
+  <rect x="304" y="62" width="86" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="347.0" y="82.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One alert</text>
+  <text x="347.0" y="97.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">high fidelity</text>
+  <rect x="160" y="140" width="124" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="222.0" y="158.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Detection rules</text>
+  <text x="222.0" y="173.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">written and tuned</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="222.0,140.0 222.0,115.0"/>
+  <path d="M222.0,108.0L226.0,115.0L218.0,115.0Z" fill="var(--accent)"/>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No single log tells the story. The rules do the detecting:</text>
+  <text x="200" y="229" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">an untuned SIEM only makes noise.</text>
+</svg>
+```
 
 But a SIEM is just the engine. The security actually comes from **detection engineering** — the discipline of *writing, testing, and tuning the detection rules/analytics* that turn raw events into high-fidelity alerts. Good detection engineering:
 
@@ -5317,6 +8137,25 @@ The mindset: **a detection you can't respond to is worse than no detection**, be
 
 **IOCs (Indicators of Compromise)** are *atomic artifacts* of a known attack: file hashes, malicious IPs/domains, URLs, registry keys. **TTPs (Tactics, Techniques, and Procedures)** describe attacker *behaviour*: how they gain access, escalate, move laterally, and exfiltrate (e.g. "credential dumping," "living-off-the-land via signed binaries").
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="A pyramid with easily changed indicators at the base and attacker behaviour at the top" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What it costs the attacker to change</text>
+  <path d="M130,34L172,104L88,104Z" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <path d="M85,110L175,110L217,180L43,180Z" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="130" y="92" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TTPs</text>
+  <text x="130" y="138" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">IOCs</text>
+  <text x="130" y="155" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hashes, IPs,</text>
+  <text x="130" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">domains</text>
+  <text x="194" y="62" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Expensive to change</text>
+  <text x="194" y="79" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">how they operate</text>
+  <text x="230" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Trivial to change</text>
+  <text x="230" y="155" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">rotate an IP,</text>
+  <text x="230" y="170" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">recompile</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Block known-bad IOCs as a cheap first layer,</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">then detect behaviour.</text>
+</svg>
+```
+
 The distinction drives detection strategy via the **"Pyramid of Pain"**: IOCs are trivial for an attacker to change — rotate an IP, recompile to change a hash — so detections built purely on IOCs are brittle and always a step behind. TTPs are **expensive for the attacker to change** because they reflect *how they operate*; detecting the behaviour ("a service account suddenly enumerating the domain") catches them even when they've swapped all their infrastructure.
 
 So mature detection engineering leans toward **behaviour-based detection mapped to TTPs (MITRE ATT&CK)**, using IOCs as a fast, cheap first layer (block known-bad) but never the whole strategy. Threat hunting (Q9) is almost entirely TTP-driven for the same reason: you're looking for the *behaviour* of an adversary who has, by definition, evaded your IOC-based tooling.
@@ -5327,6 +8166,41 @@ So mature detection engineering leans toward **behaviour-based detection mapped 
 
 - **Order of volatility** — capture the most ephemeral evidence first: memory (RAM), running processes and network connections, then disk, then logs/backups. Reboot or careless handling destroys volatile evidence.
 - **Preserve, don't alter** — work on **forensic images / copies**, never the live original; verify integrity with **cryptographic hashes** so you can prove the evidence wasn't modified. Analysis happens on the copy.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Evidence in the order to collect it, from memory to logs, then hashed and copied" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Collect what disappears first</text>
+  <rect x="44" y="32" width="200" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="144.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Memory (RAM)</text>
+  <text x="28" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1</text>
+  <rect x="44" y="66" width="200" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="144.0" y="84.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Processes, connections</text>
+  <text x="28" y="84" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2</text>
+  <rect x="44" y="100" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="144.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Disk</text>
+  <text x="28" y="118" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3</text>
+  <rect x="44" y="134" width="200" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="144.0" y="152.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Logs and backups</text>
+  <text x="28" y="152" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="262.0,34.0 262.0,153.0"/>
+  <path d="M262.0,160.0L258.0,153.0L266.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="274" y="58" text-anchor="start" font-size="11.5" fill="var(--accent)">gone after</text>
+  <text x="274" y="73" text-anchor="start" font-size="11.5" fill="var(--accent)">a reboot</text>
+  <text x="274" y="136" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">lasts longer</text>
+  <rect x="14" y="182" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Original</text>
+  <rect x="150" y="182" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Image</text>
+  <rect x="286" y="182" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="201.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Analysis</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,197.0 143.0,197.0"/>
+  <path d="M150.0,197.0L143.0,201.0L143.0,193.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,197.0 279.0,197.0"/>
+  <path d="M286.0,197.0L279.0,201.0L279.0,193.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Work on the copy; matching hashes prove it was not altered.</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Chain of custody: log who held it, when, and every handoff.</text>
+</svg>
+```
 
 **Chain of custody** is the documented, **unbroken record of who collected, handled, transferred, and stored each piece of evidence, when, and how it was protected.** It exists so the evidence is *trustworthy* and, if it ever reaches litigation or law enforcement, *admissible* — any unexplained gap lets the evidence be challenged. In practice: timestamp and hash on collection, log every handoff, restrict and record access, store securely.
 
@@ -5339,6 +8213,34 @@ This is a real tension and the answer is *it depends on the stakes*, decided del
 - **Contain fast when** ongoing damage is severe and escalating — active data exfiltration, ransomware encrypting live, spreading laterally. Stopping the bleeding wins; some evidence loss is acceptable.
 - **Preserve first when** the incident may involve legal action, regulated data, insider threat, or nation-state activity, *and* the immediate damage is bounded. Here you **capture volatile evidence before remediating** — memory image, live network/process state — because a reboot or reimage destroys it forever.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Powering off loses memory; network quarantine keeps both memory and disk for imaging" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cut the attacker off, keep the evidence</text>
+  <text x="102" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Power it off</text>
+  <rect x="14" y="50" width="176" height="92" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">host</text>
+  <text x="298" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Quarantine it</text>
+  <rect x="210" y="50" width="176" height="92" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298" y="68" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">host</text>
+  <rect x="28" y="78" width="70" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="63" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Memory</text>
+  <text x="63" y="116" text-anchor="middle" font-size="11.5" fill="var(--accent)">lost</text>
+  <rect x="106" y="78" width="70" height="50" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="141" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Disk</text>
+  <text x="141" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kept</text>
+  <rect x="224" y="78" width="70" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="259" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Memory</text>
+  <text x="259" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kept</text>
+  <rect x="302" y="78" width="70" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="337" y="100" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Disk</text>
+  <text x="337" y="116" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kept</text>
+  <text x="102" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">attacker cut off</text>
+  <text x="298" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">attacker cut off</text>
+  <text x="200" y="192" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Then rotate credentials, snapshot and take the image.</text>
+  <text x="200" y="209" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If damage is escalating fast, stopping it comes first.</text>
+</svg>
+```
+
 Practical way to get both: prefer containment actions that **isolate without destroying state** — network-quarantine the host (block its traffic) rather than powering it off, disable/rotate the compromised credentials, and snapshot VMs — so the attacker is cut off *but* memory and disk are preserved for imaging. Involve **legal and leadership early** for anything with disclosure or litigation implications, so the collect-vs-contain call is made with the right context, not by a lone responder at 3am.
 
 The senior signal: naming the tradeoff explicitly, defaulting to *isolate-then-image* rather than *power-off*, and knowing that the right answer changes with the incident's legal and business stakes.
@@ -5346,6 +8248,35 @@ The senior signal: naming the tradeoff explicitly, defaulting to *isolate-then-i
 ### Q9. What is threat hunting and how does it differ from automated detection?
 
 **Threat hunting is proactive, hypothesis-driven searching for attackers who have already evaded your automated defences.** Automated detection is *reactive* — it waits for a known-bad pattern to fire an alert. Hunting starts from the **assume-breach premise** ("a sophisticated attacker is already in — where would they be and what would they be doing?") and goes looking, *without* waiting for an alert.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A hunt goes from hypothesis to query to investigation to a new automated detection" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The threat-hunting cycle</text>
+  <rect x="14" y="40" width="150" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="61.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Hypothesis</text>
+  <text x="89.0" y="76.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">what would they do?</text>
+  <rect x="236" y="40" width="150" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="61.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Query</text>
+  <text x="311.0" y="76.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SIEM, EDR, logs</text>
+  <rect x="236" y="134" width="150" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="155.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Investigate</text>
+  <text x="311.0" y="170.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">is it real?</text>
+  <rect x="14" y="134" width="150" height="48" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="89.0" y="155.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">New detection</text>
+  <text x="89.0" y="170.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">now automated</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="164.0,64.0 229.0,64.0"/>
+  <path d="M236.0,64.0L229.0,68.0L229.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="311.0,88.0 311.0,127.0"/>
+  <path d="M311.0,134.0L307.0,127.0L315.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,158.0 171.0,158.0"/>
+  <path d="M164.0,158.0L171.0,154.0L171.0,162.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="89.0,134.0 89.0,95.0"/>
+  <path d="M89.0,88.0L93.0,95.0L85.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="97" y="115" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">hunt for the next thing</text>
+  <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Starts from assume breach, not from an alert.</text>
+  <text x="200" y="225" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">What a hunt finds once, automation finds from then on.</text>
+</svg>
+```
 
 A hunt cycle: form a **hypothesis** grounded in attacker TTPs or threat intel ("if an attacker compromised a service account, we'd see it authenticating from unusual hosts or enumerating the directory") → **query** the telemetry (SIEM, EDR, logs) for evidence → **investigate** findings → and, crucially, **feed results back** — a hunt that finds a real technique becomes a *new automated detection* so you never have to hunt for that manually again.
 
@@ -5446,7 +8377,7 @@ Compliance is *risk transfer and evidence*, not security itself. Security is "ca
 - **CCPA/CPRA** — California's analogue; right to know, delete, and opt out of "sale" of personal data.
 - **Right to erasure** ("right to be forgotten") — data subjects can demand deletion; you must be able to actually find and delete their data.
 - **PCI-DSS** — contractual standard for anyone handling payment cards; the biggest win is *never storing the PAN* (tokenise / outsource to a processor).
-- **SOC 2** — AICSPA audit report on controls against the Trust Services Criteria (security, availability, confidentiality, processing integrity, privacy). Type I = design at a point in time; Type II = operating effectiveness over a window.
+- **SOC 2** — AICPA audit report on controls against the Trust Services Criteria (security, availability, confidentiality, processing integrity, privacy). Type I = design at a point in time; Type II = operating effectiveness over a window.
 - **ISO 27001** — international certifiable standard for an Information Security Management System (ISMS).
 - **Pseudonymisation vs anonymisation** — pseudonymised data can be re-linked with a key (still personal data under GDPR); anonymised data cannot be re-identified (out of scope).
 - **DPA / DPIA** — Data Processing Agreement (contract with a processor) / Data Protection Impact Assessment (risk assessment for high-risk processing).
@@ -5547,6 +8478,35 @@ The senior framing: every field of PII is a *liability with carrying cost* — p
 - **Backups** are the classic snag: you generally can't surgically delete one record from an immutable backup. Accepted approach: document that erasure applies to live systems immediately and to backups on their rotation cycle, and ensure restored backups re-apply pending deletions.
 - **Crypto-shredding** is a powerful pattern: encrypt each user's data with a per-user key; to "delete," destroy the key. The ciphertext becomes unrecoverable everywhere at once — including backups.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Destroying one per-user key makes every encrypted copy unreadable, backups included" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Crypto-shredding: delete the key, not the copies</text>
+  <rect x="14" y="90" width="112" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="70" y="109" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Alice's key</text>
+  <text x="70" y="124" text-anchor="middle" font-size="11.5" fill="var(--accent)">destroyed</text>
+  <rect x="236" y="36" width="150" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="55.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Database</text>
+  <text x="311.0" y="70.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ciphertext only</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="126.0,104.0 206.0,58.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="211.0,53.0 221.0,63.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="211.0,63.0 221.0,53.0"/>
+  <rect x="236" y="90" width="150" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="109.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Data warehouse</text>
+  <text x="311.0" y="124.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ciphertext only</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="126.0,112.0 206.0,112.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="211.0,107.0 221.0,117.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="211.0,117.0 221.0,107.0"/>
+  <rect x="236" y="144" width="150" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="311.0" y="163.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Backup</text>
+  <text x="311.0" y="178.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ciphertext only</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="126.0,120.0 206.0,166.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="211.0,161.0 221.0,171.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="211.0,171.0 221.0,161.0"/>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each user's data is encrypted with that user's own key.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No key, no way to read any copy.</text>
+</svg>
+```
+
 Design tip: centralise PII behind a service so erasure and access requests have one authoritative place to act, rather than chasing fifteen denormalised copies.
 
 ### Q4. Explain the core principles of GDPR that an engineer must design for.
@@ -5570,6 +8530,31 @@ Key clocks and thresholds:
 - **GDPR** — notify the supervisory authority **within 72 hours** of *becoming aware*, unless the breach is "unlikely to result in a risk to rights and freedoms." Notify affected **individuals without undue delay** if the risk is *high*.
 - **PCI-DSS / card schemes and many US state laws** — separate, often faster, notification duties to card networks and consumers.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 238" role="img" aria-label="A timeline from breach to awareness to the 72 hour deadline for telling the authority" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The GDPR clock starts at awareness</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,92.0 383.0,92.0"/>
+  <path d="M390.0,92.0L383.0,96.0L383.0,88.0Z" fill="currentColor" fill-opacity=".75"/>
+  <circle cx="40" cy="92" r="6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="180" cy="92" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="320" cy="92" r="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="14" y="118" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Breach happens</text>
+  <text x="180" y="118" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You are aware</text>
+  <text x="320" y="118" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Deadline</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="193.0,70.0 307.0,70.0"/>
+  <path d="M314.0,70.0L307.0,74.0L307.0,66.0Z" fill="var(--accent)"/>
+  <path d="M186.0,70.0L193.0,66.0L193.0,74.0Z" fill="var(--accent)"/>
+  <text x="250" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">72 hours</text>
+  <text x="320" y="134" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tell the authority</text>
+  <text x="100" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">logs must show</text>
+  <text x="100" y="77" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">this happened</text>
+  <rect x="14" y="152" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="170.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">High risk to people? Tell them too, without undue delay.</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Strong encryption with safe keys may remove the duty</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">to notify individuals.</text>
+</svg>
+```
+
 **What reduces the obligation**: if the data was **strongly encrypted and the keys weren't compromised**, individual notification may not be required, because the data is unintelligible to the attacker. This is a concrete reason encryption-at-rest earns its keep beyond just "best practice."
 
 Engineering implications: you need **detection and logging good enough to know a breach happened and what was in scope** (which records, which fields) — you can't meet a 72-hour clock if it takes you three weeks to figure out what was taken. This ties governance directly to your logging/monitoring and incident-response capability.
@@ -5579,6 +8564,34 @@ Engineering implications: you need **detection and logging good enough to know a
 **PCI-DSS** (Payment Card Industry Data Security Standard) is a contractual standard imposed by the card brands on anyone who stores, processes, or transmits cardholder data. It has 12 requirement areas (network security, encryption, access control, monitoring, testing, policy).
 
 The single most important design move: **don't store cardholder data at all — especially never the full PAN, and never the CVV after authorisation (storing CVV is flatly prohibited).** Instead:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="The card number goes straight to the processor and only a token reaches your servers" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Keep the card number off your servers</text>
+  <rect x="14" y="40" width="130" height="48" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="61.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Customer</text>
+  <text x="79.0" y="76.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hosted fields</text>
+  <rect x="256" y="40" width="130" height="48" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="61.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Processor</text>
+  <text x="321.0" y="76.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">holds the card</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="144.0,64.0 249.0,64.0"/>
+  <path d="M256.0,64.0L249.0,68.0L249.0,60.0Z" fill="var(--accent)"/>
+  <text x="200" y="56" text-anchor="middle" font-size="11.5" fill="var(--accent)">card number</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="321.0,88.0 321.0,127.0"/>
+  <path d="M321.0,134.0L317.0,127.0L325.0,127.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="313" y="116" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">token</text>
+  <rect x="170" y="134" width="216" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="278" y="153" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your servers</text>
+  <text x="278" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">token, last 4 digits,</text>
+  <text x="278" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">card brand, expiry</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="79.0,88.0 79.0,165.0 138.0,165.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="141.0,160.0 151.0,170.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="141.0,170.0 151.0,160.0"/>
+  <text x="60" y="184" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">never the card</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Fewer systems touch the card, so fewer are in PCI scope.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Storing the CVV after authorisation is prohibited.</text>
+</svg>
+```
 
 - Send card details **directly to a PCI-compliant processor** (Stripe, Adyen, Braintree) via their hosted fields / iframe so the raw PAN never touches your servers.
 - Store only the processor's **token** plus non-sensitive metadata (last 4 digits, card brand, expiry) for display.
@@ -5683,6 +8696,40 @@ Logging is a compliance requirement (SOC 2, PCI, ISO 27001 all mandate audit tra
 Under GDPR:
 - The **controller** decides *why* and *how* personal data is processed — that's usually your company for your users' data.
 - The **processor** processes data *on the controller's behalf and instructions* — e.g. your cloud provider, your email-sending vendor, your analytics SaaS.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="Personal data flows from users to you, on to processors and their sub-processors" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Who holds your users' data</text>
+  <rect x="10" y="92" width="66" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="43.0" y="113.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Users</text>
+  <rect x="100" y="84" width="90" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="145.0" y="106.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You</text>
+  <text x="145.0" y="121.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">controller</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="76.0,109.0 93.0,109.0"/>
+  <path d="M100.0,109.0L93.0,113.0L93.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="44" width="112" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="282.0" y="65.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Cloud provider</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,101.0 221.3,66.2"/>
+  <path d="M226.0,61.0L224.3,68.9L218.3,63.5Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="92" width="112" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="282.0" y="113.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Email vendor</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,109.0 219.0,109.0"/>
+  <path d="M226.0,109.0L219.0,113.0L219.0,105.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="140" width="112" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="282.0" y="161.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Analytics SaaS</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,117.0 221.3,151.8"/>
+  <path d="M226.0,157.0L218.3,154.5L224.3,149.1Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="338.0,157.0 366.0,157.0 366.0,171.0"/>
+  <path d="M366.0,178.0L362.0,171.0L370.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="268" y="178" width="122" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="329.0" y="197.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Its own vendors</text>
+  <text x="282" y="36" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">processors</text>
+  <text x="176" y="198" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">sub-processors</text>
+  <text x="100" y="60" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a DPA with each</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">You stay accountable for the whole chain: a breach</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">anywhere in it can be yours to notify.</text>
+</svg>
+```
 
 Why an engineer cares:
 - **Every third party you send PII to is a processor**, and you (the controller) remain accountable for their handling. You need a **Data Processing Agreement (DPA)** with each, and you must vet their security (this is vendor risk management, which SOC 2/ISO also require).
@@ -5845,6 +8892,40 @@ Also applies to people (JIT/temporary elevation instead of standing admin), API 
 - **Fail-closed / fail-secure**: when something errors, times out, or is ambiguous, **deny access**. This is what you want for security-critical decisions.
 - **Fail-open**: when something errors, **allow access**. This turns an availability problem into a security breach.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 264" role="img" aria-label="An access check can say yes, say no or fail; failing open grants access, failing closed denies" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What happens when the check itself breaks</text>
+  <rect x="120" y="32" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Is this user allowed?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,62.0 66.5,93.5"/>
+  <path d="M60.0,96.0L65.1,89.8L68.0,97.3Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,62.0 200.0,89.0"/>
+  <path d="M200.0,96.0L196.0,89.0L204.0,89.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,62.0 333.5,93.5"/>
+  <path d="M340.0,96.0L332.0,97.3L334.9,89.8Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="88" y="78" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <text x="312" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no</text>
+  <rect x="14" y="96" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="115.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Allow</text>
+  <rect x="140" y="96" width="120" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="115.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Error or timeout</text>
+  <rect x="294" y="96" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="115.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Deny</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="170.0,126.0 106.2,158.8"/>
+  <path d="M100.0,162.0L104.4,155.2L108.1,162.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="230.0,126.0 293.8,158.8"/>
+  <path d="M300.0,162.0L291.9,162.4L295.6,155.2Z" fill="var(--accent)"/>
+  <rect x="14" y="162" width="172" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="100.0" y="182.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fail open: allow</text>
+  <text x="100.0" y="197.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">an outage is a bypass</text>
+  <rect x="214" y="162" width="172" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="300.0" y="182.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fail closed: deny</text>
+  <text x="300.0" y="197.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">an outage is an outage</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Ask what an attacker does if they can cause</text>
+  <text x="200" y="251" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the error on demand.</text>
+</svg>
+```
+
 The canonical trap: an authorisation check that calls an external policy service.
 
 ```javascript
@@ -5916,6 +8997,37 @@ This is the "never mix data and code across a boundary" principle again — enco
 
 The deep principle behind parameterised queries is **separate code from data**: send the *structure* of a command through a trusted channel and the *user data* through a separate channel that can never be reinterpreted as structure. That principle generalises far past SQL.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="Concatenation mixes command and input in one string; parameters send them separately" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Keep the command and the data apart</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Built by joining strings</text>
+  <rect x="14" y="50" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">command text</text>
+  <rect x="126" y="50" width="84" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="168.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user input</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="210.0,65.0 255.0,65.0"/>
+  <path d="M262.0,65.0L255.0,69.0L255.0,61.0Z" fill="var(--accent)"/>
+  <rect x="262" y="44" width="126" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325.0" y="63.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Interpreter</text>
+  <text x="325.0" y="78.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sees one command</text>
+  <text x="200" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Input can become part of the command.</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Parameterised</text>
+  <rect x="14" y="148" width="160" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="167.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">command structure</text>
+  <rect x="14" y="186" width="160" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="94.0" y="205.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user input</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,163.0 255.0,163.0"/>
+  <path d="M262.0,163.0L255.0,167.0L255.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="174.0,201.0 255.0,201.0"/>
+  <path d="M262.0,201.0L255.0,205.0L255.0,197.0Z" fill="var(--accent)"/>
+  <rect x="262" y="148" width="126" height="68" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="325" y="177" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Interpreter</text>
+  <text x="325" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data stays data</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SQL parameters, argument arrays for OS commands,</text>
+  <text x="200" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">auto-escaping templates: all the same move.</text>
+</svg>
+```
+
 ```python
 # SQL — vulnerable vs parameterised
 cursor.execute("SELECT * FROM users WHERE name = '" + name + "'")   # injection
@@ -5933,6 +9045,49 @@ Whenever you catch yourself building a string that mixes a fixed command with va
 ### Q7. What is complete mediation, and how is it violated in real apps?
 
 **Complete mediation** means *every* access to a protected resource is checked for authorisation, *every* time — you never cache an "allowed" decision and then skip the check on subsequent or alternate paths.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="Per-route checks leave one path open; a central policy layer covers every path" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Complete mediation: no path skips the check</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Checks scattered per route</text>
+  <rect x="10" y="50" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="68.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Main route</text>
+  <rect x="10" y="84" width="116" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="102.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Batch endpoint</text>
+  <rect x="166" y="50" width="80" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="206.0" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Check</text>
+  <rect x="300" y="50" width="90" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="85.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Invoices</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,64.0 159.0,64.0"/>
+  <path d="M166.0,64.0L159.0,68.0L159.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,64.0 293.0,64.0"/>
+  <path d="M300.0,64.0L293.0,68.0L293.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="126.0,98.0 293.0,98.0"/>
+  <path d="M300.0,98.0L293.0,102.0L293.0,94.0Z" fill="var(--accent)"/>
+  <text x="213" y="113" text-anchor="middle" font-size="11.5" fill="var(--accent)">nobody added one here</text>
+  <text x="14" y="144" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One policy layer for all</text>
+  <rect x="10" y="154" width="116" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="171.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Main route</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,167.0 159.0,167.0"/>
+  <path d="M166.0,167.0L159.0,171.0L159.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="186" width="116" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="203.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Batch endpoint</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,199.0 159.0,199.0"/>
+  <path d="M166.0,199.0L159.0,203.0L159.0,195.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="218" width="116" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="235.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Admin API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,231.0 159.0,231.0"/>
+  <path d="M166.0,231.0L159.0,235.0L159.0,227.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="166" y="154" width="80" height="90" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="206" y="194" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Is it</text>
+  <text x="206" y="210" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">yours?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,199.0 293.0,199.0"/>
+  <path d="M300.0,199.0L293.0,203.0L293.0,195.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="300" y="168" width="90" height="62" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Invoices</text>
+  <text x="200" y="267" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Being logged in is not enough: check each object, every time.</text>
+</svg>
+```
 
 The most common violation is **broken object-level authorisation (IDOR/BOLA)** — the app checks you're *logged in* but not that *this* object is yours:
 
@@ -6060,6 +9215,59 @@ The flaw is **validating once at the edge and treating data as "clean" forever a
 ```
 [Client] → [API gateway: validates input] → [Service A] → [Service B] → [DB]
                                                 trusts A      trusts B
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Data entering behind the gateway skips the only check; checking at each boundary closes that" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Validated once is not clean forever</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Checked only at the edge</text>
+  <text x="14" y="170" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Checked at every boundary</text>
+  <rect x="10" y="50" width="86" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gateway</text>
+  <rect x="118" y="50" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="158.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service A</text>
+  <rect x="220" y="50" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="260.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service B</text>
+  <rect x="322" y="50" width="68" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="356.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DB</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,66.0 111.0,66.0"/>
+  <path d="M118.0,66.0L111.0,70.0L111.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="198.0,66.0 213.0,66.0"/>
+  <path d="M220.0,66.0L213.0,70.0L213.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,66.0 315.0,66.0"/>
+  <path d="M322.0,66.0L315.0,70.0L315.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="200" y="108" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="260.0" y="125.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Message queue</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="260.0,108.0 260.0,89.0"/>
+  <path d="M260.0,82.0L264.0,89.0L256.0,89.0Z" fill="var(--accent)"/>
+  <rect x="10" y="180" width="86" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="53.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gateway</text>
+  <rect x="118" y="180" width="80" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="158.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service A</text>
+  <rect x="220" y="180" width="80" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="260.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service B</text>
+  <rect x="322" y="180" width="68" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="356.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DB</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,196.0 111.0,196.0"/>
+  <path d="M118.0,196.0L111.0,200.0L111.0,192.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="198.0,196.0 213.0,196.0"/>
+  <path d="M220.0,196.0L213.0,200.0L213.0,192.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,196.0 315.0,196.0"/>
+  <path d="M322.0,196.0L315.0,200.0L315.0,192.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="200" y="238" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="260.0" y="255.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Message queue</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,238.0 260.0,219.0"/>
+  <path d="M260.0,212.0L264.0,219.0L256.0,219.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="53" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">validates</text>
+  <text x="158" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trusts</text>
+  <text x="270" y="98" text-anchor="start" font-size="11.5" fill="var(--accent)">never checked</text>
+  <text x="53" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">validates</text>
+  <text x="158" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">validates</text>
+  <text x="270" y="228" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">validates</text>
+  <text x="356" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">bound</text>
+  <text x="356" y="257" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">query</text>
+  <text x="200" y="279" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Safety comes from how each boundary uses the data.</text>
+</svg>
 ```
 
 Problems:
@@ -6367,6 +9575,37 @@ Now **STRIDE**:
 - **D — Denial of service / abuse**: carding attacks (testing stolen cards), payment brute force. → Rate limit, velocity checks, CAPTCHA, fraud signals.
 - **E — Elevation of privilege**: manipulate order/authz to get goods without paying, or replay a webhook to mark unpaid orders paid. → Verify webhook signatures + idempotency; enforce server-side that fulfilment only follows a *verified* processor confirmation.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="The client sends the card to the processor; the server sets the amount and waits for a signed webhook" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Payment: the server decides, the webhook confirms</text>
+  <rect x="10" y="32" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Customer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,60.0 60.0,244.0"/>
+  <rect x="150" y="32" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,60.0 200.0,202.0"/>
+  <rect x="290" y="32" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Processor</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="340.0,60.0 340.0,244.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,88.0 333.0,88.0"/>
+  <path d="M340.0,88.0L333.0,92.0L333.0,84.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="270" y="81" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">card, hosted fields</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="60.0,120.0 193.0,120.0"/>
+  <path d="M200.0,120.0L193.0,124.0L193.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="130.0" y="113" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">order, no price</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,152.0 333.0,152.0"/>
+  <path d="M340.0,152.0L333.0,156.0L333.0,148.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="270.0" y="145" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">amount we computed</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,184.0 207.0,184.0"/>
+  <path d="M200.0,184.0L207.0,180.0L207.0,188.0Z" fill="var(--accent)"/>
+  <text x="270.0" y="177" text-anchor="middle" font-size="11.5" fill="var(--accent)">signed webhook</text>
+  <rect x="118" y="202" width="164" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="221.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Verify, then fulfil</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A price sent by the client is never trusted.</text>
+  <text x="200" y="278" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing ships on an unverified confirmation.</text>
+</svg>
+```
+
 **Prioritise**: (1) tokenise so card data never lands here, (2) server-authoritative amounts + verified webhooks (the classic business-logic bugs), (3) fraud/rate limiting. Ties to PCI-DSS (Privacy/Compliance topic).
 
 ### Q10. What is the "security mindset," and how do you demonstrate it in an interview?
@@ -6395,6 +9634,40 @@ This is **SSRF (Server-Side Request Forgery)**. The server makes a request to a 
 - `http://169.254.169.254/latest/meta-data/...` — the **cloud metadata endpoint**, to steal IAM credentials (the classic cloud escalation).
 - `http://localhost:6379/`, internal admin panels, `http://10.0.0.5/` — internal services behind the firewall.
 - `file://` — local file read; other schemes for further abuse.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="An attacker cannot reach internal services but the server can, and fetches them on request" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">SSRF: the server makes the call for the attacker</text>
+  <rect x="10" y="74" width="84" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="95.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Attacker</text>
+  <rect x="134" y="66" width="102" height="50" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="185.0" y="88.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your server</text>
+  <text x="185.0" y="103.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fetches any URL</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="94.0,91.0 127.0,91.0"/>
+  <path d="M134.0,91.0L127.0,95.0L127.0,87.0Z" fill="var(--accent)"/>
+  <text x="112" y="83" text-anchor="middle" font-size="11.5" fill="var(--accent)">url</text>
+  <rect x="268" y="40" width="124" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="60.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Cloud metadata</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,82.0 262.6,60.4"/>
+  <path d="M268.0,56.0L265.1,63.5L260.0,57.3Z" fill="var(--accent)"/>
+  <rect x="268" y="80" width="124" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="100.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">localhost</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,91.0 261.1,94.9"/>
+  <path d="M268.0,96.0L260.5,98.9L261.7,91.0Z" fill="var(--accent)"/>
+  <rect x="268" y="120" width="124" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="140.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Internal hosts</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="236.0,100.0 263.3,130.8"/>
+  <path d="M268.0,136.0L260.4,133.4L266.3,128.1Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="52.0,108.0 52.0,172.0 244.0,172.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="247.0,167.0 257.0,177.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="247.0,177.0 257.0,167.0"/>
+  <text x="150" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">direct access: blocked</text>
+  <text x="14" y="202" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Two independent controls</text>
+  <text x="14" y="220" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">In the app: allowlist hosts, check the resolved IP.</text>
+  <text x="14" y="237" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">On the network: egress rules forbid internal ranges.</text>
+  <text x="14" y="262" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">IMDSv2 needs a token, which breaks naive SSRF.</text>
+</svg>
+```
 
 **Fixes (defense in depth — one isn't enough):**
 - **Allowlist** the destinations: only permit the specific hosts/domains the feature legitimately needs. Denylisting internal ranges alone is bypassable (DNS rebinding, redirects, IPv6, octal/decimal IP encodings).
@@ -6435,6 +9708,51 @@ Worked example (force MFA on all users?): goal = stop account takeover from stol
 ### Q14. Threat-model service-to-service communication in a microservices system.
 
 **The core shift**: don't treat "internal" as "trusted." The old model — hard perimeter, soft interior — means one compromised service can freely reach everything (huge blast radius). The answer is **zero trust**: *never trust, always verify*, regardless of network location.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="In a trusted interior a compromised service reaches all others; with zero trust only its dependency" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One compromised service: how far does it reach?</text>
+  <text x="100" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Trusted interior</text>
+  <rect x="8" y="50" width="184" height="160" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="18" y="114" width="62" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="49.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <text x="49" y="162" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">compromised</text>
+  <text x="300" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Zero trust</text>
+  <rect x="208" y="50" width="184" height="160" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="218" y="114" width="62" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="249.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <text x="249" y="162" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">compromised</text>
+  <rect x="130" y="62" width="50" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="155.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="80.0,122.0 124.7,82.6"/>
+  <path d="M130.0,78.0L127.4,85.6L122.1,79.6Z" fill="var(--accent)"/>
+  <rect x="330" y="62" width="50" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="355.0" y="82.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="280.0,122.0 324.7,82.6"/>
+  <path d="M330.0,78.0L327.4,85.6L322.1,79.6Z" fill="var(--accent)"/>
+  <rect x="130" y="114" width="50" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="155.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="80.0,130.0 123.0,130.0"/>
+  <path d="M130.0,130.0L123.0,134.0L123.0,126.0Z" fill="var(--accent)"/>
+  <rect x="330" y="114" width="50" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="355.0" y="134.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="280.0,130.0 308.0,130.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="309.0,125.0 319.0,135.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="309.0,135.0 319.0,125.0"/>
+  <rect x="130" y="166" width="50" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="155.0" y="186.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="80.0,138.0 124.7,177.4"/>
+  <path d="M130.0,182.0L122.1,180.4L127.4,174.4Z" fill="var(--accent)"/>
+  <rect x="330" y="166" width="50" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="355.0" y="186.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">D</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="280.0,138.0 308.0,170.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="309.0,171.0 319.0,181.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="309.0,181.0 319.0,171.0"/>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mTLS: each hop proves who is calling and is encrypted.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Network policy: B accepts only the services that need it,</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">so A reaches only its explicit dependencies.</text>
+</svg>
+```
 
 **Trust boundaries** are now *every* service-to-service hop, not just the edge. STRIDE across that boundary:
 - **S — Spoofing**: service A impersonated, or a compromised pod calls service B pretending to be A. → **mTLS** — each service has an identity (cert), both ends authenticate. Or signed service tokens (SPIFFE/JWT). B verifies *who* is calling.
