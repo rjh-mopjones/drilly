@@ -188,11 +188,71 @@ In practice you use both: **RED** on your services to see user-facing symptoms, 
 
 **Black-box** — monitoring from the outside, as a user experiences it: synthetic probes, health checks, HTTP pings, DNS/TLS checks (e.g. Prometheus blackbox_exporter). It tells you *symptoms* — "the login page returns 500 from outside the cluster" — without knowing the cause.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A black-box probe goes through DNS and the load balancer like a user, while white-box metrics come from inside the service" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Outside view, inside view</text>
+  <rect x="14" y="40" width="122" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="75.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Black-box probe</text>
+  <rect x="170" y="40" width="56" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="198.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DNS</text>
+  <rect x="260" y="40" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="316.0" y="59.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Load balancer</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="136.0,55.0 163.0,55.0"/>
+  <path d="M170.0,55.0L163.0,59.0L163.0,51.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="226.0,55.0 253.0,55.0"/>
+  <path d="M260.0,55.0L253.0,59.0L253.0,51.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="316.0,70.0 316.0,105.0"/>
+  <path d="M316.0,112.0L312.0,105.0L320.0,105.0Z" fill="var(--accent)"/>
+  <text x="14" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">sees the symptom a user sees</text>
+  <rect x="126" y="112" width="262" height="80" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="257" y="132" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Your service</text>
+  <rect x="134" y="146" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="174.0" y="165.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">queue depth</text>
+  <rect x="218" y="146" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="257.0" y="165.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GC pauses</text>
+  <rect x="300" y="146" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="165.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cache hits</text>
+  <rect x="14" y="138" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="55.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">White-box</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,153.0 103.0,153.0"/>
+  <path d="M96.0,153.0L103.0,149.0L103.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="186" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">sees why</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">DNS or balancer broken: internal metrics can look fine.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Page on the outside view, debug with the inside one.</text>
+</svg>
+```
+
 You need both. **Black-box** is symptom-oriented and catches things white-box misses: the load balancer is misconfigured, DNS is broken, a whole region is unreachable — cases where your internal metrics look fine because requests never arrive. It's also great for alerting because it correlates with actual user pain. **White-box** is what you use to *diagnose* once black-box (or an SLO) tells you something's wrong. Classic pairing: page on black-box/symptom signals, debug with white-box.
 
 ### Q7. Explain the control-loop / feedback view of observability. Why does it matter?
 
 A production system plus its operators forms a **feedback control loop**: the system emits telemetry (the sensor reading), humans or automation compare it to a desired state (SLOs, thresholds), and act to correct drift (scale up, roll back, page an engineer, trip a circuit breaker). Observability is the **sensing** half of that loop — without good outputs, you're steering blind.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A system emits telemetry, it is compared with a target, and someone or something acts on the system" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Observability is the sensing half of a loop</text>
+  <rect x="120" y="36" width="160" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="56.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Production system</text>
+  <rect x="286" y="100" width="100" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Telemetry</text>
+  <rect x="110" y="164" width="180" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="184.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Compare with SLOs</text>
+  <rect x="14" y="100" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.0" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Act</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="280.0,52.0 336.0,52.0 336.0,93.0"/>
+  <path d="M336.0,100.0L332.0,93.0L340.0,93.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="336.0,132.0 336.0,180.0 297.0,180.0"/>
+  <path d="M290.0,180.0L297.0,176.0L297.0,184.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,180.0 64.0,180.0 64.0,139.0"/>
+  <path d="M64.0,132.0L68.0,139.0L60.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="64.0,100.0 64.0,52.0 113.0,52.0"/>
+  <path d="M120.0,52.0L113.0,56.0L113.0,48.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="112" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">scale up, roll back,</text>
+  <text x="200" y="128" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">page an engineer</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Automation closes fast loops, people close slow ones.</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Telemetry nobody acts on is waste.</text>
+</svg>
+```
 
 Why it matters in an interview: it reframes observability from "collect data" to "close the loop." Telemetry that nobody acts on is waste. The framing drives concrete decisions:
 
@@ -229,6 +289,32 @@ The distinction matters because they're often conflated in vendor pitches. You c
 - **MTTR (Mean Time To Recovery/Repair)** — average time from detection to service restored. (Sometimes split further: acknowledge, diagnose, mitigate, resolve.)
 
 They're the operational KPIs that justify observability spend, because incident cost ≈ impact × duration, and duration = MTTD + MTTR.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 224" role="img" aria-label="Incident duration is time to detect plus time to recover, and diagnosis is usually the largest part of recovery" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An incident on a timeline</text>
+  <text x="14" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">starts</text>
+  <text x="130" y="42" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">noticed</text>
+  <text x="386" y="42" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">restored</text>
+  <rect x="14" y="50" width="116" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">MTTD</text>
+  <rect x="130" y="50" width="256" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="258.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">MTTR</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="130.0,84.0 14.0,116.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="386.0,84.0 386.0,116.0"/>
+  <rect x="14" y="116" width="88" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="136.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">acknowledge</text>
+  <rect x="102" y="116" width="142" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="173.0" y="136.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">diagnose</text>
+  <rect x="244" y="116" width="74" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="281.0" y="136.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">mitigate</text>
+  <rect x="318" y="116" width="68" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="352.0" y="136.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">resolve</text>
+  <text x="200" y="172" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Symptom-based alerts shorten MTTD.</text>
+  <text x="200" y="189" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The three pillars shorten diagnosis, usually the biggest chunk.</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lengths are illustrative.</text>
+</svg>
+```
 
 Observability attacks both:
 
@@ -279,6 +365,26 @@ Interview use: place an org honestly, then name the *next* concrete step. A team
 ### Q14. Walk me through how you'd debug an "everything is slow" report using the three pillars.
 
 I move from cheap-and-broad to expensive-and-narrow:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Debugging narrows from metrics to traces to logs" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Scope, localise, explain</text>
+  <rect x="14" y="32" width="372" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. Metrics: is it real, and where?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,66.0 200.0,91.0"/>
+  <path d="M200.0,98.0L196.0,91.0L204.0,91.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="86" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">one service, a few endpoints</text>
+  <rect x="60" y="98" width="280" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="119.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Traces: which hop is slow?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,132.0 200.0,157.0"/>
+  <path d="M200.0,164.0L196.0,157.0L204.0,157.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="152" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">one dependency, a trace ID</text>
+  <rect x="100" y="164" width="200" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Logs: what exactly?</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Start cheap and broad, finish expensive and narrow.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The trace ID carries you from one pillar to the next.</text>
+</svg>
+```
 
 1. **Metrics first (is it real, and where?)** — check the golden signals / RED dashboards. Is latency actually up, on which service, which endpoints, since when? Correlate with traffic (a spike?) and saturation (CPU/memory/queue depth near limits?). Check the deploy timeline — did a release line up with the onset? This scopes the blast radius in seconds without touching a log.
 2. **Traces next (where in the path?)** — pull traces for slow requests on the affected endpoint. The waterfall shows *which hop* eats the time: is it our service's own compute, a slow downstream dependency, a database call, or lock/queue wait? Compare a slow trace against a fast baseline. This is what stops the "blame the database" guessing game.
@@ -429,6 +535,28 @@ A counter's raw value is **cumulative since the process started** and is essenti
 
 The restart problem makes this mandatory, not just convenient. When a process restarts, its counters **reset to 0**. If you naively did `current - previous`, a restart would produce a huge *negative* number (e.g. from 4.2M back to 500). `rate()` and `increase()` are **counter-reset-aware**: they detect the drop, treat it as a reset, and correct for it, so a restart doesn't corrupt your rate. That's the whole reason Prometheus distinguishes counters from gauges — the type tells PromQL "this can reset; handle it."
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A counter climbs, drops to zero at a restart and climbs again, while its rate stays level" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A restart resets the counter, not the rate</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Raw counter</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,50.0 20.0,126.0 386.0,126.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,103.2 38.0,99.4 56.0,95.6 74.0,91.8 92.0,88.0 110.0,84.2 128.0,80.4 146.0,76.6 164.0,72.8 182.0,69.0 200.0,65.2 218.0,61.4 236.0,57.6 254.0,53.8"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="272.0,124.1 290.0,120.3 308.0,116.5 326.0,112.7 344.0,108.9 362.0,105.1 380.0,101.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="263.0,50.0 263.0,126.0"/>
+  <text x="269.0" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">restart: back to 0</text>
+  <text x="14" y="154" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Increase per scrape</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,162.0 20.0,232.0 386.0,232.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,200.0 386.0,200.0"/>
+  <text x="14" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="38.0,185.0 56.0,185.0 74.0,185.0 92.0,185.0 110.0,185.0 128.0,185.0 146.0,185.0 164.0,185.0 182.0,185.0 200.0,185.0 218.0,185.0 236.0,185.0 254.0,185.0 272.0,186.9 290.0,186.9 308.0,186.9 326.0,186.9 344.0,185.0 362.0,185.0 380.0,185.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="254.0,185.0 269.3,221.5"/>
+  <path d="M272.0,228.0L265.6,223.1L273.0,220.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="28" y="176" text-anchor="start" font-size="11.5" fill="var(--accent)">rate(): detects the drop</text>
+  <text x="252" y="220" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">plain subtraction: hugely negative</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative: traffic is steady throughout.</text>
+</svg>
+```
+
 ```promql
 # per-second request rate over 5m, correct across restarts
 rate(http_requests_total[5m])
@@ -513,6 +641,44 @@ Both capture a *distribution* (e.g. request latency) so you can get percentiles,
 
 The decisive property is **aggregatability**. In a distributed system with N instances, you want the *overall* p99, and you **cannot** get it from N per-instance summary quantiles (you can't average p99s). With histograms you `sum` the bucket counts across all instances *then* run `histogram_quantile()` — mathematically valid. So **histograms usually win** in microservice/Kubernetes environments.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Histogram buckets from two pods can be summed before taking a quantile, summary quantiles cannot be merged" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where the percentile is computed</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Histogram: pods send buckets</text>
+  <rect x="14" y="52" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buckets</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,66.0 127.3,74.0"/>
+  <path d="M134.0,76.0L126.2,77.9L128.4,70.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="88" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="106.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">buckets</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,102.0 127.3,94.0"/>
+  <path d="M134.0,92.0L128.4,97.8L126.2,90.1Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="134" y="68" width="110" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="189.0" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">sum buckets</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="244.0,84.0 269.0,84.0"/>
+  <path d="M276.0,84.0L269.0,88.0L269.0,80.0Z" fill="var(--accent)"/>
+  <rect x="276" y="68" width="110" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="331.0" y="88.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">overall p99</text>
+  <text x="331" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">valid</text>
+  <text x="14" y="150" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Summary: pods send finished p99s</text>
+  <rect x="14" y="160" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="178.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">its own p99</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,174.0 127.3,182.0"/>
+  <path d="M134.0,184.0L126.2,185.9L128.4,178.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="196" width="86" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="214.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">its own p99</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,210.0 127.3,202.0"/>
+  <path d="M134.0,200.0L128.4,205.8L126.2,198.1Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="134" y="176" width="110" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="189.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">average?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="244.0,192.0 269.0,192.0"/>
+  <path d="M276.0,192.0L269.0,196.0L269.0,188.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="276" y="176" width="110" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="331.0" y="196.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">no meaning</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Buckets add up across pods. Percentiles do not.</text>
+</svg>
+```
+
 Summaries' edges: exact quantiles on a single instance and no bucket-choice needed — fine for a singleton or when you truly never aggregate. The cost of classic histograms is choosing bucket boundaries and the series-per-bucket cardinality — which is exactly what **native/exponential histograms** fix (next question).
 
 ### Q8. What are native (exponential) histograms and why do they matter?
@@ -531,6 +697,20 @@ They matter because bucket cardinality is a real operational cost of classic his
 
 An **average collapses a distribution to a single number**, which hides exactly the part that hurts users — the tail. If 99 requests take 10ms and 1 takes 5,000ms, the mean is ~60ms, which looks *great*, while 1% of users are having a terrible time. Averages are dominated by the bulk and blind to outliers.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Ninety-nine requests take 10 ms, one takes 5,000 ms, and the mean is about 60 ms" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The mean hides the one bad request</text>
+  <text x="20" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">99 requests: 10 ms each</text>
+  <rect x="20" y="50" width="0.7" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="20" y="92" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Mean of all 100: about 60 ms</text>
+  <rect x="20" y="100" width="4.3" height="20" fill="currentColor" fill-opacity="0.3"/>
+  <text x="20" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">1 request: 5,000 ms</text>
+  <rect x="20" y="150" width="360.0" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bars are to scale. The mean looks great,</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">yet 1% of users wait five seconds.</text>
+</svg>
+```
+
 **Percentiles** describe the shape:
 
 - **p50 (median)** — the typical experience; half of requests are faster.
@@ -548,10 +728,10 @@ Practical note: also separate **success vs error latency** — a flood of fast e
 
 You can't average percentiles because a percentile is a **non-linear function of the underlying distribution** — it's not additive. Consider two pods:
 
-- Pod A: p99 = 100ms. Pod B: p99 = 100ms.
-- Naive average: (100 + 100) / 2 = 100ms.
+- Pod A: p99 = 2,000ms. Pod B: p99 = 100ms.
+- Naive average: (2,000 + 100) / 2 = 1,050ms.
 
-But if Pod A serves 1 request/sec and Pod B serves 10,000/sec, the *true* combined p99 is dominated by Pod B's distribution and could be wildly different from 100ms. The average of the two p99s has no statistical meaning — you're averaging summary statistics of different-sized, differently-shaped datasets.
+But if Pod A serves 1 request/sec and Pod B serves 10,000/sec, the *true* combined p99 is dominated by Pod B's distribution and sits close to 100ms. The average of the two p99s has no statistical meaning — you're averaging summary statistics of different-sized, differently-shaped datasets.
 
 The correct approach is to **aggregate the raw distribution first, then compute the percentile once** — which is exactly what histograms enable:
 
@@ -585,6 +765,32 @@ Why it matters: conventions make metrics **self-documenting and composable**. Wh
 
 **Pull** (Prometheus default): the monitoring server periodically **scrapes** an HTTP `/metrics` endpoint on each target. **Push**: the application/agent **sends** metrics *to* the collector (StatsD, Graphite, InfluxDB, OTLP push, Prometheus Pushgateway).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="With pull the server scrapes the app, with push the app sends to a collector" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pull and push: who starts the call</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Pull</text>
+  <rect x="14" y="52" width="110" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="69.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus</text>
+  <rect x="276" y="52" width="110" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App /metrics</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="124.0,69.0 269.0,69.0"/>
+  <path d="M276.0,69.0L269.0,73.0L269.0,65.0Z" fill="var(--accent)"/>
+  <text x="200" y="62" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET, on a timer</text>
+  <text x="200" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Scrape fails: up = 0. Target health comes free.</text>
+  <text x="200" y="123" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The server sets the load.</text>
+  <text x="14" y="156" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Push</text>
+  <rect x="14" y="166" width="110" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="187.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Collector</text>
+  <rect x="276" y="166" width="110" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="331.0" y="187.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App or job</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="276.0,183.0 131.0,183.0"/>
+  <path d="M124.0,183.0L131.0,179.0L131.0,187.0Z" fill="var(--accent)"/>
+  <text x="200" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">sends its metrics</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Silence is ambiguous: down, or just quiet?</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Suits short jobs that exit before a scrape.</text>
+</svg>
+```
+
 | | Pull (scrape) | Push |
 |---|---|---|
 | Who initiates | Monitoring server | The target |
@@ -600,6 +806,34 @@ Prometheus favors **pull** for good reasons: you get **target health for free** 
 
 The **scrape interval** (Prometheus) is how often the server pulls each target — commonly 15s or 30s. It sets the **resolution** of every series: one sample per interval, so a 15s interval means you literally cannot see anything shorter than ~15s in the data.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="A five second spike is missed by a 30 second scrape interval and caught by a 15 second one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A 5 s spike between two scrapes</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">What really happened</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="26.0,90.0 234.8,90.0 234.8,52.0 249.3,52.0 249.3,90.0 374.0,90.0"/>
+  <text x="257.29999999999995" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">5 s spike</text>
+  <text x="14" y="114" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Scraped every 30 s: nothing to see</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="26.0,164.0 113.0,164.0 200.0,164.0 287.0,164.0 374.0,164.0"/>
+  <circle cx="26.0" cy="164" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="113.0" cy="164" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="200.0" cy="164" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="287.0" cy="164" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="374.0" cy="164" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="14" y="184" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Scraped every 15 s: one sample lands on it</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="26.0,234.0 69.5,234.0 113.0,234.0 156.5,234.0 200.0,234.0 243.5,200.0 287.0,234.0 330.5,234.0 374.0,234.0"/>
+  <circle cx="26.0" cy="234" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="69.5" cy="234" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="113.0" cy="234" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="156.5" cy="234" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="200.0" cy="234" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="243.5" cy="200" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="287.0" cy="234" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="330.5" cy="234" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="374.0" cy="234" r="3.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Half the interval means twice the samples to store.</text>
+</svg>
+```
+
 Tradeoffs:
 
 - **Shorter interval (higher resolution)** → catches brief spikes, faster detection, smoother graphs — but **more samples = more storage, memory, and ingest load**, multiplied across every series. Halving the interval doubles sample volume.
@@ -612,6 +846,26 @@ Choose per signal: fast-moving, alert-critical metrics may warrant 15s; slow inf
 ### Q14. What is staleness in a metrics system?
 
 **Staleness** is how the system handles a series that *stops being reported*. When a target disappears (pod deleted, target de-scheduled) or simply stops exposing a particular series, Prometheus doesn't keep returning the last value forever — after a scrape where the series is absent, Prometheus inserts a **staleness marker**, and queries then treat that series as **no longer existing** (returning no data) rather than as flatlining at the old value.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Without staleness a dead pod's series stays flat at its last value, with staleness it ends" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">When a pod disappears</text>
+  <text x="14" y="40" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Without staleness handling</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,50.0 20.0,100.0 386.0,100.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="20.0,84.0 54.0,78.0 88.0,82.0 122.0,72.0 156.0,76.0 190.0,68.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="190.0,50.0 190.0,100.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="190.0,68.0 380.0,68.0"/>
+  <text x="200" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">frozen: looks healthy</text>
+  <text x="14" y="132" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">With a staleness marker</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,142.0 20.0,192.0 386.0,192.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="20.0,176.0 54.0,170.0 88.0,174.0 122.0,164.0 156.0,168.0 190.0,160.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="190.0,142.0 190.0,192.0"/>
+  <circle cx="190" cy="160" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="200" y="164" text-anchor="start" font-size="11.5" fill="var(--accent)">no data: gone looks gone</text>
+  <text x="190" y="118" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pod dies</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A frozen value can hide an outage from an alert.</text>
+</svg>
+```
 
 Why it matters:
 
@@ -785,6 +1039,47 @@ Prometheus is deliberately a **single binary** with a few internal parts, plus a
 - **Pushgateway** (optional, separate) — holds metrics pushed by short-lived batch jobs so Prometheus can scrape them.
 - **Service discovery** (config, not a process for k8s/consul/file SD) — feeds the current target list to retrieval.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="The Prometheus server contains retrieval, storage, rules and an API, with Alertmanager and Grafana outside it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One server, a few companions</text>
+  <rect x="126" y="32" width="146" height="204" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus server</text>
+  <rect x="138" y="60" width="122" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="87.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Retrieval</text>
+  <rect x="138" y="120" width="122" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="138.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TSDB</text>
+  <rect x="138" y="162" width="122" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rules</text>
+  <rect x="138" y="200" width="122" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PromQL API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="199.0,106.0 199.0,113.0"/>
+  <path d="M199.0,120.0L195.0,113.0L203.0,113.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="199.0,148.0 199.0,155.0"/>
+  <path d="M199.0,162.0L195.0,155.0L203.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="8" y="52" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Discovery</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,68.0 131.0,68.0"/>
+  <path d="M138.0,68.0L131.0,72.0L131.0,64.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="8" y="86" width="92" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="54.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Exporters</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="138.0,98.0 107.0,98.0"/>
+  <path d="M100.0,98.0L107.0,94.0L107.0,102.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="54" y="130" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">scraped</text>
+  <rect x="292" y="162" width="100" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="342.0" y="180.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Alertmanager</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="260.0,176.0 285.0,176.0"/>
+  <path d="M292.0,176.0L285.0,180.0L285.0,172.0Z" fill="var(--accent)"/>
+  <text x="342" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">firing alerts</text>
+  <rect x="292" y="200" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="342.0" y="218.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Grafana</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="292.0,214.0 267.0,214.0"/>
+  <path d="M260.0,214.0L267.0,210.0L267.0,218.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="342" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">queries</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Prometheus decides when an alert fires.</text>
+  <text x="200" y="276" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Alertmanager decides how, and whether, it is sent.</text>
+</svg>
+```
+
 Grafana is the usual visualization front end on top. The key architectural point for interviews: **alerting is split** — Prometheus decides *when* an alert fires; Alertmanager decides *how/whether it's delivered*. And storage is **local to each server**, which shapes HA and scaling.
 
 ### Q3. What does a scrape config look like, and what is a target?
@@ -844,6 +1139,36 @@ They run at **different phases** of the scrape and act on **different things**:
 | Typical use | Keep/drop *targets*; set `job`/`instance`/`app`; sharding | Drop noisy *metrics*; strip high-cardinality *labels*; rename |
 | Affects | Whether/how a target is scraped at all | Which samples survive and how they're labeled |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="relabel_configs filters targets before the scrape and metric_relabel_configs filters samples after it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two relabel phases, one scrape</text>
+  <rect x="14" y="32" width="180" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Discovered targets</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,62.0 104.0,73.0"/>
+  <path d="M104.0,80.0L100.0,73.0L108.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="80" width="180" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="104.0" y="99.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">relabel_configs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,110.0 104.0,121.0"/>
+  <path d="M104.0,128.0L100.0,121.0L108.0,121.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="206" y="92" text-anchor="start" font-size="11.5" fill="var(--accent)">keep or drop whole targets,</text>
+  <text x="206" y="108" text-anchor="start" font-size="11.5" fill="var(--accent)">set target labels</text>
+  <rect x="14" y="128" width="180" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="147.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">GET /metrics</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,158.0 104.0,169.0"/>
+  <path d="M104.0,176.0L100.0,169.0L108.0,169.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="206" y="147" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the scrape itself</text>
+  <rect x="14" y="176" width="180" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="104.0" y="195.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">metric_relabel_configs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,206.0 104.0,217.0"/>
+  <path d="M104.0,224.0L100.0,217.0L108.0,217.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="206" y="188" text-anchor="start" font-size="11.5" fill="var(--accent)">drop noisy metrics, strip</text>
+  <text x="206" y="204" text-anchor="start" font-size="11.5" fill="var(--accent)">high-cardinality labels</text>
+  <rect x="14" y="224" width="180" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104.0" y="243.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Stored in the TSDB</text>
+  <text x="206" y="243" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">only what survived both</text>
+</svg>
+```
+
 ```yaml
 scrape_configs:
   - job_name: "api"
@@ -884,6 +1209,43 @@ The **Pushgateway** is a component that **holds pushed metrics in memory so Prom
 
 It exists to solve exactly **one** problem: **short-lived / batch jobs** that start, do work, and *exit before Prometheus could ever scrape them* — a nightly cron, a CI job, a one-off migration. For those it's the right tool (push the result on completion).
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A batch job pushes and exits, but a crashed service behind the gateway still looks present" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pushgateway: fine for jobs, wrong for services</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Batch job: its last values wait here</text>
+  <rect x="14" y="52" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Nightly job</text>
+  <rect x="152" y="52" width="100" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="202.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pushgateway</text>
+  <rect x="298" y="52" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,67.0 145.0,67.0"/>
+  <path d="M152.0,67.0L145.0,71.0L145.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="298.0,67.0 259.0,67.0"/>
+  <path d="M252.0,67.0L259.0,63.0L259.0,71.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="275" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">scrape</text>
+  <text x="14" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Long-lived service: a crash is hidden</text>
+  <rect x="14" y="152" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="60.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service</text>
+  <rect x="152" y="152" width="100" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="202.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pushgateway</text>
+  <rect x="298" y="152" width="92" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="171.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="106.0,167.0 145.0,167.0"/>
+  <path d="M152.0,167.0L145.0,171.0L145.0,163.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="298.0,167.0 259.0,167.0"/>
+  <path d="M252.0,167.0L259.0,163.0L259.0,171.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="275" y="160" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">scrape</text>
+  <text x="129" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">push</text>
+  <text x="200" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The job exits before any scrape could reach it.</text>
+  <text x="60" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">crashed</text>
+  <text x="202" y="200" text-anchor="middle" font-size="11.5" fill="var(--accent)">old value kept</text>
+  <text x="344" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gateway up = 1</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">up describes the gateway, not your service.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Let services expose /metrics and be scraped directly.</text>
+</svg>
+```
+
 It's an **anti-pattern for long-lived services** because:
 
 - **It breaks the free health signal.** Prometheus scrapes the *Pushgateway*, not your service, so `up` reflects the gateway's health, not your instances'. A dead service that already pushed still looks "present." You lose pull's best feature.
@@ -896,6 +1258,45 @@ For services, the right pattern is the opposite: let the service **expose `/metr
 ### Q8. How does the Prometheus TSDB store data — head block, WAL, blocks, compaction?
 
 Prometheus's local TSDB is layered for both crash-safety and query efficiency:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Samples go to a write-ahead log and an in-memory head block, then to two hour blocks that are compacted and finally deleted" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">How a sample moves through the TSDB</text>
+  <rect x="14" y="70" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="89.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Samples</text>
+  <rect x="130" y="36" width="236" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="248.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Head block: ~2h, in memory</text>
+  <rect x="130" y="104" width="236" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="248.0" y="123.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Write-ahead log, on disk</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,85.0 110.0,85.0 110.0,51.0 123.0,51.0"/>
+  <path d="M130.0,51.0L123.0,55.0L123.0,47.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="92.0,85.0 110.0,85.0 110.0,119.0 123.0,119.0"/>
+  <path d="M130.0,119.0L123.0,123.0L123.0,115.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="310.0,104.0 310.0,73.0"/>
+  <path d="M310.0,66.0L314.0,73.0L306.0,73.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="302" y="89" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">replayed after a crash</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="366.0,51.0 388.0,51.0 388.0,181.0 373.0,181.0"/>
+  <path d="M366.0,181.0L373.0,177.0L373.0,185.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="380" y="158" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">flushed every ~2h</text>
+  <rect x="238" y="166" width="40" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="258.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2h</text>
+  <rect x="282" y="166" width="40" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="302.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2h</text>
+  <rect x="326" y="166" width="40" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="346.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2h</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="238.0,181.0 219.0,181.0"/>
+  <path d="M212.0,181.0L219.0,177.0L219.0,185.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="166" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="171.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">day block</text>
+  <text x="224" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">compaction</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="130.0,181.0 107.0,181.0"/>
+  <path d="M100.0,181.0L107.0,177.0L107.0,185.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="166" width="86" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="57.0" y="185.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">deleted</text>
+  <text x="56" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">past retention</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Memory follows the active series in the head, not the disk.</text>
+</svg>
+```
 
 - **Head block (in-memory + WAL).** The most recent ~2 hours of samples live in memory in the **head block** for fast ingest and query. Every incoming sample is *also* appended to the **write-ahead log (WAL)** on disk first, so if the process crashes the head can be **replayed from the WAL** on restart — nothing is lost.
 - **Persistent blocks (~2h).** Periodically the head is flushed to an **immutable on-disk block** covering a ~2-hour window. Each block is a self-contained directory of chunks + an index + metadata, and once written is never modified.
@@ -923,6 +1324,41 @@ Rule of thumb: leave it `false` for normal targets; set `true` when scraping a *
 ### Q10. How do you run Prometheus in high availability? Does it cluster?
 
 **Prometheus does not cluster.** There is no built-in replication, sharding, or consensus — each Prometheus is an independent node that scrapes and stores locally. So HA is achieved not by clustering but by **redundancy plus deduplication**:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 272" role="img" aria-label="Two identical replicas scrape the same targets, and Alertmanager and a querier remove the duplicates" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">High availability without a cluster</text>
+  <rect x="145" y="36" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Replica A</text>
+  <rect x="145" y="180" width="110" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="199.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Replica B</text>
+  <rect x="8" y="107" width="114" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="65.0" y="127.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Alertmanager</text>
+  <rect x="155" y="107" width="90" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="127.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Targets</text>
+  <rect x="278" y="107" width="114" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="335.0" y="127.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thanos Querier</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,66.0 200.0,100.0"/>
+  <path d="M200.0,107.0L196.0,100.0L204.0,100.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,180.0 200.0,146.0"/>
+  <path d="M200.0,139.0L204.0,146.0L196.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="206" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">scrape</text>
+  <text x="206" y="164" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">scrape</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="145.0,51.0 65.0,51.0 65.0,100.0"/>
+  <path d="M65.0,107.0L61.0,100.0L69.0,100.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="255.0,51.0 335.0,51.0 335.0,100.0"/>
+  <path d="M335.0,107.0L331.0,100.0L339.0,100.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="145.0,195.0 65.0,195.0 65.0,146.0"/>
+  <path d="M65.0,139.0L69.0,146.0L61.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="255.0,195.0 335.0,195.0 335.0,146.0"/>
+  <path d="M335.0,139.0L339.0,146.0L331.0,146.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="72" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">same alert</text>
+  <text x="328" y="90" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">samples</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Alertmanager turns two identical alerts into one.</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The querier merges both copies into one view.</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The replicas know nothing of each other.</text>
+</svg>
+```
 
 - **Run two (or more) identical Prometheus replicas** with the *same* scrape config, both scraping the *same* targets independently. Now the failure of one replica doesn't blind you — the other has the data.
 - **Deduplicate downstream.** The replicas' data isn't automatically merged, so you dedupe where it's consumed:
@@ -976,6 +1412,55 @@ scrape_configs:
       - targets:
           - "child-prom-1:9090"
           - "child-prom-2:9090"
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A global Prometheus scrapes only aggregated series from child servers that hold full detail" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Federation: send up totals, not raw series</text>
+  <rect x="120" y="34" width="160" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Global Prometheus</text>
+  <rect x="14" y="120" width="160" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="94.0" y="140.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Child Prometheus</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="94.0,120.0 94.0,94.0 160.0,94.0 160.0,73.0"/>
+  <path d="M160.0,66.0L164.0,73.0L156.0,73.0Z" fill="var(--accent)"/>
+  <rect x="18" y="186" width="24" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,186.0 30.0,159.0"/>
+  <path d="M30.0,152.0L34.0,159.0L26.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="50" y="186" width="24" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="62.0,186.0 62.0,159.0"/>
+  <path d="M62.0,152.0L66.0,159.0L58.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="82" y="186" width="24" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="94.0,186.0 94.0,159.0"/>
+  <path d="M94.0,152.0L98.0,159.0L90.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="114" y="186" width="24" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,186.0 126.0,159.0"/>
+  <path d="M126.0,152.0L130.0,159.0L122.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="146" y="186" width="24" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="158.0,186.0 158.0,159.0"/>
+  <path d="M158.0,152.0L162.0,159.0L154.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="120" width="160" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="306.0" y="140.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Child Prometheus</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="306.0,120.0 306.0,94.0 240.0,94.0 240.0,73.0"/>
+  <path d="M240.0,66.0L244.0,73.0L236.0,73.0Z" fill="var(--accent)"/>
+  <rect x="230" y="186" width="24" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.0,186.0 242.0,159.0"/>
+  <path d="M242.0,152.0L246.0,159.0L238.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="262" y="186" width="24" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="274.0,186.0 274.0,159.0"/>
+  <path d="M274.0,152.0L278.0,159.0L270.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="294" y="186" width="24" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="306.0,186.0 306.0,159.0"/>
+  <path d="M306.0,152.0L310.0,159.0L302.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="326" y="186" width="24" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="338.0,186.0 338.0,159.0"/>
+  <path d="M338.0,152.0L342.0,159.0L334.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="358" y="186" width="24" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="370.0,186.0 370.0,159.0"/>
+  <path d="M370.0,152.0L374.0,159.0L366.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="110" text-anchor="middle" font-size="11.5" fill="var(--accent)">job:* only</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Local targets: every raw series stays in the region.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Federating everything would overload the parent instead.</text>
+</svg>
 ```
 
 Typical uses:
@@ -1050,6 +1535,54 @@ The two relabel phases (step 1 target-time, step 6 sample-time) and the free `up
 ### Q17. Design the Prometheus monitoring architecture for a company running three Kubernetes clusters in three regions.
 
 I'd use **per-cluster Prometheus for collection** and a **global layer for the cross-region view**, because Prometheus doesn't cluster and local scraping should stay local (low latency, no cross-region scrape traffic, blast-radius isolation).
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Three clusters each run two replicas and an Alertmanager, and write to one global store with object storage and Grafana" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Collect locally, view globally</text>
+  <rect x="10" y="32" width="120" height="108" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cluster 1</text>
+  <rect x="18" y="60" width="104" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Alertmanager</text>
+  <rect x="18" y="104" width="104" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus x2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,104.0 70.0,93.0"/>
+  <path d="M70.0,86.0L74.0,93.0L66.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,140.0 70.0,173.0"/>
+  <path d="M70.0,180.0L66.0,173.0L74.0,173.0Z" fill="var(--accent)"/>
+  <rect x="140" y="32" width="120" height="108" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cluster 2</text>
+  <rect x="148" y="60" width="104" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Alertmanager</text>
+  <rect x="148" y="104" width="104" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus x2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,104.0 200.0,93.0"/>
+  <path d="M200.0,86.0L204.0,93.0L196.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,140.0 200.0,173.0"/>
+  <path d="M200.0,180.0L196.0,173.0L204.0,173.0Z" fill="var(--accent)"/>
+  <rect x="270" y="32" width="120" height="108" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330" y="50" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Cluster 3</text>
+  <rect x="278" y="60" width="104" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="77.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Alertmanager</text>
+  <rect x="278" y="104" width="104" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus x2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,104.0 330.0,93.0"/>
+  <path d="M330.0,86.0L334.0,93.0L326.0,93.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="330.0,140.0 330.0,173.0"/>
+  <path d="M330.0,180.0L326.0,173.0L334.0,173.0Z" fill="var(--accent)"/>
+  <text x="208" y="164" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">remote_write</text>
+  <rect x="10" y="180" width="380" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="199.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Global store: Thanos or Mimir</text>
+  <rect x="40" y="236" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="110.0" y="254.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Object storage</text>
+  <rect x="220" y="236" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="290.0" y="254.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Grafana</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="110.0,210.0 110.0,229.0"/>
+  <path d="M110.0,236.0L106.0,229.0L114.0,229.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,236.0 290.0,217.0"/>
+  <path d="M290.0,210.0L294.0,217.0L286.0,217.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="286" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A global outage leaves each cluster scraping and alerting.</text>
+</svg>
+```
 
 **Per cluster (×3):**
 
@@ -1224,6 +1757,42 @@ Rule of thumb for the window: make it at least **4× your scrape interval** so y
 | `irate(c[5m])` | per-second instantaneous rate | last **two** samples only | high-resolution graphs of volatile signals |
 | `increase(c[5m])` | total increase over window | first/last, extrapolated | "how many events in the last N minutes" |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="rate is the slope across the whole window, irate is the slope between the last two samples" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">rate() and irate() on the same window</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,46.0 24.0,190.0 386.0,190.0"/>
+  <text x="24" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">counter</text>
+  <circle cx="40" cy="180.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="56" cy="175.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="72" cy="170.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="88" cy="165.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="104" cy="160.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="120" cy="155.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="136" cy="150.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="152" cy="145.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="168" cy="140.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="184" cy="135.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="200" cy="130.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="216" cy="125.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="232" cy="120.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="248" cy="115.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="264" cy="110.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="280" cy="105.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="296" cy="100.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="312" cy="95.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="328" cy="90.0" r="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="344" cy="85.0" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="360" cy="55.0" r="3" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,180.0 360.0,55.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="344.0,85.0 360.0,55.0"/>
+  <text x="190" y="96" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">rate: across the window</text>
+  <text x="296" y="58" text-anchor="end" font-size="11.5" fill="var(--accent)">irate: last two samples</text>
+  <text x="200" y="206" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5 minute window</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One late jump nudges rate() and makes irate() spike.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">Illustrative samples.</text>
+</svg>
+```
+
 All three are for **counters** and all three are reset-aware. `increase(c[w])` is exactly `rate(c[w]) × w_seconds`, so it's just a rescaling.
 
 Use `rate` almost always — it averages out scrape jitter. Use `increase` when you want a human-readable count ("47 errors in 5 minutes") rather than a per-second figure. Avoid `irate` for alerting: because it only looks at the last two samples, a single fast scrape pair can produce a huge spike that trips an alert, or a slow pair can mask a real surge. `irate` is a graphing tool for signals that move faster than your window would otherwise show.
@@ -1258,11 +1827,62 @@ histogram_quantile(
 
 Read it inside-out: `rate(..._bucket[5m])` gives the per-second rate into each bucket, `sum by (le)` aggregates buckets across instances (you must keep `le`!), and `histogram_quantile(0.99, ...)` interpolates the 99th percentile from the bucket boundaries.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="Linear interpolation inside a 1 s to 10 s bucket reports a p99 far above the true one" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A coarse bucket bends the p99</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="36.0,44.0 36.0,206.0 386.0,206.0"/>
+  <text x="36" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">share of requests at or under</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="60.0,50.0 60.0,206.0"/>
+  <text x="60" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">le = 1s</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="357.0,50.0 357.0,206.0"/>
+  <text x="357" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">le = 10s</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M60.0,190.0C62.8,181.5 71.0,152.5 76.5,138.8C82.0,125.2 87.5,116.1 93.0,107.8C98.5,99.5 104.0,94.0 109.5,89.0C115.0,84.0 120.5,80.6 126.0,77.6C131.5,74.5 137.0,72.5 142.5,70.7C148.0,68.8 153.5,67.6 159.0,66.5C164.5,65.3 170.0,64.6 175.5,63.9C181.0,63.2 186.5,62.8 192.0,62.4C197.5,62.0 203.0,61.7 208.5,61.4C214.0,61.2 219.5,61.0 225.0,60.9C230.5,60.7 236.0,60.6 241.5,60.5C247.0,60.4 252.5,60.4 258.0,60.3C263.5,60.3 269.0,60.2 274.5,60.2C280.0,60.2 285.5,60.1 291.0,60.1C296.5,60.1 302.0,60.1 307.5,60.1C313.0,60.1 318.5,60.1 324.0,60.0C329.5,60.0 335.0,60.0 340.5,60.0C346.0,60.0 354.2,60.0 357.0,60.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="60.0,190.0 357.0,60.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="36.0,86.0 297.6,86.0"/>
+  <text x="32" y="89.99999999999991" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">99%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="113.1,86.0 113.1,199.0"/>
+  <path d="M113.1,206.0L109.1,199.0L117.1,199.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="297.6,86.0 297.6,199.0"/>
+  <path d="M297.6,206.0L293.6,199.0L301.6,199.0Z" fill="var(--accent)"/>
+  <text x="119.11145111032532" y="176" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">true p99</text>
+  <text x="291.6293257885409" y="196" text-anchor="end" font-size="11.5" fill="var(--accent)">reported p99</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">histogram_quantile assumes an even spread in the bucket.</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative latency curve.</text>
+</svg>
+```
+
 Caveats that interviewers want to hear: the result is only as accurate as your **bucket boundaries**. `histogram_quantile` assumes values are *linearly distributed within a bucket*, which is rarely true, so a coarse bucket layout (e.g. jumping from 1s to 10s) yields a wildly interpolated p99. If your p99 falls in the `+Inf` bucket, you get the last finite boundary back — a sign your buckets are too small. And you must aggregate the **buckets**, never the per-instance quantiles (see Q7).
 
 ### Q7. Why is `avg(p99)` across instances wrong, and what should you do instead?
 
 Percentiles are not linearly combinable. The p99 of the whole fleet is not the average (or max) of each instance's p99. Consider one instance serving 1 req/s at 10s and another serving 10,000 req/s at 10ms — averaging their p99s tells you nothing about the actual tail a user experiences.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 254" role="img" aria-label="Averaging two p99s gives about 5 seconds although nearly every request takes 10 milliseconds" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Averaging p99s against merging buckets</text>
+  <rect x="14" y="36" width="180" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="104" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Instance 1</text>
+  <text x="104" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">1 req/s at 10 s</text>
+  <rect x="206" y="36" width="180" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="296" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Instance 2</text>
+  <text x="296" y="71" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10,000 req/s at 10 ms</text>
+  <text x="14" y="110" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Wrong: average the two p99s</text>
+  <rect x="14" y="118" width="220" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="124.0" y="137.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">(10 s + 0.01 s) / 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="234.0,133.0 259.0,133.0"/>
+  <path d="M266.0,133.0L259.0,137.0L259.0,129.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="266" y="118" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="326.0" y="137.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">about 5 s</text>
+  <text x="14" y="176" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Right: sum the buckets, then take p99</text>
+  <rect x="14" y="184" width="220" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="124.0" y="203.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10,001 requests each second</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="234.0,199.0 259.0,199.0"/>
+  <path d="M266.0,199.0L259.0,203.0L259.0,195.0Z" fill="var(--accent)"/>
+  <rect x="266" y="184" width="120" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="326.0" y="203.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">about 10 ms</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only 1 request in 10,001 is slow: far beyond the p99.</text>
+</svg>
+```
 
 The correct approach is to aggregate the underlying **histogram buckets** and then compute the quantile once over the combined distribution:
 
@@ -1315,6 +1935,37 @@ When one side has multiple series matching a single series on the other (many-to
 rate(http_requests_total[5m])
 * on(pod) group_left(version)
 kube_pod_info
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Several request series per pod match one info series per pod and pick up its version label" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Many-to-one: group_left copies a label</text>
+  <text x="84" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">requests (many)</text>
+  <text x="316" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">kube_pod_info (one)</text>
+  <rect x="14" y="52" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pod=a, code=200</text>
+  <rect x="14" y="90" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="108.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pod=a, code=500</text>
+  <rect x="14" y="138" width="140" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="156.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pod=b, code=200</text>
+  <rect x="246" y="71" width="140" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="316.0" y="89.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pod=a, version=v1</text>
+  <rect x="246" y="138" width="140" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="316.0" y="156.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pod=b, version=v2</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="246.0,82.0 160.9,67.2"/>
+  <path d="M154.0,66.0L161.6,63.3L160.2,71.1Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="246.0,90.0 160.9,102.9"/>
+  <path d="M154.0,104.0L160.3,99.0L161.5,106.9Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="246.0,152.0 161.0,152.0"/>
+  <path d="M154.0,152.0L161.0,148.0L161.0,156.0Z" fill="var(--accent)"/>
+  <text x="200" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">on(pod)</text>
+  <text x="14" y="194" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Result</text>
+  <rect x="70" y="178" width="220" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="180.0" y="195.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pod=a, code=500, version=v1</text>
+  <text x="298" y="195" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">and so on</text>
+  <text x="200" y="223" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">on(pod) pairs the series.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">group_left(version) adds the label to the many side.</text>
+</svg>
 ```
 
 `group_left(version)` says "the left side is the many side, and additionally copy the `version` label from the right". This info-metric join pattern is extremely common for decorating metrics with metadata (owner, version, region) without embedding those labels in the raw metric.
@@ -1388,6 +2039,31 @@ groups:
           summary: "{{ $labels.job }} error rate above 5% for 10m"
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="A short spike only reaches pending, a breach held for ten minutes becomes firing" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">for: 10m turns a spike into silence</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="22.0,54.0 22.0,140.0 386.0,140.0"/>
+  <text x="22" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">error rate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="22.0,100.0 382.0,100.0"/>
+  <text x="26" y="94" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">5%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="22.0,132.0 58.0,132.0 67.0,100.0 80.5,68.0 94.0,100.0 103.0,132.0 148.0,132.0 166.0,100.0 184.0,68.0 382.0,68.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="67.0,140.0 67.0,160.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="94.0,140.0 94.0,160.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="166.0,140.0 166.0,160.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="256.0,140.0 256.0,160.0"/>
+  <rect x="67" y="160" width="27" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="80.5" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pending, cleared</text>
+  <rect x="166" y="160" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="211.0" y="177.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pending</text>
+  <text x="211" y="202" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10 minutes</text>
+  <rect x="256" y="160" width="126" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="319.0" y="177.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">firing</text>
+  <text x="319" y="202" text-anchor="middle" font-size="11.5" fill="var(--accent)">pages on-call</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Longer for: means less noise and slower detection.</text>
+  <text x="200" y="242" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">Illustrative error rate.</text>
+</svg>
+```
+
 `for:` is your primary defence against **flapping**. Without it, a single momentary spike pages someone at 3am. With `for: 10m`, the condition must hold for ten continuous minutes. The trade-off is detection latency vs noise: too long and you're slow to react; too short and you get alert fatigue. This is exactly the tension that multi-window multi-burn-rate SLO alerts formalise — fast burn uses a short window, slow burn a long one.
 
 ### Q14. How do you detect that a target has stopped reporting a metric entirely?
@@ -1429,6 +2105,25 @@ predict_linear(node_filesystem_avail_bytes{mountpoint="/"}[6h], 4 * 3600) < 0
 ```
 
 This reads: based on the last 6 hours of free-space trend, will free bytes be below zero (i.e. full) in 4 hours? If so, fire. Alerting on a *predicted* exhaustion rather than a static "90% full" threshold gives you lead time proportional to how fast it's actually filling — a slow leak and a runaway log get different warning windows automatically.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 248" role="img" aria-label="A straight line fitted to six hours of free space crosses zero within the next four hours" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">predict_linear: when does the line hit zero?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,46.0 30.0,180.0 386.0,180.0"/>
+  <text x="30" y="40" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">free bytes</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M30.0,55.1C31.5,55.5 35.8,56.2 38.8,57.4C41.7,58.5 44.6,60.2 47.5,62.0C50.4,63.9 53.3,66.3 56.2,68.4C59.2,70.6 62.1,73.0 65.0,74.9C67.9,76.8 70.8,78.6 73.8,79.8C76.7,81.1 79.6,81.9 82.5,82.4C85.4,82.9 88.3,82.8 91.2,82.9C94.2,83.1 97.1,82.8 100.0,83.1C102.9,83.3 105.8,83.7 108.8,84.5C111.7,85.4 114.6,86.7 117.5,88.3C120.4,89.9 123.3,92.1 126.2,94.2C129.2,96.3 132.1,98.8 135.0,100.9C137.9,102.9 140.8,105.0 143.8,106.5C146.7,108.0 149.6,109.2 152.5,110.0C155.4,110.7 158.3,110.9 161.2,111.2C164.2,111.4 167.1,111.1 170.0,111.2C172.9,111.4 175.8,111.4 178.8,112.0C181.7,112.6 184.6,113.5 187.5,114.9C190.4,116.2 193.3,118.1 196.2,120.1C199.2,122.0 202.1,124.5 205.0,126.6C207.9,128.8 210.8,131.1 213.8,132.9C216.7,134.6 219.6,136.2 222.5,137.2C225.4,138.3 228.3,138.8 231.2,139.2C234.2,139.6 238.5,139.4 240.0,139.5"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="30.0,57.2 338.5,180.0"/>
+  <circle cx="338.46034780417983" cy="180" r="4.5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="240.0,56.0 240.0,180.0"/>
+  <text x="246" y="68" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">now</text>
+  <text x="135" y="197" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">last 6h of samples</text>
+  <text x="240" y="197" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0h</text>
+  <text x="380" y="197" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">+4h</text>
+  <text x="340.46034780417983" y="150" text-anchor="middle" font-size="11.5" fill="var(--accent)">predicted full</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Below zero at +4h, so the alert fires now.</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative data. The fit is linear: poor for sawtooths.</text>
+</svg>
+```
 
 Caveats: it's a *linear* fit, so it's poor for bursty or sawtooth signals, and the range window should be long enough to smooth noise but short enough to reflect the current trend. It's ideal for slowly-trending gauges: disk, memory growth, certificate expiry runway.
 
@@ -1583,6 +2278,43 @@ If you need per-user detail, that belongs in **logs or traces**, not metric labe
 
 You can't add Prometheus client code to the Linux kernel, MySQL, or a third-party appliance. An **exporter** is a small adapter process that queries the target system's native stats interface and *re-exposes* them as Prometheus metrics on its own `/metrics`, which Prometheus then scrapes.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Three exporters each read a system in its own way and offer metrics to Prometheus" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An exporter translates, the system is untouched</text>
+  <rect x="8" y="36" width="88" height="138" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="109.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus</text>
+  <rect x="122" y="36" width="134" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="189.0" y="57.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">node_exporter</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,53.0 115.0,53.0"/>
+  <path d="M122.0,53.0L115.0,57.0L115.0,49.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,53.0 295.0,53.0"/>
+  <path d="M302.0,53.0L295.0,57.0L295.0,49.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="278" y="46" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">reads</text>
+  <rect x="302" y="36" width="90" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="57.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/proc, /sys</text>
+  <rect x="122" y="88" width="134" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="189.0" y="109.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">mysqld_exporter</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,105.0 115.0,105.0"/>
+  <path d="M122.0,105.0L115.0,109.0L115.0,101.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,105.0 295.0,105.0"/>
+  <path d="M302.0,105.0L295.0,109.0L295.0,101.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="278" y="98" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">SHOW</text>
+  <rect x="302" y="88" width="90" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="109.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">MySQL</text>
+  <rect x="122" y="140" width="134" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="189.0" y="161.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">blackbox_exporter</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,157.0 115.0,157.0"/>
+  <path d="M122.0,157.0L115.0,161.0L115.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="256.0,157.0 295.0,157.0"/>
+  <path d="M302.0,157.0L295.0,161.0L295.0,153.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="278" y="150" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">probe</text>
+  <rect x="302" y="140" width="90" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">HTTP, DNS</text>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every exporter answers on its own /metrics.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">You own the code? Instrument it directly instead.</text>
+</svg>
+```
+
 - **`node_exporter`** — reads `/proc` and `/sys`, exposes host metrics (CPU, memory, disk, filesystem, network) — the USE signals for a machine.
 - **`mysqld_exporter`** — connects to MySQL, runs `SHOW STATUS`/`SHOW VARIABLES`, exposes connections, query rates, replication lag, buffer pool stats.
 - **`blackbox_exporter`** — **probes** endpoints from the outside: HTTP/HTTPS status and latency, TCP connect, ICMP, DNS resolution, and **TLS certificate expiry**. Prometheus scrapes it with a `target` param and it performs the probe.
@@ -1617,9 +2349,10 @@ It's ideal for **synthetic/black-box monitoring**: is the public endpoint reacha
 OpenMetrics is the **standardised, vendor-neutral exposition format** derived from Prometheus's text format and now the basis of the ecosystem's wire format. It specifies exactly how metrics are serialised on `/metrics`: metric names, `# HELP` and `# TYPE` metadata, label syntax, and value formatting.
 
 ```text
-# HELP http_requests_total Total HTTP requests
-# TYPE http_requests_total counter
+# HELP http_requests Total HTTP requests
+# TYPE http_requests counter
 http_requests_total{method="GET",code="200"} 1027
+# EOF
 ```
 
 Why it matters: it decouples *producers* (any client library or exporter in any language) from *consumers* (Prometheus, but also Grafana Agent, OpenTelemetry Collector, VictoriaMetrics, etc.). Because everyone agrees on the format, an exporter written for Prometheus works with any OpenMetrics-compatible scraper. OpenMetrics also standardised first-class support for **exemplars** (trace links) and richer type metadata, which the original text format lacked. Practically, you rarely write it by hand — the client library emits it — but knowing it's the contract explains why the ecosystem interoperates.
@@ -1676,6 +2409,32 @@ An **exemplar** is a sampled example attached to a metric observation — typica
 http_request_duration_seconds_bucket{le="0.5"} 1234 # {trace_id="abc123"} 0.42 1609459200
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="A dot on a slow histogram bucket carries a trace ID that opens the matching trace" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An exemplar links a bucket to one trace</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Metric: latency buckets</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,52.0 20.0,138.0 176.0,138.0"/>
+  <rect x="28" y="102" width="22" height="36" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="57" y="68" width="22" height="70" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="86" y="90" width="22" height="48" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="115" y="116" width="22" height="22" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="144" y="124" width="22" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <circle cx="155" cy="112" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="98" y="156" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slower to the right</text>
+  <text x="224" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Trace abc123</text>
+  <rect x="224" y="52" width="162" height="20" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="236" y="78" width="40" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="280" y="104" width="98" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="305" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the slow span</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="162.0,112.0 217.0,112.0"/>
+  <path d="M224.0,112.0L217.0,116.0L217.0,108.0Z" fill="var(--accent)"/>
+  <rect x="70" y="176" width="260" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="194.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trace_id="abc123", value 0.42</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The metric says that it is slow, the trace says why.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Bar heights and spans are illustrative.</text>
+</svg>
+```
+
 This is the practical bridge between the **metrics** pillar (cheap, aggregate, tells you *that* it's slow) and the **traces** pillar (detailed, per-request, tells you *why*). Without exemplars, seeing a latency spike on a dashboard leaves you hunting for a matching trace by hand; with them, Grafana renders clickable dots on the histogram that deep-link into the trace. Client libraries attach exemplars when a trace context is active, and OpenMetrics standardises their exposition.
 
 ### Q12. How do you instrument a web framework without touching every handler?
@@ -1694,6 +2453,37 @@ def metrics_middleware(app):
             return start_response(status, headers)
         return app(environ, capture)
     return wrapped
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Requests pass through middleware that normalises the route and records metrics before reaching clean handlers" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Middleware measures every route in one place</text>
+  <rect x="14" y="36" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="55.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET /users/42</text>
+  <rect x="14" y="78" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="74.0" y="97.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET /users/97</text>
+  <rect x="170" y="36" width="104" height="72" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="222.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Middleware</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,51.0 163.0,51.0"/>
+  <path d="M170.0,51.0L163.0,55.0L163.0,47.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="134.0,93.0 163.0,93.0"/>
+  <path d="M170.0,93.0L163.0,97.0L163.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="310" y="57" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="350.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Handlers</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="281.0,72.0 303.0,72.0"/>
+  <path d="M310.0,72.0L303.0,76.0L303.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M274.0,72.0L281.0,68.0L281.0,76.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="350" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no metric code</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="222.0,108.0 222.0,135.0"/>
+  <path d="M222.0,142.0L218.0,135.0L226.0,135.0Z" fill="var(--accent)"/>
+  <text x="230" y="130" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">records</text>
+  <rect x="90" y="142" width="264" height="64" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="222" y="160" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">route="/users/:id"</text>
+  <text x="222" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">request count, by status code</text>
+  <text x="222" y="195" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">latency histogram</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Label with the route template, never the raw path.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Raw paths would make a new series for every user.</text>
+</svg>
 ```
 
 Most frameworks and client libraries ship an official middleware/interceptor (Express, Flask, Spring Boot Actuator + Micrometer, gRPC interceptors) that does this for you. The one thing you *must* get right is **route normalisation**: label with the route *template* the framework matched (`/users/:id`), never the raw path, or you reintroduce the cardinality bomb. Middleware gives you consistent RED coverage across every endpoint with zero per-handler code.
@@ -1894,6 +2684,39 @@ Why it's foundational: unlike federation, it ships **full-resolution** data (not
 
 Thanos adds global view, unlimited retention, and HA **to your existing Prometheus servers** rather than replacing them. Its components:
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 278" role="img" aria-label="A querier reads recent data from sidecars and old data through a store gateway over object storage" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thanos bolts on to existing servers</text>
+  <rect x="140" y="34" width="120" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Querier</text>
+  <rect x="8" y="110" width="164" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus + sidecar</text>
+  <rect x="212" y="110" width="176" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="130.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Store Gateway</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.0,49.0 90.0,49.0 90.0,103.0"/>
+  <path d="M90.0,110.0L86.0,103.0L94.0,103.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="260.0,49.0 300.0,49.0 300.0,103.0"/>
+  <path d="M300.0,110.0L296.0,103.0L304.0,103.0Z" fill="var(--accent)"/>
+  <text x="98" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">recent data</text>
+  <text x="292" y="88" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">history</text>
+  <rect x="60" y="192" width="186" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="153.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Object storage</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="90.0,142.0 90.0,185.0"/>
+  <path d="M90.0,192.0L86.0,185.0L94.0,185.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="98" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">uploads blocks</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="230.0,192.0 230.0,149.0"/>
+  <path d="M230.0,142.0L234.0,149.0L226.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="238" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">old blocks</text>
+  <rect x="292" y="192" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Compactor</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="253.0,208.0 285.0,208.0"/>
+  <path d="M292.0,208.0L285.0,212.0L285.0,204.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M246.0,208.0L253.0,204.0L253.0,212.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The querier merges results and removes HA duplicates.</text>
+  <text x="200" y="265" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The compactor merges and downsamples the stored blocks.</text>
+</svg>
+```
+
 - **Sidecar** — runs next to each Prometheus, uploads completed TSDB blocks to **object storage** (S3/GCS), and serves the Prometheus's recent data to the Querier.
 - **Object storage** — the durable, cheap, effectively-infinite backend (S3/GCS/Azure) where historical blocks live.
 - **Querier** — a stateless component that fans out a PromQL query across all sidecars *and* the store gateway, merges results, and **deduplicates** HA replicas — giving one **global query view**.
@@ -1940,7 +2763,75 @@ At scale, keeping raw high-resolution samples forever is wasteful and makes long
 - **5-minute** downsampled — kept longer (weeks–months) for medium-range dashboards.
 - **1-hour** downsampled — kept longest (months–years) for capacity trends and year-over-year views.
 
-Systems like Thanos (via the Compactor) and VictoriaMetrics generate these tiers automatically, storing min/max/sum/count so aggregations remain correct. The key point interviewers want: **downsampling doesn't delete your raw data within its retention window** — the low-res tiers are *additional* copies. A query planner picks the coarsest resolution that satisfies the query's step, so a 1-year graph reads hourly points (fast) while a 1-hour graph reads raw (detailed).
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" role="img" aria-label="Raw samples are kept for the shortest time and hourly points for the longest" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Retention tiers: coarser data, kept longer</text>
+  <text x="20" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">now</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="52.0,34.0 379.0,34.0"/>
+  <path d="M386.0,34.0L379.0,38.0L379.0,30.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="384" y="52" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">older</text>
+  <text x="20" y="66" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Raw (e.g. 15 s)</text>
+  <rect x="20" y="72" width="90" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="24" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="28" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="32" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="36" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="40" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="44" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="48" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="52" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="56" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="60" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="64" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="68" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="72" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="76" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="80" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="84" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="88" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="92" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="100" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="104" y="78" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <text x="118" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">days to weeks</text>
+  <text x="20" y="120" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">5 minute</text>
+  <rect x="20" y="126" width="190" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="24" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="36" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="48" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="60" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="72" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="84" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="108" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="120" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="132" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="144" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="156" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="168" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="180" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="192" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="204" y="132" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <text x="218" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">weeks to months</text>
+  <text x="20" y="174" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1 hour</text>
+  <rect x="20" y="180" width="360" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="24" y="186" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="60" y="186" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="186" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="132" y="186" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="168" y="186" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="204" y="186" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="240" y="186" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="276" y="186" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="312" y="186" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="348" y="186" width="1.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <text x="380" y="174" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">months to years</text>
+  <text x="200" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Coarse tiers are extra copies, not replacements.</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A 1-year graph reads hourly points. Not to scale.</text>
+</svg>
+```
+
+Systems like Thanos (via the Compactor) generate these tiers automatically, storing min/max/sum/count so aggregations remain correct. The key point interviewers want: **downsampling doesn't delete your raw data within its retention window** — the low-res tiers are *additional* copies. A query planner picks the coarsest resolution that satisfies the query's step, so a 1-year graph reads hourly points (fast) while a 1-hour graph reads raw (detailed).
 
 ### Q9. What is a global query view, and how does dedup across HA replicas work?
 
@@ -1950,6 +2841,59 @@ For HA, you run **two identical Prometheis** scraping the *same* targets (replic
 
 ```bash
 thanos query --query.replica-label=replica ...
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="Samples from replica a with a gap are filled by replica b in the deduplicated series" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two replicas in, one clean series out</text>
+  <text x="14" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">replica a</text>
+  <circle cx="104" cy="54" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="124" cy="54" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="144" cy="54" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="164" cy="54" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="184" cy="54" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="264" cy="54" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="284" cy="54" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="304" cy="54" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="324" cy="54" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="344" cy="54" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="364" cy="54" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="14" y="100" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">replica b</text>
+  <circle cx="108" cy="96" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="128" cy="96" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="148" cy="96" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="168" cy="96" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="188" cy="96" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="208" cy="96" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="228" cy="96" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="248" cy="96" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="268" cy="96" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="288" cy="96" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="308" cy="96" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="368" cy="96" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="224" y="58" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gap</text>
+  <text x="338.0" y="100" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gap</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,112.0 200.0,135.0"/>
+  <path d="M200.0,142.0L196.0,135.0L204.0,135.0Z" fill="var(--accent)"/>
+  <text x="208" y="131" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">dedup at query time</text>
+  <text x="14" y="164" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">result</text>
+  <circle cx="104" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="124" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="144" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="164" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="184" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="208" cy="160" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="228" cy="160" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="248" cy="160" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="264" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="284" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="304" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="324" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="344" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="364" cy="160" r="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One replica's samples are used, gaps come from the other.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">This buys redundancy, not extra capacity.</text>
+</svg>
 ```
 
 The result is a single, clean, gap-free series even though two Prometheis produced it. Without dedup you'd see doubled counts and two overlapping lines on every graph. This is why HA gives *redundancy*, not extra capacity — both replicas do the same work, and you collapse them at read time.
@@ -1970,7 +2914,7 @@ The distinction interviewers probe: real multi-tenancy is an *ingest/storage* pr
 
 Object storage (S3, GCS, Azure Blob) is the enabler that makes years of metrics affordable. Local disk on a Prometheus is finite, expensive per GB, not independently durable, and coupled to the compute node. Object storage is the opposite: **effectively infinite, cheap per GB, highly durable (multi-AZ replication), and decoupled from compute**.
 
-Every scale-out system leans on it: Thanos sidecars upload TSDB blocks to a bucket; Mimir and VictoriaMetrics store their long-term blocks there; the compactor downsamples and compacts blocks *in* the bucket. Compute (queriers, store gateways) is then **stateless** and can scale independently of storage — you add query capacity without moving data.
+Most scale-out systems lean on it: Thanos sidecars upload TSDB blocks to a bucket; Mimir stores its long-term blocks there (VictoriaMetrics is the exception: it keeps data on block storage and uses buckets for backups); the compactor downsamples and compacts blocks *in* the bucket. Compute (queriers, store gateways) is then **stateless** and can scale independently of storage — you add query capacity without moving data.
 
 The trade-off is **latency**: object storage is slower to read than local SSD, so these systems cache index and chunk data and rely on downsampling so long-range queries touch fewer, coarser blocks. But for the economics of retaining months-to-years of metrics, cheap durable object storage is the only viable substrate.
 
@@ -2003,6 +2947,43 @@ alerting:
   alertmanagers:
     - static_configs:
         - targets: ["am-0:9093", "am-1:9093", "am-2:9093"]
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" role="img" aria-label="Two Prometheus servers alert a gossiping Alertmanager cluster that sends one page, with an outside watchdog" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">No dropped page, no double page</text>
+  <rect x="40" y="34" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus 1</text>
+  <rect x="178" y="34" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="234.0" y="53.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,64.0 96.0,89.0"/>
+  <path d="M96.0,96.0L92.0,89.0L100.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="234.0,64.0 234.0,89.0"/>
+  <path d="M234.0,96.0L230.0,89.0L238.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="165" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">same alert</text>
+  <rect x="20" y="96" width="272" height="66" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="32" y="106" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">am-0</text>
+  <rect x="120" y="106" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">am-1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,120.0 120.0,120.0"/>
+  <rect x="208" y="106" width="72" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="244.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">am-2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="192.0,120.0 208.0,120.0"/>
+  <text x="156" y="152" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gossip and deduplicate</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="156.0,162.0 156.0,187.0"/>
+  <path d="M156.0,194.0L152.0,187.0L160.0,187.0Z" fill="var(--accent)"/>
+  <rect x="76" y="194" width="160" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="156.0" y="213.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">On-call: one page</text>
+  <rect x="318" y="106" width="74" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="355.0" y="124.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Watchdog</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="292.0,120.0 311.0,120.0"/>
+  <path d="M318.0,120.0L311.0,124.0L311.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="355" y="150" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outside</text>
+  <text x="355" y="165" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">service</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One alert always fires. If it stops reaching the watchdog,</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the watchdog pages: monitoring itself is down.</text>
+</svg>
 ```
 
 Two more essentials: (1) a **dead-man's-switch / watchdog** — an always-firing alert routed to an external service that pages you if it ever *stops* arriving, which is the only way to detect that the whole monitoring stack (or Prometheus itself) is down; and (2) ensure Alertmanager's clustering handles **silences and inhibitions** consistently across the cluster. The goal: no single node's failure either drops a page or double-pages the on-call.
@@ -2143,6 +3124,42 @@ The failure modes: logging everything at INFO (so levels are useless as a filter
 
 Dynamic log levels let you change verbosity at runtime — for a specific package, service, or even a single request — without a redeploy. You ship with INFO as the floor, and when you're debugging a live incident you flip the auth module to DEBUG for ten minutes, capture the detail, then flip it back.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="The log level is raised to DEBUG during an incident and then returned to INFO, with log volume following" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DEBUG for ten minutes, not for ever</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Log level</text>
+  <rect x="20" y="50" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="90.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">INFO</text>
+  <rect x="160" y="50" width="80" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DEBUG</text>
+  <rect x="240" y="50" width="140" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="310.0" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">INFO</text>
+  <text x="200" y="98" text-anchor="middle" font-size="11.5" fill="var(--accent)">10 minutes</text>
+  <text x="14" y="124" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Log volume</text>
+  <rect x="22" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="42" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="62" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="82" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="102" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="122" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="142" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="162" y="136" width="16" height="44" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="182" y="136" width="16" height="44" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="202" y="136" width="16" height="44" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="222" y="136" width="16" height="44" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="242" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="262" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="282" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="302" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="322" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="342" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="362" y="171" width="16" height="9" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,180.0 382.0,180.0"/>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Flipped at runtime, no redeploy.</text>
+  <text x="200" y="221" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Volumes are illustrative.</text>
+</svg>
+```
+
 This solves the core tension: DEBUG logging is invaluable during an incident but ruinously expensive and noisy as a permanent default. Common implementations: an admin endpoint that adjusts the logger level, a config value watched at runtime, or **per-request debug** — a header or flag on one request turns on verbose logging for just that request's trace, so you get deep detail for the one user reproducing the bug without 10x-ing everyone's logs.
 
 ### Q5. What are correlation IDs and trace IDs in logs, and why do they matter?
@@ -2153,6 +3170,45 @@ Without them, a single user request scattered across five services produces logs
 
 ```json
 {"ts":"...","level":"error","event":"db_timeout","service":"orders","trace_id":"a1b2c3","span_id":"9f8e"}
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Interleaved log lines from five services are filtered by trace ID into one ordered request" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One trace_id pulls one request out of the noise</text>
+  <text x="84" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">All logs, mixed</text>
+  <text x="316" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">This request</text>
+  <rect x="14" y="50" width="140" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84.0" y="63.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">service 1  a1b2c3</text>
+  <rect x="14" y="71" width="140" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="84.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">other request</text>
+  <rect x="14" y="92" width="140" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84.0" y="105.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">service 2  a1b2c3</text>
+  <rect x="14" y="113" width="140" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84.0" y="126.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">service 3  a1b2c3</text>
+  <rect x="14" y="134" width="140" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="147.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">other request</text>
+  <rect x="14" y="155" width="140" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84.0" y="168.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">service 4  a1b2c3</text>
+  <rect x="14" y="176" width="140" height="19" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="189.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">other request</text>
+  <rect x="14" y="197" width="140" height="19" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="84.0" y="210.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">service 5  a1b2c3</text>
+  <rect x="246" y="72" width="140" height="21" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="316.0" y="86.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">service 1  a1b2c3</text>
+  <rect x="246" y="97" width="140" height="21" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="316.0" y="111.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">service 2  a1b2c3</text>
+  <rect x="246" y="122" width="140" height="21" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="316.0" y="136.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">service 3  a1b2c3</text>
+  <rect x="246" y="147" width="140" height="21" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="316.0" y="161.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">service 4  a1b2c3</text>
+  <rect x="246" y="172" width="140" height="21" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="316.0" y="186.7" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">service 5  a1b2c3</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="160.0,133.0 233.0,133.0"/>
+  <path d="M240.0,133.0L233.0,137.0L233.0,129.0Z" fill="var(--accent)"/>
+  <text x="200" y="110" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">filter by</text>
+  <text x="200" y="125" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trace_id</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without the ID, the lines cannot be put back together.</text>
+</svg>
 ```
 
 Putting `trace_id` in logs is also the glue between pillars: from a slow span in your tracing UI you jump straight to the exact log lines that span produced. This is the single highest-leverage logging practice in a microservices system.
@@ -2251,6 +3307,34 @@ There are legitimate exceptions — security/audit alerting on specific log even
 ### Q15. Whose responsibility is log rotation, shipping, and retention — the app's or the platform's?
 
 Modern answer: **the app just writes structured logs to stdout/stderr and forgets about files.** In a containerised/Kubernetes world the app shouldn't manage log files, rotation, or shipping at all — that's the platform's job. The runtime captures stdout/stderr, a node-level agent (DaemonSet) reads it, and the pipeline handles buffering, shipping, and retention.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="The app writes to stdout and the platform's runtime, agent and pipeline do everything after that" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Where the app's job ends</text>
+  <rect x="14" y="34" width="190" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="109.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App writes to stdout</text>
+  <text x="216" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">App decides what to log,</text>
+  <text x="216" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">and how: levels, redaction</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="14.0,84.0 100.0,84.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="118.0,84.0 386.0,84.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,68.0 109.0,95.0"/>
+  <path d="M109.0,102.0L105.0,95.0L113.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="102" width="190" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="122.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Runtime captures it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,134.0 109.0,145.0"/>
+  <path d="M109.0,152.0L105.0,145.0L113.0,145.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="152" width="190" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="172.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Node agent reads it</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,184.0 109.0,195.0"/>
+  <path d="M109.0,202.0L105.0,195.0L113.0,195.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="202" width="190" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="222.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pipeline ships, stores</text>
+  <text x="216" y="152" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Platform decides where it</text>
+  <text x="216" y="168" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">goes, how long it is kept,</text>
+  <text x="216" y="184" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">and how it is rotated</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The app manages no log files inside its container.</text>
+</svg>
+```
 
 The classic anti-pattern is the app writing to its own log file inside a container and doing its own rotation: the file is invisible outside the container, competes for the pod's disk, and duplicates work the platform already does. (The historical exception is a traditional VM/bare-metal deployment where the app writes files and something like `logrotate` truncates them — but even there, shipping and retention belong to the platform.)
 
@@ -2373,6 +3457,55 @@ Common pattern: a light agent (**Fluent Bit / Promtail / Alloy**) on every node 
 
 **Label index (Grafana Loki):** index only a small set of **labels** (like Prometheus), and store the raw log *bodies* compressed in object storage. Queries first narrow by labels (cheap index lookup), then **scan** the matching compressed chunks for your content filter. No inverted index over content means dramatically cheaper storage and ingest, at the price of content search being a scan (slower for needle-in-haystack over huge label sets) rather than an instant index hit.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="A full-text index maps a word straight to its logs; a label index picks chunks that are then scanned" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Look the word up, or scan for it</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Full-text index</text>
+  <rect x="10" y="74" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="92.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">timeout</text>
+  <rect x="140" y="50" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">payment</text>
+  <rect x="140" y="76" width="110" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.0" y="93.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">timeout</text>
+  <rect x="140" y="102" width="110" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="119.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="94.0,88.0 133.0,88.0"/>
+  <path d="M140.0,88.0L133.0,92.0L133.0,84.0Z" fill="var(--accent)"/>
+  <rect x="310" y="56" width="76" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="73.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">log line</text>
+  <rect x="310" y="94" width="76" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="111.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">log line</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,86.0 303.3,70.9"/>
+  <path d="M310.0,69.0L304.4,74.8L302.2,67.1Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,90.0 303.3,105.1"/>
+  <path d="M310.0,107.0L302.2,108.9L304.4,101.2Z" fill="var(--accent)"/>
+  <text x="195" y="146" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">every word is indexed</text>
+  <text x="10" y="176" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Label index</text>
+  <rect x="10" y="190" width="84" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="52.0" y="208.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app="api"</text>
+  <rect x="140" y="190" width="110" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.0" y="208.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app="api"</text>
+  <rect x="140" y="218" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="236.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app="web"</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="94.0,204.0 133.0,204.0"/>
+  <path d="M140.0,204.0L133.0,208.0L133.0,200.0Z" fill="var(--accent)"/>
+  <rect x="296" y="188" width="28" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="296" y="226" width="28" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="327" y="188" width="28" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="327" y="226" width="28" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="358" y="188" width="28" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="358" y="226" width="28" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,204.0 289.0,204.0"/>
+  <path d="M296.0,204.0L289.0,208.0L289.0,200.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,236.0 289.0,236.0"/>
+  <path d="M296.0,236.0L289.0,240.0L289.0,232.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="340" y="180" text-anchor="middle" font-size="11.5" fill="var(--accent)">scan these chunks</text>
+  <text x="195" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">only labels are indexed</text>
+  <text x="200" y="284" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Full text: instant, but a big, RAM-hungry index.</text>
+  <text x="200" y="301" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Labels: far cheaper, but content search is a scan.</text>
+</svg>
+```
+
 The decision: if you genuinely need instant arbitrary full-text search and relevance ranking, pay for Elasticsearch. If your access pattern is "narrow by service/namespace/level, then grep the content" — which is most operational debugging — Loki gives you an order-of-magnitude cost reduction. Many orgs run Loki and are happier for it.
 
 ### Q4. What is the ELK / Elastic stack and what does each component do?
@@ -2389,6 +3522,112 @@ Typical topology: **Filebeat** (edge) → **Logstash** (central parse/enrich) �
 ### Q5. What is Loki's label-cardinality trap and how do you avoid it?
 
 Loki indexes **labels**, and each unique combination of label values creates a separate **stream**. That's exactly the Prometheus cardinality model — so the exact same footgun applies: **never put high-cardinality values in labels.** Putting `user_id`, `request_id`, `trace_id`, or `path` (with IDs) into a Loki label multiplies streams into the millions, wrecking ingest performance and cost — the same explosion you'd get from a bad Prometheus label.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Two bounded labels give a few streams, a user_id label gives millions, so user_id stays in the line" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Every new label value is a new stream</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Labels app, level: a few streams</text>
+  <rect x="10" y="52" width="124" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">orders, info</text>
+  <rect x="138" y="52" width="124" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">orders, warn</text>
+  <rect x="266" y="52" width="124" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.0" y="69.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">orders, error</text>
+  <text x="10" y="106" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Add user_id as a label: millions</text>
+  <rect x="10" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="24" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="38" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="52" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="66" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="80" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="94" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="108" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="122" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="136" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="150" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="164" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="178" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="192" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="206" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="220" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="234" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="248" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="262" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="276" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="290" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="304" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="318" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="332" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="346" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="360" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="374" y="116" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="10" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="24" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="38" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="52" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="66" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="80" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="94" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="108" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="122" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="136" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="150" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="164" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="178" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="192" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="206" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="220" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="234" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="248" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="262" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="276" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="290" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="304" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="318" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="332" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="346" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="360" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="374" y="132" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="10" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="24" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="38" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="52" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="66" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="80" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="94" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="108" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="122" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="136" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="150" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="164" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="178" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="192" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="206" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="220" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="234" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="248" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="262" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="276" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="290" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="304" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="318" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="332" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="346" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="360" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="374" y="148" width="11" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="10" y="180" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">one small stream per user, per level</text>
+  <text x="10" y="210" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Instead: keep user_id in the line</text>
+  <rect x="10" y="220" width="194" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="107.0" y="238.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">{app="orders", level="error"}</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,234.0 219.0,234.0"/>
+  <path d="M226.0,234.0L219.0,238.0L219.0,230.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="226" y="220" width="164" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="308.0" y="238.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">| json | user_id="alice"</text>
+  <text x="107" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">narrow: label index</text>
+  <text x="308" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">filter: scan the lines</text>
+  <text x="200" y="292" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Labels choose which streams to read, filters search inside.</text>
+</svg>
+```
 
 The fix is Loki's core design point: keep **labels low-cardinality and bounded** (namespace, app, level, env), and push everything high-cardinality into the **log content**, then filter it at query time with LogQL:
 
@@ -2423,6 +3662,52 @@ Rule: if you control the app, emit JSON and skip parsing. If you're stuck with u
 
 **Backpressure** is what happens when the buffer fills: the pipeline must decide to *slow down / block* the source, *spill to disk*, or *drop* logs. A pipeline with no backpressure strategy just OOMs the agent or silently drops data under load — the failure mode that bites in the exact incident when you most need the logs.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="A buffer sits between the source and the store; when it is full the pipeline must block, spill or drop" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">When the store is slow, the buffer fills</text>
+  <rect x="10" y="50" width="72" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="46.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">source</text>
+  <rect x="126" y="50" width="138" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="131" y="56" width="18" height="32" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="153" y="56" width="18" height="32" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="175" y="56" width="18" height="32" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="197" y="56" width="18" height="32" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="219" y="56" width="18" height="32" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="241" y="56" width="18" height="32" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="195" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">buffer, full</text>
+  <rect x="308" y="50" width="82" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="349.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">slow store</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="82.0,72.0 119.0,72.0"/>
+  <path d="M126.0,72.0L119.0,76.0L119.0,68.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="264.0,64.0 301.0,64.0"/>
+  <path d="M308.0,64.0L301.0,68.0L301.0,60.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="308.0,82.0 271.0,82.0"/>
+  <path d="M264.0,82.0L271.0,78.0L271.0,86.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="290" y="112" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">retry until it acks</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="195.0,94.0 195.0,138.0"/>
+  <text x="187" y="130" text-anchor="end" font-size="11.5" fill="var(--accent)">full: choose one</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,138.0 330.0,138.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,138.0 70.0,153.0"/>
+  <path d="M70.0,160.0L66.0,153.0L74.0,153.0Z" fill="var(--accent)"/>
+  <rect x="10" y="160" width="120" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="180.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Block</text>
+  <text x="70.0" y="195.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">slow the source</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,138.0 200.0,153.0"/>
+  <path d="M200.0,160.0L196.0,153.0L204.0,153.0Z" fill="var(--accent)"/>
+  <rect x="140" y="160" width="120" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="180.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Spill</text>
+  <text x="200.0" y="195.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">write to disk</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="330.0,138.0 330.0,153.0"/>
+  <path d="M330.0,160.0L326.0,153.0L334.0,153.0Z" fill="var(--accent)"/>
+  <rect x="270" y="160" width="120" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="180.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Drop</text>
+  <text x="330.0" y="195.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">lose some logs</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">No choice made: the agent runs out of memory or drops</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data silently, in the incident when you need the logs.</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Retry until acked: nothing lost, some duplicates.</text>
+</svg>
+```
+
 **At-least-once delivery** means the pipeline retries until the store acknowledges, guaranteeing no log is lost but accepting possible **duplicates** (so consumers/queries should tolerate dupes). The alternative, at-most-once, is cheaper but drops on failure. For logs, at-least-once is the usual choice: a duplicate line is annoying; a missing line during an outage is what makes the incident unsolvable. Kafka in front of the store is the common pattern for durable buffering at scale.
 
 ### Q9. How do you handle multiline logs like stack traces?
@@ -2432,10 +3717,45 @@ A Java or Python stack trace is one logical event spread over many physical line
 The fix is **multiline parsing** at the collector: configure a rule that recognises the *start* of a new event (e.g. a line beginning with a timestamp or log level) and appends any following lines that *don't* match that pattern to the current event until the next start line appears.
 
 ```ini
-# Fluent Bit multiline: a new event starts with an ISO timestamp;
-# continuation lines (indented, "at ...", "Caused by:") fold into it.
+# Fluent Bit built-in multiline parsers: they recognise Java and Python traces
+# and fold continuation lines (indented, "at ...", "Caused by:") into one event.
 [INPUT]
     multiline.parser  java, python
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Five physical lines become five records line by line, but two events when a rule spots the start of each event" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Fold the stack trace into one event</text>
+  <text x="10" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">raw lines</text>
+  <text x="282" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">naive</text>
+  <text x="354" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">multiline</text>
+  <rect x="10" y="54" width="232" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="18" y="71" text-anchor="start" font-size="11" font-family="ui-monospace,Menlo,monospace" fill="var(--accent)">10:15:22 ERROR failed</text>
+  <rect x="252" y="54" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="282.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">record</text>
+  <rect x="10" y="84" width="232" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="32" y="101" text-anchor="start" font-size="11" font-family="ui-monospace,Menlo,monospace" fill="currentColor" fill-opacity=".85">at com.acme.Pay</text>
+  <rect x="252" y="84" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="282.0" y="101.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">record</text>
+  <rect x="10" y="114" width="232" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="32" y="131" text-anchor="start" font-size="11" font-family="ui-monospace,Menlo,monospace" fill="currentColor" fill-opacity=".85">at com.acme.Api</text>
+  <rect x="252" y="114" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="282.0" y="131.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">record</text>
+  <rect x="10" y="144" width="232" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="18" y="161" text-anchor="start" font-size="11" font-family="ui-monospace,Menlo,monospace" fill="currentColor" fill-opacity=".85">Caused by: timeout</text>
+  <rect x="252" y="144" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="282.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">record</text>
+  <rect x="10" y="174" width="232" height="26" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="18" y="191" text-anchor="start" font-size="11" font-family="ui-monospace,Menlo,monospace" fill="var(--accent)">10:15:23 INFO ok</text>
+  <rect x="252" y="174" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="282.0" y="191.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">record</text>
+  <rect x="322" y="54" width="66" height="116" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="355.0" y="116.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">event 1</text>
+  <rect x="322" y="174" width="66" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="355.0" y="191.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">event 2</text>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A line that starts with a timestamp opens a new event;</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">any other line joins the event above it.</text>
+</svg>
 ```
 
 The most robust answer, again, is **structured logging**: have the app serialise the exception (message + stack) into a single JSON field so it's inherently one event and the collector never has to guess boundaries. Multiline stitching is the fallback for text logs you can't restructure.
@@ -2443,6 +3763,48 @@ The most robust answer, again, is **structured logging**: have the app serialise
 ### Q10. How do logs get shipped out of Kubernetes?
 
 The standard pattern is a **DaemonSet log collector**: one agent pod (Fluent Bit, Promtail, Alloy) per node. Containers write to **stdout/stderr**, the container runtime writes those streams to log files on the node (under `/var/log/containers/`), and the DaemonSet agent — mounting the node's log directory — tails those files, enriches each line with Kubernetes metadata (pod, namespace, labels, node) via the API, and ships to the backend.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Pods write to stdout, the runtime writes files on the node, and one DaemonSet agent tails them and ships them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One agent per node reads every pod's logs</text>
+  <rect x="10" y="32" width="270" height="206" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="20" y="49" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Node</text>
+  <rect x="22" y="58" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="61.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pod</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="61.0,86.0 61.0,117.0"/>
+  <path d="M61.0,124.0L57.0,117.0L65.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="106" y="58" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="145.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pod</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="145.0,86.0 145.0,117.0"/>
+  <path d="M145.0,124.0L141.0,117.0L149.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="190" y="58" width="78" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="229.0" y="76.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">pod</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="229.0,86.0 229.0,117.0"/>
+  <path d="M229.0,124.0L225.0,117.0L233.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="103" y="109" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stdout</text>
+  <text x="187" y="109" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stderr</text>
+  <rect x="22" y="124" width="246" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="145.0" y="143.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">/var/log/containers/</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="145.0,154.0 145.0,179.0"/>
+  <path d="M145.0,186.0L141.0,179.0L149.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="137" y="174" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">tails the files</text>
+  <rect x="52" y="186" width="186" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="145.0" y="204.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Collector agent</text>
+  <text x="145.0" y="219.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">DaemonSet: one per node</text>
+  <rect x="306" y="192" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="211.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">backend</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="238.0,207.0 299.0,207.0"/>
+  <path d="M306.0,207.0L299.0,211.0L299.0,203.0Z" fill="var(--accent)"/>
+  <rect x="306" y="124" width="84" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.0" y="143.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">K8s API</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="318.0,154.0 318.0,174.0 222.0,174.0 222.0,179.0"/>
+  <path d="M222.0,186.0L218.0,179.0L226.0,179.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="324" y="171" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">pod, labels</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The app only has to log to stdout.</text>
+  <text x="200" y="277" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A sidecar needs a collector per pod, so it is heavier:</text>
+  <text x="200" y="294" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">keep it for apps that write files inside the container.</text>
+</svg>
+```
 
 Why this shape: it's efficient (one agent per node, not a sidecar per pod), it requires nothing from the app beyond "log to stdout," and it captures everything the runtime sees. The main alternative is a **sidecar** container per pod — used when an app insists on writing to a file inside the container or needs isolated processing — but it's heavier (a collector per pod) and generally reserved for special cases.
 
@@ -2632,9 +3994,51 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
              └ version
 ```
 
-(plus `tracestate` for vendor data). B24-headers (Zipkin) are the older style.
+(plus `tracestate` for vendor data). B3 headers (Zipkin) are the older style.
 
 **What breaks it:** any service that doesn't forward the header. A proxy that strips it, a service using an un-instrumented HTTP client, a message queue that doesn't carry it — any one of these severs the chain, and the trace splits into disconnected fragments (B and everything downstream start a *new* root, orphaned from A). This is *the* most common tracing failure: a broken trace almost always means a propagation gap at exactly the hop that dropped the header.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="With traceparent forwarded every service joins one trace; a proxy that strips it starts a new trace downstream" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One hop drops the header, the trace splits</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Every hop forwards traceparent</text>
+  <rect x="10" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="55.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">service A</text>
+  <text x="55" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trace 1</text>
+  <rect x="155" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">service B</text>
+  <text x="200" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trace 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,67.0 148.0,67.0"/>
+  <path d="M155.0,67.0L148.0,71.0L148.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="300" y="52" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="71.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">service C</text>
+  <text x="345" y="98" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trace 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="245.0,67.0 293.0,67.0"/>
+  <path d="M300.0,67.0L293.0,71.0L293.0,63.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="10" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">A proxy strips it</text>
+  <rect x="10" y="144" width="78" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="49.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">service A</text>
+  <rect x="118" y="144" width="62" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="149.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">proxy</text>
+  <rect x="210" y="144" width="78" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="249.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">service B</text>
+  <rect x="312" y="144" width="78" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="351.0" y="163.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">service C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="88.0,159.0 111.0,159.0"/>
+  <path d="M118.0,159.0L111.0,163.0L111.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="180.0,159.0 203.0,159.0"/>
+  <path d="M210.0,159.0L203.0,163.0L203.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="288.0,159.0 305.0,159.0"/>
+  <path d="M312.0,159.0L305.0,163.0L305.0,155.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="49" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trace 1</text>
+  <text x="149" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no header</text>
+  <text x="249" y="190" text-anchor="middle" font-size="11.5" fill="var(--accent)">trace 2: new root</text>
+  <text x="351" y="190" text-anchor="middle" font-size="11.5" fill="var(--accent)">trace 2</text>
+  <text x="200" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">B sees no parent, so it starts a new root.</text>
+  <text x="200" y="237" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A broken trace points at the hop that lost the header:</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a proxy, a plain HTTP client, a message queue.</text>
+</svg>
+```
 
 ### Q4. Auto-instrumentation vs manual instrumentation — when do you use each?
 
@@ -2661,6 +4065,51 @@ Both decide *which* traces to keep (you can't afford all of them), but at differ
 | **Keeps rare errors?** | No — may drop them | Yes — keep all errors/slow traces |
 | **Infra needed** | Minimal (propagate a flag) | A collector **buffering** all spans per trace |
 | **Cost/complexity** | Cheap, simple | Expensive (must hold spans in memory to decide) |
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="Head sampling decides at the start and can lose the error trace; tail sampling decides at the end and keeps it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Decide before, or after, you know the outcome</text>
+  <text x="10" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Head: a coin flip at the root</text>
+  <rect x="10" y="62" width="270" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="12.0,52.0 12.0,84.0"/>
+  <text x="292" y="72" text-anchor="start" font-size="11.5" fill="var(--accent)">decide at start</text>
+  <circle cx="24" cy="104" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="56" cy="104" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="88" cy="104" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="120" cy="104" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="152" cy="104" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="152" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <circle cx="184" cy="104" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="216" cy="104" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="248" cy="104" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="280" cy="104" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="280" y="108.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S</text>
+  <circle cx="312" cy="104" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="344" cy="104" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="376" cy="104" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="10" y="148" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Tail: a rule once all spans are in</text>
+  <rect x="10" y="166" width="270" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="280.0,156.0 280.0,188.0"/>
+  <text x="292" y="176" text-anchor="start" font-size="11.5" fill="var(--accent)">decide at end</text>
+  <circle cx="24" cy="208" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="56" cy="208" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="88" cy="208" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="120" cy="208" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="152" cy="208" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="152" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">E</text>
+  <circle cx="184" cy="208" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="216" cy="208" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="248" cy="208" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="280" cy="208" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="280" y="212.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">S</text>
+  <circle cx="312" cy="208" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <circle cx="344" cy="208" r="12" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <circle cx="376" cy="208" r="12" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4"/>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one circle = one trace; blue = kept; E = error, S = slow</text>
+  <text x="200" y="270" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Head is cheap, but the error had the same odds as the rest.</text>
+  <text x="200" y="287" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tail keeps it, if a collector buffers every open trace.</text>
+</svg>
+```
 
 **Head-based**: flip a coin at the root (say keep 1%), propagate that "sampled" decision in `traceparent` flags so the whole trace is consistently kept or dropped. Simple and cheap, but it decides *before knowing the outcome* — so a rare error or a 5-second outlier has the same 1% chance of survival, and you routinely lose the exact traces you'd have wanted.
 
@@ -2707,6 +4156,36 @@ The **critical path** is the chain of spans that actually determines the request
 
 This distinction is why you read the *waterfall*, not just a list of durations. If a request makes three downstream calls concurrently and the total is 500ms, the critical path is the *single longest* of those three (say 480ms) — speeding up the other two does nothing. But if the calls are *sequential*, they sum, and every one is on the critical path. A naive "which span has the biggest duration" can mislead when spans overlap.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Of three parallel calls only the longest decides the total, while sequential calls all add up" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Only the critical path sets the total</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">In parallel</text>
+  <text x="10" y="65" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">request</text>
+  <rect x="100" y="52" width="270.0" height="20" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="235.0" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">500 ms</text>
+  <text x="10" y="92" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">call 1</text>
+  <rect x="105.4" y="78" width="259.20000000000005" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="235.00000000000003" y="92.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">480 ms: the critical path</text>
+  <text x="10" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">call 2</text>
+  <rect x="105.4" y="102" width="162.0" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="10" y="140" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">call 3</text>
+  <rect x="105.4" y="126" width="102.60000000000001" height="20" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="271.72" y="116" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">faster here: no gain</text>
+  <text x="10" y="176" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One after another</text>
+  <text x="10" y="199" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">request</text>
+  <rect x="100" y="186" width="270.0" height="20" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="105.4" y="212" width="70.2" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="140.5" y="226.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">call 1</text>
+  <rect x="175.60000000000002" y="212" width="113.4" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="232.3" y="226.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">call 2</text>
+  <rect x="289.0" y="212" width="75.60000000000001" height="20" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="326.8" y="226.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">call 3</text>
+  <text x="235.0" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">they add up: all three are on the path</text>
+  <text x="200" y="274" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A wide span its children do not explain is slow itself:</text>
+  <text x="200" y="291" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU, GC or a lock in that service.</text>
+</svg>
+```
+
 To find the real bottleneck: open the trace waterfall, look for the widest bar **that isn't overlapped by its siblings** — the span whose duration isn't hidden behind concurrent work. Follow it down: a wide parent whose time is *not* accounted for by its children means the time is being spent *in that service itself* (CPU, GC, a lock), whereas a wide parent explained by one wide child means "look downstream." That "unaccounted gap" reading is the core skill of trace debugging.
 
 ### Q11. How do you link traces to logs and metrics?
@@ -2724,6 +4203,39 @@ The end-to-end loop: **a metric alerts → an exemplar takes you to a representa
 Synchronous HTTP/RPC propagation is the easy case — the `traceparent` header rides along with the request. **Async boundaries are where propagation quietly breaks**, because the "call" is decoupled: a producer puts a message on a queue now, a consumer picks it up seconds later in a different process.
 
 The fix is to **propagate context through the message itself**: the producer injects `trace_id`/`span_id` into the **message headers/metadata** (Kafka headers, SQS message attributes, AMQP headers), and the consumer extracts them when it processes the message, continuing the trace. OpenTelemetry's messaging instrumentation and semantic conventions handle this for supported brokers.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A producer puts trace and span ids in the message headers and the consumer links back to the producing span" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Across a queue, the message carries the trace</text>
+  <rect x="10" y="48" width="86" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">producer</text>
+  <rect x="134" y="40" width="132" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="140" y="45" width="120" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="60.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">headers: trace ids</text>
+  <text x="200" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">message body</text>
+  <text x="200" y="110" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">on the queue</text>
+  <rect x="304" y="48" width="86" height="36" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="70.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">consumer</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,66.0 127.0,66.0"/>
+  <path d="M134.0,66.0L127.0,70.0L127.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="266.0,66.0 297.0,66.0"/>
+  <path d="M304.0,66.0L297.0,70.0L297.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="115" y="36" text-anchor="middle" font-size="11.5" fill="var(--accent)">inject</text>
+  <text x="285" y="36" text-anchor="middle" font-size="11.5" fill="var(--accent)">extract</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,196.0 381.0,196.0"/>
+  <path d="M388.0,196.0L381.0,200.0L381.0,192.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="388" y="212" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <rect x="20" y="152" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">publish</text>
+  <rect x="296" y="152" width="84" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="169.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">process</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="296.0,165.0 111.0,165.0"/>
+  <path d="M104.0,165.0L111.0,161.0L111.0,169.0Z" fill="var(--accent)"/>
+  <text x="200" y="157" text-anchor="middle" font-size="11.5" fill="var(--accent)">span link, seconds later</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The work happens later, so a link often fits better than a</text>
+  <text x="200" y="255" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">parent. No headers: an orphan trace starts at the consumer.</text>
+</svg>
+```
 
 Two modelling wrinkles: (1) the consumer's work happens *after* and *detached in time* from the producer, so it's often modelled as a **span link** (a causal reference to the producing span) rather than a strict parent/child, especially for batch/fan-out where one consume relates to many produces. (2) A queue that *doesn't* carry the headers is a classic broken-trace culprit — the trace ends at "message published" and a brand-new orphan trace begins at "message consumed." Anywhere a request crosses a queue, a thread pool, or a scheduled job, propagation needs deliberate handling.
 
@@ -2750,6 +4262,40 @@ The meta-pitfall: treating tracing as fire-and-forget. It needs consistent propa
 Many backends and the OTel Collector do this automatically (e.g. a "spanmetrics" processor that emits RED metrics from spans), giving you per-service and per-endpoint RED dashboards for free from your tracing data.
 
 The important caveat: **if your spans are sampled, span-derived metrics are computed on the sampled subset and can be biased** (tail-based sampling over-keeps errors, so a naive error rate from kept spans is wildly wrong). So the mature pattern is to compute RED metrics *before* sampling (at the Collector, on the full stream) or to emit native RED metrics separately for accuracy, and use the *traces* for the exemplars and drill-down. Span-derived RED is a great convenience, but know where in the pipeline the numbers are counted.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="RED metrics computed in the Collector before sampling use the full stream; computed after it they are biased" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Count spans before you sample them</text>
+  <rect x="14" y="32" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">all spans</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="79.0,60.0 79.0,77.0"/>
+  <path d="M79.0,84.0L75.0,77.0L83.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="84" width="130" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="79.0" y="103.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">span metrics</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="144.0,99.0 189.0,99.0"/>
+  <path d="M196.0,99.0L189.0,103.0L189.0,95.0Z" fill="var(--accent)"/>
+  <rect x="196" y="78" width="192" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="292.0" y="96.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Rate, errors, duration</text>
+  <text x="292.0" y="111.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">from the full stream</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="79.0,114.0 79.0,135.0"/>
+  <path d="M79.0,142.0L75.0,135.0L83.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="142" width="130" height="30" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="161.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">tail sampling</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="79.0,172.0 79.0,193.0"/>
+  <path d="M79.0,200.0L75.0,193.0L83.0,193.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="200" width="130" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="219.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">kept traces</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="144.0,215.0 189.0,215.0"/>
+  <path d="M196.0,215.0L189.0,219.0L189.0,211.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="196" y="194" width="192" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="292.0" y="212.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">RED from kept spans</text>
+  <text x="292.0" y="227.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">error rate reads too high</text>
+  <text x="292" y="142" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tail sampling keeps the</text>
+  <text x="292" y="158" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">errors and drops most</text>
+  <text x="292" y="174" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">of the normal traces.</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Use the kept traces for exemplars and drill-down.</text>
+</svg>
+```
 
 ### Q15. Walk me through debugging a latency spike end-to-end using all three pillars.
 
@@ -2935,6 +4481,41 @@ service:
 - **Processors** transform it in flight: batch, filter, tail-sample, redact attributes, add/rename fields, translate formats.
 - **Exporters** serialize and ship to one or more backends.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="The card's Collector config: an OTLP receiver, then batch and attribute redaction, then an OTLP HTTP exporter" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Receive, process, export</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Receivers</text>
+  <rect x="130" y="32" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">otlp</text>
+  <text x="262" y="43" text-anchor="start" font-size="11" fill="currentColor" fill-opacity=".85">span arrives with</text>
+  <text x="262" y="58" text-anchor="start" font-size="11.5" fill="var(--accent)">user.email</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,62.0 190.0,85.0"/>
+  <path d="M190.0,92.0L186.0,85.0L194.0,85.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="10" y="104" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Processors</text>
+  <text x="10" y="120" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">in this order</text>
+  <rect x="114" y="82" width="272" height="106" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="130" y="92" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="111.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">batch</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,122.0 190.0,139.0"/>
+  <path d="M190.0,146.0L186.0,139.0L194.0,139.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="130" y="146" width="120" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="190.0" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">attributes</text>
+  <text x="262" y="158" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">deletes</text>
+  <text x="262" y="173" text-anchor="start" font-size="11.5" fill="var(--accent)">user.email</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="190.0,176.0 190.0,201.0"/>
+  <path d="M190.0,208.0L186.0,201.0L194.0,201.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="10" y="222" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Exporters</text>
+  <rect x="130" y="208" width="120" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="190.0" y="227.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">otlphttp</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="250.0,223.0 293.0,223.0"/>
+  <path d="M300.0,223.0L293.0,227.0L293.0,219.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="300" y="208" width="88" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="344.0" y="227.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">backend</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The email never leaves your side.</text>
+  <text x="200" y="281" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Change the handling in this config, not in every service.</text>
+</svg>
+```
+
 It's called the "swiss army knife" because it centralizes all this plumbing outside your apps — you change telemetry handling by editing Collector config, not by redeploying every service.
 
 ### Q6. Agent mode vs gateway mode — when do you use each?
@@ -2943,6 +4524,52 @@ Two Collector deployment topologies, and you commonly run both:
 
 - **Agent mode** — a Collector next to each application, typically a **DaemonSet** (one per node) or a sidecar. It does local collection, adds host/pod resource attributes, and does cheap per-node work. Low latency, no cross-node hop for the app.
 - **Gateway mode** — a **centralized Collector cluster** (a Deployment behind a service) that all agents forward to. It does fleet-wide work that needs a global view: tail sampling (you must see all spans of a trace to decide), aggregation, quota enforcement, and fan-out to backends.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Apps send to a Collector agent on their node, agents forward to a central gateway, which exports to backends" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Agents on every node, one gateway behind them</text>
+  <rect x="10" y="30" width="180" height="110" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="20" y="47" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Node 1</text>
+  <rect x="22" y="54" width="72" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app</text>
+  <rect x="106" y="54" width="72" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="142.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="58.0,80.0 58.0,95.0"/>
+  <path d="M58.0,102.0L54.0,95.0L62.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="142.0,80.0 142.0,95.0"/>
+  <path d="M142.0,102.0L138.0,95.0L146.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="22" y="102" width="156" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="100.0" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Collector agent</text>
+  <rect x="210" y="30" width="180" height="110" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="220" y="47" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Node 2</text>
+  <rect x="222" y="54" width="72" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="258.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app</text>
+  <rect x="306" y="54" width="72" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="342.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="258.0,80.0 258.0,95.0"/>
+  <path d="M258.0,102.0L254.0,95.0L262.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="342.0,80.0 342.0,95.0"/>
+  <path d="M342.0,102.0L338.0,95.0L346.0,95.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="222" y="102" width="156" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="300.0" y="120.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Collector agent</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="100.0,130.0 100.0,159.0"/>
+  <path d="M100.0,166.0L96.0,159.0L104.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="300.0,130.0 300.0,159.0"/>
+  <path d="M300.0,166.0L296.0,159.0L304.0,159.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="50" y="166" width="300" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="185.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Gateway Collector cluster</text>
+  <text x="200.0" y="200.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tail sampling, quotas, backend secrets</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="125.0,210.0 125.0,227.0"/>
+  <path d="M125.0,234.0L121.0,227.0L129.0,227.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="275.0,210.0 275.0,227.0"/>
+  <path d="M275.0,234.0L271.0,227.0L279.0,227.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="70" y="234" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="125.0" y="252.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">backend</text>
+  <rect x="220" y="234" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="275.0" y="252.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">backend</text>
+  <text x="200" y="286" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Agents add host and pod labels; the gateway sees whole traces.</text>
+</svg>
+```
 
 Typical pattern: **apps → node agents → gateway cluster → backends.** Agents handle enrichment and offload the app quickly; the gateway centralizes policy, sampling, and vendor credentials so individual services never hold backend secrets.
 
@@ -2985,6 +4612,58 @@ Do it incrementally, never big-bang:
 3. **Migrate service by service.** Swap the vendor SDK for the OTel SDK (often just auto-instrumentation) per service, exporting OTLP to the Collector. Because the Collector still points at the old backend, dashboards and alerts keep working.
 4. **Verify semantic parity.** Map old attribute names to OTel semantic conventions so existing dashboards/alerts still match.
 5. **Flip the backend last.** Once services emit OTLP through the Collector, changing vendor is a Collector exporter change — the payoff of the whole exercise.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 318" role="img" aria-label="First prove the Collector path, then swap services one at a time, then change only the Collector's exporter" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Move the services first, the backend last</text>
+  <text x="10" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1. Prove the path, no app changes</text>
+  <rect x="10" y="54" width="94" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">vendor SDK</text>
+  <rect x="10" y="84" width="94" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="57.0" y="100.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">OTel data</text>
+  <rect x="160" y="81" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="201.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Collector</text>
+  <rect x="292" y="54" width="98" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="85.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">old backend</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,66.0 285.0,66.0"/>
+  <path d="M292.0,66.0L285.0,70.0L285.0,62.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,96.0 153.0,96.0"/>
+  <path d="M160.0,96.0L153.0,100.0L153.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.0,96.0 285.0,96.0"/>
+  <path d="M292.0,96.0L285.0,100.0L285.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="10" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">2. Swap the SDK, one service at a time</text>
+  <rect x="10" y="144" width="94" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="57.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">vendor SDK</text>
+  <rect x="10" y="174" width="94" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="57.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">OTel SDK</text>
+  <rect x="160" y="171" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="201.0" y="190.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Collector</text>
+  <rect x="292" y="144" width="98" height="54" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="341.0" y="175.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">old backend</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,156.0 201.0,156.0 201.0,164.0"/>
+  <path d="M201.0,171.0L197.0,164.0L205.0,164.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,186.0 153.0,186.0"/>
+  <path d="M160.0,186.0L153.0,190.0L153.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.0,186.0 285.0,186.0"/>
+  <path d="M292.0,186.0L285.0,190.0L285.0,182.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="10" y="224" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">3. Flip the exporter</text>
+  <rect x="10" y="234" width="94" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="57.0" y="250.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">OTel SDK</text>
+  <rect x="10" y="264" width="94" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="57.0" y="280.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">OTel SDK</text>
+  <rect x="160" y="261" width="82" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="201.0" y="280.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Collector</text>
+  <rect x="292" y="234" width="98" height="54" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="341.0" y="265.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">new backend</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,246.0 201.0,246.0 201.0,254.0"/>
+  <path d="M201.0,261.0L197.0,254.0L205.0,254.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="104.0,276.0 153.0,276.0"/>
+  <path d="M160.0,276.0L153.0,280.0L153.0,272.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.0,276.0 285.0,276.0"/>
+  <path d="M292.0,276.0L285.0,280.0L285.0,272.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="310" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Dashboards and alerts keep working until the last step.</text>
+</svg>
+```
 
 The key message: OTel's decoupling is what makes a **safe, reversible, service-at-a-time migration** possible instead of a risky rewrite.
 
@@ -3149,6 +4828,38 @@ histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[
 # ...and the bucket's exemplar carries a trace_id -> jump straight to a slow trace
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="A histogram bucket carries the trace_id of one slow request, which opens that request's trace" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An exemplar: one real request from the slow bucket</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,52.0 20.0,140.0 236.0,140.0"/>
+  <text x="236" y="156" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">latency buckets</text>
+  <text x="20" y="46" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">requests</text>
+  <rect x="28" y="106" width="28" height="34" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="62" y="70" width="28" height="70" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="96" y="88" width="28" height="52" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="130" y="112" width="28" height="28" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="164" y="128" width="28" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="198" y="120" width="28" height="20" fill="var(--accent)" fill-opacity="0.6"/>
+  <circle cx="212" cy="106" r="5" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="217.0,106.0 255.0,106.0"/>
+  <path d="M262.0,106.0L255.0,110.0L255.0,102.0Z" fill="var(--accent)"/>
+  <rect x="262" y="84" width="128" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="326.0" y="103.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">exemplar</text>
+  <text x="326.0" y="118.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">carries a trace_id</text>
+  <text x="326" y="74" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">value, timestamp</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,128.0 284.0,169.0"/>
+  <path d="M284.0,176.0L280.0,169.0L288.0,169.0Z" fill="var(--accent)"/>
+  <text x="292" y="157" text-anchor="start" font-size="11.5" fill="var(--accent)">opens the trace</text>
+  <rect x="20" y="176" width="368" height="20" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="204.0" y="190.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one slow request</text>
+  <rect x="36" y="202" width="70" height="18" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="114" y="202" width="260" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="244" y="215" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">the span that took the time</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The histogram alone shows that requests were slow.</text>
+  <text x="200" y="265" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The exemplar hands you one of them. Bars are illustrative.</text>
+</svg>
+```
+
 So exemplars are the concrete mechanism that connects the *metrics* pillar to the *traces* pillar. Without them, "drill from a dashboard into a trace" is manual guesswork.
 
 ### Q3. How do you correlate logs with traces?
@@ -3174,6 +4885,42 @@ The prerequisites are **structured logs** (JSON or key/value, not free text) and
 They're the connective tissue that lets a tool navigate between signals at all. If a service's metrics are tagged `service="checkout"`, its traces carry `service.name="checkout"`, and its logs include `service: checkout`, the backend can group all three and offer "show me the traces / logs for this service" from a metric panel.
 
 Break that consistency — `checkout` in metrics, `checkout-svc` in traces, `co` in logs — and the joins silently fail. You'll have all the data and no way to move between it without manual translation.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="When metrics, traces and logs share a service name the tool can link them; different names break the link" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same name in all three, or no link</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">One name: click from signal to signal</text>
+  <rect x="10" y="52" width="106" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="63.0" y="72.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Metrics</text>
+  <text x="63.0" y="87.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">checkout</text>
+  <rect x="147" y="52" width="106" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="72.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Traces</text>
+  <text x="200.0" y="87.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">checkout</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="123.0,75.0 140.0,75.0"/>
+  <path d="M147.0,75.0L140.0,79.0L140.0,71.0Z" fill="var(--accent)"/>
+  <path d="M116.0,75.0L123.0,71.0L123.0,79.0Z" fill="var(--accent)"/>
+  <rect x="284" y="52" width="106" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="337.0" y="72.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Logs</text>
+  <text x="337.0" y="87.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">checkout</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="260.0,75.0 277.0,75.0"/>
+  <path d="M284.0,75.0L277.0,79.0L277.0,71.0Z" fill="var(--accent)"/>
+  <path d="M253.0,75.0L260.0,71.0L260.0,79.0Z" fill="var(--accent)"/>
+  <text x="10" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Three names: the joins silently fail</text>
+  <rect x="10" y="144" width="106" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="63.0" y="164.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Metrics</text>
+  <text x="63.0" y="179.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">checkout</text>
+  <rect x="147" y="144" width="106" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="164.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Traces</text>
+  <text x="200.0" y="179.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">checkout-svc</text>
+  <text x="131.5" y="172" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">?</text>
+  <rect x="284" y="144" width="106" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="337.0" y="164.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Logs</text>
+  <text x="337.0" y="179.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">co</text>
+  <text x="268.5" y="172" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">?</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">All the data is there in both rows.</text>
+  <text x="200" y="231" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Only the first lets you move between it.</text>
+</svg>
+```
 
 This is why **resource attributes and semantic conventions** (from the OTel topic) matter so much: `service.name`, `deployment.environment`, and version labels applied uniformly across all three signals are exactly what make cross-pillar navigation work. Correlation is a labeling discipline as much as a tooling feature.
 
@@ -3218,6 +4965,44 @@ The classic model pre-aggregates: you decide *in advance* which dimensions to ke
 
 Honeycomb's argument ("observability 2.0") is to instead emit **arbitrarily wide structured events** — one rich event per request with dozens or hundreds of attributes, *all* high-cardinality dimensions included — and store them in a columnar system built for ad-hoc slicing. Now you can group by *any* attribute after the fact and find that `tenant=acme`+`build=1.4.2` needle without having predicted it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="A metric keeps only the labels chosen in advance, a wide event keeps every attribute for later questions" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">You can only slice by what you kept</text>
+  <text x="200" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Who is slow? tenant=acme, build=1.4.2, region=eu</text>
+  <text x="10" y="70" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Metric: labels chosen in advance</text>
+  <rect x="10" y="80" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="55.0" y="97.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">endpoint</text>
+  <rect x="106" y="80" width="90" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="97.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">status</text>
+  <rect x="202" y="80" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="231.0" y="97.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tenant</text>
+  <rect x="266" y="80" width="58" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="295.0" y="97.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">build</text>
+  <rect x="330" y="80" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="360.0" y="97.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">region</text>
+  <text x="296" y="122" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">never kept: cannot ask</text>
+  <text x="10" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Wide event: one rich record per request</text>
+  <rect x="10" y="162" width="380" height="64" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="16" y="167" width="89" height="25" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="60.5" y="183.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">endpoint</text>
+  <rect x="109" y="167" width="89" height="25" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="153.5" y="183.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">status</text>
+  <rect x="202" y="167" width="89" height="25" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="246.5" y="183.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user_id</text>
+  <rect x="295" y="167" width="89" height="25" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="339.5" y="183.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">request_id</text>
+  <rect x="16" y="196" width="89" height="25" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="60.5" y="212.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tenant=acme</text>
+  <rect x="109" y="196" width="89" height="25" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="153.5" y="212.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">build=1.4.2</text>
+  <rect x="202" y="196" width="89" height="25" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="246.5" y="212.7" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">region=eu</text>
+  <text x="340" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and more</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">High cardinality is the point here: group by any attribute</text>
+  <text x="200" y="267" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">afterwards. You pay to store wide events instead.</text>
+</svg>
+```
+
 The trade: it inverts the cost model. **High cardinality is a feature here, not a footgun** — you pay for storing wide events instead of paying in blindness. It's aimed squarely at debugging **unknown-unknowns**, which pre-aggregated metrics fundamentally can't do.
 
 ### Q9. What is a service map and how is it generated?
@@ -3251,6 +5036,35 @@ Why it matters: investigation speed. If jumping from "p99 by endpoint" (metrics)
 **RUM (Real User Monitoring)** captures client-side telemetry from actual browsers/mobile apps — page load, interaction latency, JS errors, the timing users truly experience. On its own it tells you the front end is slow but not why.
 
 You correlate it with the backend by **propagating trace context from the client into backend requests.** The browser starts a trace (or span) for a user action and injects the `traceparent` header on its API calls; the backend continues that same trace. Now one trace spans the click, the network, and every backend service.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="The browser starts the trace and sends traceparent, so backend spans join the same waterfall" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One trace from the click to the last service</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="112.0,44.0 381.0,44.0"/>
+  <path d="M388.0,44.0L381.0,48.0L381.0,40.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="250" y="38" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="10" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">browser</text>
+  <rect x="112" y="54" width="268" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="246.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">user clicks checkout</text>
+  <text x="10" y="102" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">network</text>
+  <rect x="140" y="86" width="210" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="245.0" y="102.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">API call</text>
+  <text x="10" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">backend</text>
+  <rect x="176" y="118" width="146" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.0" y="134.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">checkout</text>
+  <text x="10" y="166" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">dependency</text>
+  <rect x="204" y="150" width="104" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="256.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">payments</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="10.0,113.0 390.0,113.0"/>
+  <text x="390" y="130" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">servers</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="158.0,110.0 158.0,130.0 169.0,130.0"/>
+  <path d="M176.0,130.0L169.0,134.0L169.0,126.0Z" fill="var(--accent)"/>
+  <text x="104" y="196" text-anchor="start" font-size="11.5" fill="var(--accent)">traceparent header</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="158.0,184.0 158.0,134.0"/>
+  <text x="200" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Slow because of the network, the page or a service?</text>
+  <text x="200" y="241" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One trace holds all three, so you can see which.</text>
+</svg>
+```
 
 That end-to-end view answers questions neither side can alone: is a slow checkout the user's network, the front-end render, or a slow backend dependency? You see the whole path in one trace. The prerequisites are the same correlation primitives — W3C context propagation and consistent IDs — extended out to the client. It closes the last gap between "what the user felt" and "what the servers did."
 
@@ -3401,7 +5215,7 @@ The point isn't to memorize the table (though 99.9% ≈ 43 min/month is worth kn
 
 ### Q4. What is an error budget and how do you use it operationally?
 
-The error budget is `1 − SLO` — the quantity of failure you're *allowed* over the window. At 99.9% over 28 days, roughly 43 minutes of "down" (or the equivalent fraction of failed requests) is your budget.
+The error budget is `1 − SLO` — the quantity of failure you're *allowed* over the window. At 99.9% over 28 days, roughly 40 minutes of "down" (or the equivalent fraction of failed requests) is your budget.
 
 Operationally it's a **feature-velocity control**:
 
@@ -3429,6 +5243,35 @@ So the right target is the **lowest reliability at which users don't notice or c
 - **Rolling window** (e.g. trailing 28 days) — always "the last 28 days." Smooth, no artificial reset, better reflects continuous user experience. Most common for error budgets.
 - **Calendar window** (e.g. this month) — aligns with reporting/business cycles and contractual SLAs, but the budget resets abruptly on the 1st, which can encourage gaming near month-end.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 308" role="img" aria-label="Budget left over time: a calendar window jumps back to full on the 1st, a rolling window remembers for 28 days" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same outage, two kinds of window</text>
+  <text x="30" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Calendar: this month</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,52.0 30.0,128.0 390.0,128.0"/>
+  <text x="26" y="66" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">all</text>
+  <text x="24" y="131" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">0</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,62.3 34.7,62.7 39.4,63.0 44.1,63.3 48.8,63.7 53.5,64.0 58.2,64.3 62.9,64.6 67.6,65.0 72.3,65.3 77.0,65.6 81.7,66.0 86.4,66.3 91.1,66.6 95.8,66.9 100.5,67.3 105.2,67.6 109.9,67.9 114.6,68.3 119.3,68.6 124.0,68.6 124.0,108.5 128.7,108.9 133.4,109.2 138.1,109.5 142.8,109.8 147.5,110.2 152.2,110.5 156.9,110.8 161.6,111.2 166.3,111.5 171.0,111.5 171.0,62.3 175.7,62.7 180.4,63.0 185.1,63.3 189.8,63.7 194.5,64.0 199.2,64.3 203.9,64.6 208.6,65.0 213.3,65.3 218.0,65.6 222.7,66.0 227.4,66.3 232.1,66.6 236.8,66.9 241.5,67.3 246.2,67.6 250.9,67.9 255.6,68.3 260.3,68.6 265.0,68.9 269.7,69.3 274.4,69.6 279.1,69.9 283.8,70.2 288.5,70.6 293.2,70.9 297.9,71.2 302.6,71.6 307.3,71.9 312.0,71.9 312.0,62.3 316.7,62.7 321.4,63.0 326.1,63.3 330.8,63.7 335.5,64.0 340.2,64.3 344.9,64.6 349.6,65.0 354.3,65.3 359.0,65.6 363.7,66.0 368.4,66.3 373.1,66.6 377.8,66.9 382.5,67.3"/>
+  <text x="180.4" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">resets on the 1st, outage or not</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="171.0,130.0 171.0,138.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="312.0,130.0 312.0,138.0"/>
+  <text x="171.0" y="151" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the 1st</text>
+  <text x="312.0" y="151" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the 1st</text>
+  <text x="119.3" y="110" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">outage</text>
+  <text x="30" y="171" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Rolling: the trailing 28 days</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,179.0 30.0,255.0 390.0,255.0"/>
+  <text x="26" y="193" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">all</text>
+  <text x="24" y="258" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">0</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,198.2 34.7,198.2 39.4,198.2 44.1,198.2 48.8,198.2 53.5,198.2 58.2,198.2 62.9,198.2 67.6,198.2 72.3,198.2 77.0,198.2 81.7,198.2 86.4,198.2 91.1,198.2 95.8,198.2 100.5,198.2 105.2,198.2 109.9,198.2 114.6,198.2 119.3,198.2 124.0,198.2 124.0,237.8 128.7,237.8 133.4,237.8 138.1,237.8 142.8,237.8 147.5,237.8 152.2,237.8 156.9,237.8 161.6,237.8 166.3,237.8 171.0,237.8 175.7,237.8 180.4,237.8 185.1,237.8 189.8,237.8 194.5,237.8 199.2,237.8 203.9,237.8 208.6,237.8 213.3,237.8 218.0,237.8 222.7,237.8 227.4,237.8 232.1,237.8 236.8,237.8 241.5,237.8 246.2,237.8 250.9,237.8 255.6,237.8 255.6,198.2 260.3,198.2 265.0,198.2 269.7,198.2 274.4,198.2 279.1,198.2 283.8,198.2 288.5,198.2 293.2,198.2 297.9,198.2 302.6,198.2 307.3,198.2 312.0,198.2 316.7,198.2 321.4,198.2 326.1,198.2 330.8,198.2 335.5,198.2 340.2,198.2 344.9,198.2 349.6,198.2 354.3,198.2 359.0,198.2 363.7,198.2 368.4,198.2 373.1,198.2 377.8,198.2 382.5,198.2"/>
+  <text x="260.3" y="231" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">outage ages out</text>
+  <text x="119.3" y="237" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">outage</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="131.0,263.0 248.6,263.0"/>
+  <path d="M255.6,263.0L248.6,267.0L248.6,259.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M124.0,263.0L131.0,259.0L131.0,267.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="189.8" y="278" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">28 days</text>
+  <text x="200" y="300" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative: budget left, one outage on a steady background.</text>
+</svg>
+```
+
 28 days is a popular rolling choice because it covers four full weekly traffic cycles without month-length variation. The window length also sets how twitchy the budget is: short windows react fast but are noisy; long windows are stable but forgive incidents slowly.
 
 ### Q7. How do you define a latency SLO?
@@ -3441,6 +5284,48 @@ Two parameters:
 - **Percentile** — what fraction must beat the threshold (p95, p99). This is the SLI ratio: `requests_under_threshold / valid_requests`.
 
 Why a percentile and not the mean: **averages hide the tail.** A service with a great average can still deliver a miserable p99, and the slow tail is exactly what users notice and complain about. Percentiles put a bound on the tail directly.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A latency distribution with a long tail: the mean sits well below the 300 ms threshold and says nothing of the tail" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Threshold plus percentile, never the mean</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,50.0 24.0,176.0 388.0,176.0"/>
+  <text x="24" y="44" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">requests</text>
+  <rect x="24.5" y="174.5" width="13.5" height="1.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="39.0" y="142.4" width="13.5" height="33.6" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="53.5" y="90.7" width="13.5" height="85.3" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="68.0" y="72.0" width="13.5" height="104.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="82.5" y="80.9" width="13.5" height="95.1" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="97.0" y="99.7" width="13.5" height="76.3" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="111.5" y="118.5" width="13.5" height="57.5" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="126.0" y="134.0" width="13.5" height="42.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="140.5" y="145.8" width="13.5" height="30.2" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="155.0" y="154.4" width="13.5" height="21.6" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="169.5" y="160.6" width="13.5" height="15.4" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="184.0" y="165.0" width="13.5" height="11.0" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="198.5" y="168.1" width="13.5" height="7.9" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="213.0" y="170.3" width="13.5" height="5.7" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="227.5" y="171.8" width="13.5" height="4.2" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="242.0" y="172.9" width="13.5" height="3.1" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="256.5" y="173.7" width="13.5" height="2.3" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="271.0" y="174.3" width="13.5" height="1.7" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="285.5" y="174.8" width="13.5" height="1.2" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="300.0" y="175.1" width="13.5" height="0.9" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="314.5" y="175.3" width="13.5" height="0.7" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="329.0" y="175.5" width="13.5" height="0.5" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="343.5" y="175.6" width="13.5" height="0.4" fill="var(--accent)" fill-opacity="0.6"/>
+  <rect x="358.0" y="175.7" width="13.5" height="0.3" fill="var(--accent)" fill-opacity="0.6"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="105.3,176.0 105.3,58.0"/>
+  <text x="111.3" y="62" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">mean</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="198.0,182.0 198.0,76.0"/>
+  <text x="204.0" y="86" text-anchor="start" font-size="11.5" fill="var(--accent)">threshold: 300 ms</text>
+  <text x="204.0" y="134" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">5%: the slow tail</text>
+  <text x="112" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">95% of valid requests: good</text>
+  <text x="388" y="196" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">slower</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SLO: 95% of valid requests in under 300 ms over 28 days.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The mean looks fine while the tail is what users feel.</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative shape.</text>
+</svg>
+```
 
 You often set **multiple latency SLOs** — e.g. p95 < 300ms *and* p99 < 1s — to bound both typical and worst-case experience. Measured in Prometheus, this comes from histogram buckets:
 
@@ -3470,6 +5355,36 @@ It's a spectrum, and *where* you measure changes both the number and its meaning
 - **Server-side** — easiest (you own the logs/metrics), but blind to anything that fails *before* reaching your server: LB errors, DNS, dropped connections. Your server can report 100% success while users get errors.
 - **Load balancer** — captures more of the real edge (includes requests that never reached a healthy backend) and is still infrastructure you control. Often the **sweet spot**.
 - **Client-side (RUM)** — closest to true user experience, catches CDN/network/JS failures, but noisy (includes the user's own flaky network, which you can't fix) and harder to collect.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="The path from client to server with the part covered by client, load balancer and server side measurement" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What each vantage point can see</text>
+  <rect x="10" y="34" width="74" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="47.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">client</text>
+  <rect x="114" y="34" width="84" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="156.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">network</text>
+  <rect x="228" y="34" width="66" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="261.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LB</text>
+  <rect x="324" y="34" width="66" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="357.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="84.0,50.0 107.0,50.0"/>
+  <path d="M114.0,50.0L107.0,54.0L107.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="198.0,50.0 221.0,50.0"/>
+  <path d="M228.0,50.0L221.0,54.0L221.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="294.0,50.0 317.0,50.0"/>
+  <path d="M324.0,50.0L317.0,54.0L317.0,46.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="156" y="82" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">DNS, CDN</text>
+  <rect x="10" y="96" width="380" height="18" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="228" y="146" width="162" height="18" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="324" y="196" width="66" height="18" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="10" y="130" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Client (RUM): sees it all, and the user's own flaky wifi</text>
+  <text x="220" y="159" text-anchor="end" font-size="11.5" font-weight="600" fill="currentColor">LB: often the sweet spot</text>
+  <text x="220" y="175" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">sees requests no healthy server got</text>
+  <text x="316" y="209" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">Server: blind to LB, DNS and dropped connections</text>
+  <text x="200" y="246" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The server can report 100% while users see errors.</text>
+  <text x="200" y="263" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Measure close to the user, but only what you answer for.</text>
+</svg>
+```
 
 Guidance: **measure as close to the user as you can while still measuring things you're responsible for.** The load balancer is frequently the best trade-off — it sees failures the server misses without drowning in client-network noise. The key insight to state: "server-side success ≠ user success," so a server-only availability SLI can look green while users are unhappy.
 
@@ -3524,6 +5439,45 @@ Two related problems:
 
 **Rolling up many services for reporting.** For a dashboard across a fleet you generally **don't average the percentages** — that hides the failing service. Better to report per-service SLO status and error-budget burn, and/or weight by traffic/importance. Averaging "one service at 100% and one at 98%" to "99%" obscures a real fire.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" role="img" aria-label="Three independent services at 99.9 percent in series give about 99.7 percent for the whole journey" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Reliability multiplies along the chain</text>
+  <rect x="10" y="40" width="70" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="45.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">service 1</text>
+  <text x="45.0" y="75.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">99.9%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,63.0 91.0,63.0"/>
+  <path d="M98.0,63.0L91.0,67.0L91.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="98" y="40" width="70" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="133.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">service 2</text>
+  <text x="133.0" y="75.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">99.9%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,63.0 179.0,63.0"/>
+  <path d="M186.0,63.0L179.0,67.0L179.0,59.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="186" y="40" width="70" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="221.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">service 3</text>
+  <text x="221.0" y="75.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">99.9%</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="256.0,63.0 283.0,63.0"/>
+  <path d="M290.0,63.0L283.0,67.0L283.0,59.0Z" fill="var(--accent)"/>
+  <rect x="290" y="40" width="100" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.0" y="60.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">journey</text>
+  <text x="340.0" y="75.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">about 99.7%</text>
+  <text x="200" y="108" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">0.999 x 0.999 x 0.999 = 0.997</text>
+  <text x="10" y="142" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Do not average a fleet</text>
+  <rect x="10" y="152" width="90" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="55.0" y="171.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">service A</text>
+  <text x="55.0" y="186.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">100%</text>
+  <rect x="110" y="152" width="90" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="155.0" y="171.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">service B</text>
+  <text x="155.0" y="186.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">98%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="200.0,174.0 245.0,174.0"/>
+  <path d="M252.0,174.0L245.0,178.0L245.0,170.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="252" y="152" width="138" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="321.0" y="171.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">average: 99%</text>
+  <text x="321.0" y="186.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hides the fire at B</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each step must be tighter than the journey's target.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Report per service, so the weakest link shows.</text>
+</svg>
+```
+
 The senior point: **reliability composes multiplicatively down a dependency chain**, so set component SLOs with the end-to-end journey budget in mind, and report rollups in a way that surfaces the weakest link rather than smoothing it away.
 
 ### Q15. What are the most common mistakes teams make with SLOs?
@@ -3571,6 +5525,32 @@ sum(rate(http_requests_total{job="api"}[28d]))
 
 - **Operating it:** if a bad deploy causes 30,000 failed requests in an hour, we've burned 30% of the month's budget in one incident — that's a signal to slow down and probably a burn-rate alert fires. If after three weeks we've used only 10% of the budget, we have room for a risky migration.
 - **Policy:** budget exhausted → feature freeze until it recovers; SLO (99.9%) sits tighter than the customer SLA (say 99.5%) so we react well before owing credits.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="A 99.9 percent SLO on 100 million requests allows 100,000 failures; one bad deploy spends 30 percent of it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">100,000 failures to spend in 28 days</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">100M valid requests in 28 days</text>
+  <text x="390" y="42" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">sliver not to scale</text>
+  <rect x="10" y="50" width="370" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="195.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">99.9% must succeed</text>
+  <rect x="380" y="50" width="8" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="380.0,78.0 10.0,102.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="388.0,78.0 388.0,102.0"/>
+  <text x="200" y="120" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Budget: 0.1% = 100,000 failed requests</text>
+  <text x="10" y="148" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">One bad deploy: 30,000 failures in an hour</text>
+  <rect x="10" y="154" width="378" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="10" y="154" width="113.4" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="66.7" y="170.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">30% gone</text>
+  <text x="250" y="170" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">70% left: slow down</text>
+  <text x="10" y="204" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">A quiet three weeks</text>
+  <rect x="10" y="210" width="378" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <rect x="10" y="210" width="37.8" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="28.9" y="226.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">10%</text>
+  <text x="250" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">90% left: room for a risky migration</text>
+  <text x="200" y="260" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Budget gone: feature freeze until it recovers.</text>
+  <text x="200" y="277" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Customer SLA is looser (say 99.5%), so you react first.</text>
+</svg>
+```
 
 That's the full loop: measurable SLI, targeted SLO, quantified budget, and a policy that turns the number into decisions.
 ## Alerting on SLOs & Burn Rate
@@ -3688,6 +5668,27 @@ It fails in both directions at once.
 
 **Too slow / too blind**: a *sustained* 0.9% error rate never trips the 1% threshold, yet if your budget is 0.1% you're burning it at 9× and will blow the SLO in days. The static threshold is completely silent while you slowly bleed out.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="A brief spike crosses the one percent line and pages, while a sustained 0.9 percent stays under it and burns the budget" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">error_rate &gt; 1%: too noisy and too blind</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,44.0 40.0,190.0 390.0,190.0"/>
+  <text x="36" y="94" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">1%</text>
+  <text x="36" y="184.0" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">0.1%</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,90.0 390.0,90.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,180.0 390.0,180.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="40.0,187.0 96.0,187.0 99.0,54.0 103.0,54.0 106.0,187.0 190.0,187.0 196.0,100.0 390.0,100.0"/>
+  <text x="112" y="62" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">20-second blip: pages,</text>
+  <text x="112" y="78" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">then heals by itself</text>
+  <text x="293" y="120" text-anchor="middle" font-size="11.5" fill="var(--accent)">sustained 0.9%: silent</text>
+  <text x="293" y="138" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">9 times the 0.1% budget,</text>
+  <text x="293" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gone in days</text>
+  <text x="390" y="206" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The 1% line knows nothing about your budget.</text>
+  <text x="200" y="249" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Burn rate asks how fast the budget is going instead.</text>
+  <text x="200" y="266" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Spike height is illustrative.</text>
+</svg>
+```
+
 It's also **untethered from the SLO**. Why 1%? Why not 0.5% or 2%? A raw threshold is an arbitrary number with no relationship to how much budget you actually have or how fast you're spending it. Burn-rate alerting fixes all three: it fires on *velocity relative to the budget*, uses windows to filter blips, and catches slow burns that thresholds miss.
 
 ### Q5. Explain the multi-window, multi-burn-rate alerting approach from the Google SRE workbook.
@@ -3697,6 +5698,31 @@ The idea is to combine **multiple burn-rate thresholds** (each mapped to a sever
 **Multi-burn-rate**: you define several tiers. A very fast burn (e.g. 14.4× over a short window) pages immediately — you'll be out of budget in ~2 days. A slower burn (e.g. 1× over a long window) opens a ticket — real, but not tonight's problem.
 
 **Multi-window**: for each tier you require *both* a long window and a short window to be over threshold. The **long window** gives precision — it confirms the burn is genuinely sustained, not a spike, which suppresses false positives. The **short window** gives fast **reset** — once the incident is fixed, the short window drops below threshold quickly and the alert clears, instead of the long window keeping it firing for another hour.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="After a 30 minute incident the one hour window stays hot long after the five minute window has cleared" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Page only while both windows are hot</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,50.0 30.0,170.0 390.0,170.0"/>
+  <text x="30" y="42" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">error ratio</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="30.0,154.9 390.0,154.9"/>
+  <text x="390" y="149.9" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">14.4x</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,170.0 62.0,170.0 158.0,117.5 254.0,117.5 350.0,170.0 382.0,170.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="30.0,170.0 62.0,170.0 78.0,65.0 158.0,65.0 174.0,170.0 382.0,170.0"/>
+  <text x="183.60000000000002" y="76" text-anchor="start" font-size="11.5" fill="var(--accent)">5m window: clears fast</text>
+  <text x="202.8" y="108" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1h window: slow to clear</text>
+  <text x="62.0" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">starts</text>
+  <text x="158.0" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fixed</text>
+  <text x="390" y="186" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="10" y="212" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1h hot</text>
+  <text x="10" y="234" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">5m hot</text>
+  <text x="10" y="256" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">page</text>
+  <rect x="89.6" y="202" width="232.7" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="64.3" y="224" width="107.3" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="89.6" y="246" width="82.0" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Long window: not a blip. Short window: clears after the fix.</text>
+  <text x="200" y="297" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative: 10% errors for 30 minutes, 99.9% SLO.</text>
+</svg>
+```
 
 A common configuration:
 
@@ -3785,6 +5811,39 @@ The litmus test I use in interviews: for any proposed alert, ask "what does the 
 
 **Aggregation** — alert on `sum by (service)` rather than per-pod, so one bad pod in a fleet of fifty doesn't page you.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="A for duration ignores a short blip, and separate fire and clear lines stop an alert toggling on the boundary" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two ways to stop an alert flapping</text>
+  <text x="10" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">for: 5m</text>
+  <text x="10" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">over the line</text>
+  <text x="10" y="88" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">alert fires</text>
+  <rect x="110" y="54" width="4.7" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="190" y="54" width="168" height="14" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="260" y="78" width="98" height="14" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="120" y="65" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">20 seconds</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="197.0,85.0 253.0,85.0"/>
+  <path d="M260.0,85.0L253.0,89.0L253.0,81.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M190.0,85.0L197.0,81.0L197.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="225.0" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5 minutes</text>
+  <text x="10" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Fire high, clear low</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="84.0,164.0 388.0,164.0"/>
+  <text x="78" y="168.0" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">fire</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="84.0,188.8 388.0,188.8"/>
+  <text x="78" y="192.8" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">clear</text>
+  <path fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" d="M84.0,207.4C85.0,206.6 88.0,204.2 90.0,202.6C92.0,201.0 94.0,199.4 96.0,197.8C98.0,196.2 100.0,194.5 102.0,192.9C104.0,191.3 106.0,189.7 108.0,188.1C110.0,186.5 112.0,183.2 114.0,183.3C116.0,183.4 118.0,189.4 120.0,188.5C122.0,187.6 124.0,181.9 126.0,177.9C128.0,173.9 130.0,168.5 132.0,164.5C134.0,160.5 136.0,155.6 138.0,154.0C140.0,152.4 142.0,153.6 144.0,154.9C146.0,156.2 148.0,159.2 150.0,161.8C152.0,164.4 154.0,168.1 156.0,170.2C158.0,172.3 160.0,174.2 162.0,174.5C164.0,174.8 166.0,173.6 168.0,171.8C170.0,170.1 172.0,166.6 174.0,164.0C176.0,161.4 178.0,157.9 180.0,156.2C182.0,154.4 184.0,153.2 186.0,153.5C188.0,153.8 190.0,155.7 192.0,157.8C194.0,159.9 196.0,163.6 198.0,166.2C200.0,168.8 202.0,171.8 204.0,173.1C206.0,174.4 208.0,174.8 210.0,174.0C212.0,173.2 214.0,170.7 216.0,168.3C218.0,165.9 220.0,162.1 222.0,159.7C224.0,157.3 226.0,154.8 228.0,154.0C230.0,153.2 232.0,153.6 234.0,154.9C236.0,156.2 238.0,159.2 240.0,161.8C242.0,164.4 244.0,168.1 246.0,170.2C248.0,172.3 250.0,174.2 252.0,174.5C254.0,174.8 256.0,173.6 258.0,171.8C260.0,170.1 262.0,166.6 264.0,164.0C266.0,161.4 268.0,157.9 270.0,156.2C272.0,154.4 274.0,153.2 276.0,153.5C278.0,153.8 280.0,155.7 282.0,157.8C284.0,159.9 286.0,163.6 288.0,166.2C290.0,168.8 292.0,171.8 294.0,173.1C296.0,174.4 298.0,174.8 300.0,174.0C302.0,173.2 304.0,170.7 306.0,168.3C308.0,165.9 310.0,162.1 312.0,159.7C314.0,157.3 316.0,154.8 318.0,154.0C320.0,153.2 322.0,152.6 324.0,154.9C326.0,157.2 328.0,163.4 330.0,168.0C332.0,172.6 334.0,180.2 336.0,182.6C338.0,185.0 340.0,181.6 342.0,182.6C344.0,183.6 346.0,186.8 348.0,188.8C350.0,190.8 352.0,193.5 354.0,194.4C356.0,195.3 358.0,194.4 360.0,194.4C362.0,194.4 364.0,194.4 366.0,194.4C368.0,194.4 370.0,194.4 372.0,194.4C374.0,194.4 376.0,194.4 378.0,194.4C380.0,194.4 383.0,194.4 384.0,194.4"/>
+  <text x="78" y="242" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">one line</text>
+  <text x="78" y="262" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">two lines</text>
+  <rect x="132.3" y="232" width="19.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="174.3" y="232" width="22.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="219.3" y="232" width="22.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="264.3" y="232" width="22.5" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="309.3" y="232" width="19.2" height="12" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="132.3" y="252" width="216.0" height="12" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="200" y="284" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One line fires 5 times here, two lines fire once.</text>
+  <text x="200" y="301" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative signal.</text>
+</svg>
+```
+
 And the blunt instrument: if an alert flaps despite all this and isn't actionable, **delete it**. A flapping alert that nobody acts on is worse than no alert.
 
 ### Q10. Why alert on the symptom but link to the cause?
@@ -3817,6 +5876,31 @@ Use **`absent()`**:
 ```
 
 `absent()` returns a value only when its argument has *no* matching series, so it fires exactly when the data disappears. `absent_over_time(...[10m])` is the range-vector variant for "hasn't reported in the last 10 minutes."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="When the series stops, the threshold alert stays silent and the absent alert fires after five minutes" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">No data never crosses a threshold</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,44.0 96.0,130.0 390.0,130.0"/>
+  <text x="96" y="38" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">error_rate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="96.0,70.0 390.0,70.0"/>
+  <text x="90" y="74" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0.01</text>
+  <path fill="none" stroke="var(--accent)" stroke-width="2.2" d="M96.0,112.0C99.3,111.3 109.3,107.7 116.0,108.0C122.7,108.3 129.3,113.8 136.0,114.0C142.7,114.2 149.3,109.2 156.0,109.0C162.7,108.8 169.3,112.8 176.0,113.0C182.7,113.2 192.7,110.5 196.0,110.0"/>
+  <circle cx="196" cy="110" r="4" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="208" y="104" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the series stops: exporter,</text>
+  <text x="208" y="120" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">scrape or service is down</text>
+  <text x="10" y="158" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">&gt; 0.01</text>
+  <text x="10" y="186" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">absent()</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,154.0 390.0,154.0"/>
+  <text x="300" y="149" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">silent: nothing to evaluate</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,182.0 196.0,182.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="196.0,182.0 256.0,182.0"/>
+  <text x="226" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">for: 5m</text>
+  <rect x="256" y="171" width="132" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="322.0" y="186.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fires</text>
+  <text x="390" y="210" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">absent() returns a value only when no series matches.</text>
+</svg>
+```
 
 This pairs with the **dead-man's-switch / watchdog** pattern (covered in the Alertmanager topic): an always-firing alert whose *absence* downstream tells you the whole pipeline is broken.
 
@@ -4014,6 +6098,42 @@ route:
       receiver: data-slack
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 306" role="img" aria-label="An alert labelled page and payments goes from the root through the page route to the payments receiver" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An alert walks down the routing tree</text>
+  <rect x="74" y="30" width="252" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="48.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">severity="page", team="payments"</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,58.0 200.0,71.0"/>
+  <path d="M200.0,78.0L196.0,71.0L204.0,71.0Z" fill="var(--accent)"/>
+  <rect x="120" y="78" width="160" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="96.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">root route</text>
+  <text x="200.0" y="111.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">default-slack</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="140.0,120.0 76.2,152.8"/>
+  <path d="M70.0,156.0L74.4,149.2L78.1,156.4Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,120.0 200.0,149.0"/>
+  <path d="M200.0,156.0L196.0,149.0L204.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="260.0,120.0 323.8,152.8"/>
+  <path d="M330.0,156.0L321.9,156.4L325.6,149.2Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="8" y="156" width="124" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="70.0" y="174.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">severity="page"</text>
+  <text x="70.0" y="189.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pagerduty</text>
+  <rect x="138" y="156" width="124" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="174.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">severity="ticket"</text>
+  <text x="200.0" y="189.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">jira</text>
+  <rect x="268" y="156" width="124" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="174.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">team="data"</text>
+  <text x="330.0" y="189.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">data-slack</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="70.0,198.0 70.0,217.0"/>
+  <path d="M70.0,224.0L66.0,217.0L74.0,217.0Z" fill="var(--accent)"/>
+  <rect x="8" y="224" width="150" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="83.0" y="242.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">team="payments"</text>
+  <text x="83.0" y="257.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pagerduty-payments</text>
+  <text x="170" y="240" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the deepest match delivers</text>
+  <text x="170" y="256" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">continue: true tries later siblings</text>
+  <text x="200" y="290" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nothing matches: the root receiver catches it.</text>
+</svg>
+```
+
 Key mechanics:
 - **Matching** is on labels (`severity`, `team`, `job`, etc.) set on the alert.
 - **Nesting** lets you route broadly (all pages → PagerDuty) then narrow (payments pages → the payments PD service).
@@ -4038,6 +6158,58 @@ route:
   repeat_interval: 4h
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="group_wait delays the first notification, group_interval spaces updates, repeat_interval spaces reminders" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Three timers, three different waits</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,120.0 383.0,120.0"/>
+  <path d="M390.0,120.0L383.0,124.0L383.0,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="390" y="44" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">not to scale</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="24.0,92.0 24.0,113.0"/>
+  <path d="M24.0,120.0L20.0,113.0L28.0,113.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,92.0 30.0,113.0"/>
+  <path d="M30.0,120.0L26.0,113.0L34.0,113.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="36.0,92.0 36.0,113.0"/>
+  <path d="M36.0,120.0L32.0,113.0L40.0,113.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="42.0,92.0 42.0,113.0"/>
+  <path d="M42.0,120.0L38.0,113.0L46.0,113.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="84" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">rack fails: alerts pour in</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="104.0,120.0 104.0,145.0"/>
+  <path d="M104.0,152.0L100.0,145.0L108.0,145.0Z" fill="var(--accent)"/>
+  <rect x="56" y="152" width="96" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="104.0" y="170.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1st page</text>
+  <text x="104.0" y="185.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">all in one</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="222.0,120.0 222.0,145.0"/>
+  <path d="M222.0,152.0L218.0,145.0L226.0,145.0Z" fill="var(--accent)"/>
+  <rect x="174" y="152" width="96" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="222.0" y="170.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">update</text>
+  <text x="222.0" y="185.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">new members</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="340.0,120.0 340.0,145.0"/>
+  <path d="M340.0,152.0L336.0,145.0L344.0,145.0Z" fill="var(--accent)"/>
+  <rect x="292" y="152" width="96" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.0" y="170.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">reminder</text>
+  <text x="340.0" y="185.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">still firing</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,98.0 168.0,113.0"/>
+  <path d="M168.0,120.0L164.0,113.0L172.0,113.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="168" y="64" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".85">one more</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="168.0,70.0 168.0,92.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="33.0,208.0 95.0,208.0"/>
+  <path d="M102.0,208.0L95.0,212.0L95.0,204.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M26.0,208.0L33.0,204.0L33.0,212.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="64.0" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">group_wait</text>
+  <text x="64.0" y="240" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">30s</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="113.0,208.0 213.0,208.0"/>
+  <path d="M220.0,208.0L213.0,212.0L213.0,204.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M106.0,208.0L113.0,204.0L113.0,212.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="163.0" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">group_interval</text>
+  <text x="163.0" y="240" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5m</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="231.0,208.0 331.0,208.0"/>
+  <path d="M338.0,208.0L331.0,212.0L331.0,204.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M224.0,208.0L231.0,204.0L231.0,212.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="281.0" y="224" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">repeat_interval</text>
+  <text x="281.0" y="240" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4h</text>
+</svg>
+```
+
 Tuning: short `group_wait` for fast first-page, generous `repeat_interval` to avoid nagging on a known-ongoing incident.
 
 ### Q4. What is inhibition and when do you use it?
@@ -4051,6 +6223,42 @@ inhibit_rules:
   - source_matchers: [ alertname="ClusterDown" ]
     target_matchers: [ alertname="ServiceUnreachable" ]
     equal: [ cluster ]
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="ClusterDown for one cluster suppresses ServiceUnreachable alerts with the same cluster label only" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The big alert mutes the small ones</text>
+  <rect x="10" y="36" width="150" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="85.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ClusterDown</text>
+  <text x="85" y="86" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cluster="eu"</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="160.0,53.0 283.0,53.0"/>
+  <path d="M290.0,53.0L283.0,57.0L283.0,49.0Z" fill="var(--accent)"/>
+  <rect x="290" y="36" width="100" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="340.0" y="57.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">one page</text>
+  <text x="225" y="46" text-anchor="middle" font-size="11.5" fill="var(--accent)">source</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="85.0,94.0 85.0,117.0"/>
+  <path d="M85.0,124.0L81.0,117.0L89.0,117.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="95" y="112" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">mutes: equal [cluster]</text>
+  <rect x="10" y="124" width="232" height="56" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="18" y="132" width="68" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="52.0" y="148.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">service</text>
+  <rect x="92" y="132" width="68" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="126.0" y="148.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">service</text>
+  <rect x="166" y="132" width="68" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="148.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">service</text>
+  <text x="126" y="173" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ServiceUnreachable, cluster="eu"</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="242.0,152.0 283.0,152.0"/>
+  <path d="M290.0,152.0L283.0,156.0L283.0,148.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="296" y="156" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no page</text>
+  <rect x="10" y="192" width="232" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="126" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ServiceUnreachable, cluster="us"</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="242.0,209.0 283.0,209.0"/>
+  <path d="M290.0,209.0L283.0,213.0L283.0,205.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="290" y="192" width="100" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="213.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">still pages</text>
+  <text x="200" y="250" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Automatic, and only while the source alert is firing.</text>
+  <text x="200" y="267" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A silence is the manual version, with a set end time.</text>
+</svg>
 ```
 
 `source` is the higher-priority alert; `target` is what gets muted; `equal` lists labels that must match between them so you only suppress the *related* ones (same cluster), not every service everywhere. Another common use: a `severity="critical"` alert inhibits the `severity="warning"` version of the same condition. Inhibition is automatic and driven by other alerts — unlike silences, which are manual.
@@ -4151,6 +6359,48 @@ alertmanager \
 
 How it stays single-notification: the cluster uses gossip to agree on who sends. There's a small dedup/notification delay so peers can learn a notification is already going out. If one Alertmanager dies, the others still hold the shared state and keep delivering — no single point of failure between a firing alert and the pager.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" role="img" aria-label="Every Prometheus replica sends to every Alertmanager, and the Alertmanagers gossip so one notification goes out" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Redundant at every step, still one page</text>
+  <rect x="52" y="32" width="116" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="110.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus 1</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="105.2,62.0 80.8,117.6"/>
+  <path d="M78.0,124.0L77.1,116.0L84.5,119.2Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="120.8,62.0 186.7,119.4"/>
+  <path d="M192.0,124.0L184.1,122.4L189.3,116.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="136.4,62.0 315.4,121.8"/>
+  <path d="M322.0,124.0L314.1,125.6L316.6,118.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="232" y="32" width="116" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="290.0" y="51.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="263.6,62.0 84.6,121.8"/>
+  <path d="M78.0,124.0L83.4,118.0L85.9,125.6Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="279.2,62.0 213.3,119.4"/>
+  <path d="M208.0,124.0L210.7,116.4L215.9,122.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="294.8,62.0 319.2,117.6"/>
+  <path d="M322.0,124.0L315.5,119.2L322.9,116.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="12" y="124" width="116" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="70.0" y="143.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Alertmanager 0</text>
+  <rect x="142" y="124" width="116" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="143.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Alertmanager 1</text>
+  <rect x="272" y="124" width="116" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.0" y="143.2" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Alertmanager 2</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="70.0,161.0 70.0,172.0 192.0,172.0 192.0,161.0"/>
+  <path d="M192.0,154.0L196.0,161.0L188.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M70.0,154.0L74.0,161.0L66.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="330.0,161.0 330.0,172.0 208.0,172.0 208.0,161.0"/>
+  <path d="M208.0,154.0L212.0,161.0L204.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <path d="M330.0,154.0L334.0,161.0L326.0,161.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="100" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gossip: who has notified</text>
+  <text x="310" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">gossip: what is silenced</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,154.0 200.0,201.0"/>
+  <path d="M200.0,208.0L196.0,201.0L204.0,201.0Z" fill="var(--accent)"/>
+  <rect x="125" y="208" width="150" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="227.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">one notification</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Same labels from both replicas means the same alert.</text>
+  <text x="200" y="279" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lose one node in either row: no lost page, no double page.</text>
+</svg>
+```
+
 The combined HA picture: **N Prometheus replicas** (redundant evaluation) all pointing at **M Alertmanager instances** (redundant delivery, gossip-deduped). Losing any single node in either tier drops neither alerts nor produces duplicate pages.
 
 ### Q10. How do on-call rotations and escalation fit in?
@@ -4159,6 +6409,45 @@ Alertmanager routes to a receiver like PagerDuty/Opsgenie; **the escalation logi
 
 - **Rotation** — PagerDuty/Opsgenie holds the on-call schedule (who's primary this week). Alertmanager just targets the *service*; the tool resolves it to the current on-call person.
 - **Escalation policy** — if the primary doesn't acknowledge within N minutes, the tool escalates to the secondary, then the manager. Again, this is the incident tool's job.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Prometheus fires, Alertmanager routes to a team's service, and the incident tool finds and escalates to a human" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Alertmanager picks the team, not the person</text>
+  <rect x="10" y="34" width="104" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="62.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.0,51.0 139.0,51.0"/>
+  <path d="M146.0,51.0L139.0,55.0L139.0,47.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="146" y="34" width="108" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Alertmanager</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,51.0 279.0,51.0"/>
+  <path d="M286.0,51.0L279.0,55.0L279.0,47.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="62" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fires</text>
+  <text x="200" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">which team?</text>
+  <text x="338" y="84" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">which human?</text>
+  <rect x="286" y="34" width="104" height="34" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="338.0" y="55.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">PagerDuty</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="338.0,90.0 338.0,102.0 72.0,102.0 72.0,117.0"/>
+  <path d="M72.0,124.0L68.0,117.0L76.0,117.0Z" fill="var(--accent)"/>
+  <rect x="10" y="124" width="108" height="46" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="64.0" y="144.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">primary</text>
+  <text x="64.0" y="159.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">on call now</text>
+  <rect x="146" y="124" width="108" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="144.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">secondary</text>
+  <text x="200.0" y="159.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">next in line</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="118.0,147.0 139.0,147.0"/>
+  <path d="M146.0,147.0L139.0,151.0L139.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="282" y="124" width="108" height="46" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="144.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">manager</text>
+  <text x="336.0" y="159.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">last step</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="254.0,147.0 275.0,147.0"/>
+  <path d="M282.0,147.0L275.0,151.0L275.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="132" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no ack in N minutes</text>
+  <text x="268" y="190" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no ack again</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rotation and escalation live in the incident tool.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Change the on-call schedule there, in one place,</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">without touching the monitoring config.</text>
+</svg>
+```
 
 So the flow is: Prometheus fires → Alertmanager routes `team="payments", severity="page"` to the payments PagerDuty service → PagerDuty looks up who's on-call and phones them → if no ack, PagerDuty escalates. Keeping rotation/escalation out of Alertmanager means you change on-call schedules in one place without touching monitoring config.
 
@@ -4176,6 +6465,44 @@ A **watchdog** (dead-man's switch) is an alert that is deliberately configured t
 ```
 
 It's routed to an external service that expects to *keep receiving* it (a heartbeat endpoint / dead-man's-switch service). If that service stops getting the Watchdog notification, it alerts *you* through a separate channel — because the silence means the monitoring pipeline itself is broken: Prometheus is down, Alertmanager is down, or notification delivery has failed.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-label="An always-firing alert reaches an outside service; when it stops arriving that service alerts you another way" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The alert that matters when it stops</text>
+  <text x="10" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Healthy: Watchdog keeps arriving</text>
+  <rect x="10" y="54" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus</text>
+  <rect x="138" y="54" width="106" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="191.0" y="74.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Alertmanager</text>
+  <rect x="282" y="50" width="108" height="42" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="336.0" y="68.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">heartbeat</text>
+  <text x="336.0" y="83.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outside service</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,70.0 131.0,70.0"/>
+  <path d="M138.0,70.0L131.0,74.0L131.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="244.0,70.0 275.0,70.0"/>
+  <path d="M282.0,70.0L275.0,74.0L275.0,66.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="70" y="102" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">vector(1): always true</text>
+  <text x="10" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Broken: it goes quiet</text>
+  <rect x="10" y="148" width="96" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="58.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus</text>
+  <rect x="138" y="148" width="106" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="191.0" y="168.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Alertmanager</text>
+  <rect x="282" y="144" width="108" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="336.0" y="162.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">heartbeat</text>
+  <text x="336.0" y="177.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">outside service</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="106.0,164.0 131.0,164.0"/>
+  <path d="M138.0,164.0L131.0,168.0L131.0,160.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="191" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">down</text>
+  <text x="263" y="169" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">?</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="336.0,186.0 336.0,220.0 269.0,220.0"/>
+  <path d="M262.0,220.0L269.0,216.0L269.0,224.0Z" fill="var(--accent)"/>
+  <rect x="138" y="205" width="124" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="224.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">alerts you</text>
+  <text x="130" y="224" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">a separate channel</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every other alert assumes the pipeline works.</text>
+  <text x="200" y="273" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">This is the one that checks it.</text>
+</svg>
+```
 
 This catches the scariest failure mode in all of observability: **the monitoring system dies silently and you have no alerts because the thing that sends alerts is dead.** Every normal alert assumes the pipeline works; the watchdog is the one alert that verifies that assumption.
 
@@ -4399,6 +6726,48 @@ label_values(http_requests_total, service)
 sum(rate(http_requests_total{service="$service", env="$env"}[5m]))
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="A service variable fills each panel query, scopes the instance dropdown and repeats a row per chosen service" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One dropdown drives every panel</text>
+  <rect x="14" y="32" width="130" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="79.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">$service</text>
+  <rect x="256" y="32" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="321.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">$instance</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="144.0,46.0 249.0,46.0"/>
+  <path d="M256.0,46.0L249.0,50.0L249.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="200" y="40" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">scopes</text>
+  <text x="321" y="76" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">only its instances</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="79.0,60.0 79.0,85.0"/>
+  <path d="M79.0,92.0L75.0,85.0L83.0,85.0Z" fill="var(--accent)"/>
+  <text x="87" y="82" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">injected into queries</text>
+  <rect x="14" y="92" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="110.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">rate(http_requests_total{service="$service"}[5m])</text>
+  <text x="14" y="146" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Pick three services: the row repeats</text>
+  <text x="14" y="172" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">service 1</text>
+  <rect x="86" y="156" width="96" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.0" y="172.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rate</text>
+  <rect x="188" y="156" width="96" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="236.0" y="172.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Errors</text>
+  <rect x="290" y="156" width="96" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="172.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Duration</text>
+  <text x="14" y="202" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">service 2</text>
+  <rect x="86" y="186" width="96" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.0" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rate</text>
+  <rect x="188" y="186" width="96" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="236.0" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Errors</text>
+  <rect x="290" y="186" width="96" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Duration</text>
+  <text x="14" y="232" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">service 3</text>
+  <rect x="86" y="216" width="96" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="134.0" y="232.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Rate</text>
+  <rect x="188" y="216" width="96" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="236.0" y="232.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Errors</text>
+  <rect x="290" y="216" width="96" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="338.0" y="232.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Duration</text>
+  <text x="200" y="268" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Build the panels once, not once per service.</text>
+</svg>
+```
+
 Why they're powerful:
 - **One dashboard, every service.** A single templated dashboard replaces dozens of near-identical hand-built ones.
 - **Chained variables.** `$instance` can be scoped to the chosen `$service`, so the second dropdown only shows relevant options.
@@ -4472,6 +6841,24 @@ The mindset: a dashboard should show *aggregates and outliers*, not every indivi
 
 When p99 latency jumps at 14:32 and there's a deploy annotation at 14:31, you've found your cause in one glance — no cross-referencing a separate deploy log. That single visual correlation is one of the fastest MTTR wins available.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="Latency jumps one minute after a vertical line that marks a deploy" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A deploy marker next to the spike</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,56.0 30.0,170.0 384.0,170.0"/>
+  <text x="30" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">p99 latency</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="30.0,148.0 52.1,145.0 74.2,149.0 96.4,146.0 118.5,148.0 140.6,145.0 162.8,148.0 184.9,146.0 207.0,142.0 218.1,88.0 229.1,80.0 251.2,84.0 273.4,79.0 295.5,83.0 317.6,80.0 339.8,84.0 375.2,81.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="5 4" points="184.9,50.0 184.9,170.0"/>
+  <text x="178.875" y="92" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">deploy, 14:31</text>
+  <text x="229.125" y="70" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">jumps at 14:32</text>
+  <text x="52.1" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">14:25</text>
+  <text x="118.5" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">14:28</text>
+  <text x="184.9" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">14:31</text>
+  <text x="251.2" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">14:34</text>
+  <text x="317.6" y="186" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">14:37</text>
+  <text x="200" y="214" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The likely cause is on the same graph.</text>
+</svg>
+```
+
 Annotations come from:
 - **Automated feeds** — your CI/CD posts a deploy annotation to Grafana on every release; incident tooling posts incident start/end.
 - **Datasource annotations** — query a datasource for events (e.g. a Prometheus `deploy_timestamp` metric) and render them.
@@ -4500,6 +6887,32 @@ Use Prometheus+Alertmanager when you're Prometheus-centric and want alerting-as-
 An **exemplar** is a sampled **trace ID attached to a specific metric data point** (typically a histogram bucket). It's the bridge from the *aggregate* (metrics) to the *specific example* (a trace).
 
 The problem it solves: your p99 latency panel shows a spike, but a percentile is an aggregate — it can't tell you *which* request was slow or *why*. Exemplars fix that. Prometheus/OpenTelemetry can record, alongside `http_request_duration_seconds_bucket`, the trace ID of an actual request that landed in each bucket. Grafana renders those as clickable dots on the graph.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="A dot on a latency spike carries a trace ID that opens the exact slow trace" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An exemplar links the spike to a trace</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,54.0 20.0,122.0 270.0,122.0"/>
+  <text x="20" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">p99 latency</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,112.0 60.0,109.0 100.0,112.0 140.0,108.0 165.0,104.0 185.0,72.0 200.0,68.0 215.0,84.0 232.0,106.0 268.0,110.0"/>
+  <circle cx="200.0" cy="68.0" r="5" fill="var(--accent)" fill-opacity="1"/>
+  <circle cx="70.0" cy="114.0" r="3" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="120.0" cy="115.0" r="3" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="246.0" cy="114.0" r="3" fill="currentColor" fill-opacity="0.7"/>
+  <text x="212" y="64" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">exemplar: a trace ID</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,75.0 200.0,149.0"/>
+  <path d="M200.0,156.0L196.0,149.0L204.0,149.0Z" fill="var(--accent)"/>
+  <text x="208" y="142" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">click the dot</text>
+  <text x="14" y="152" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Trace in Tempo</text>
+  <rect x="14" y="160" width="372" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="176.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the slow request</text>
+  <rect x="50" y="188" width="300" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="204.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">service</text>
+  <rect x="84" y="216" width="252" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="210.0" y="232.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">this DB call ate the time</text>
+  <text x="200" y="262" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The percentile says something is slow.</text>
+  <text x="200" y="278" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The trace says which request, and why.</text>
+</svg>
+```
 
 So the workflow becomes: see the latency spike → click the exemplar dot on the spike → jump straight into Tempo/Jaeger to the exact slow trace → see which downstream call ate the time. That's metrics-to-traces navigation in two clicks, collapsing "something is slow" into "this specific DB call in this service is slow."
 
@@ -4582,6 +6995,25 @@ The senior framing: dashboards are operational artifacts, and like alerting rule
 - **High-cardinality rendering.** 10k series that are slow and unreadable (Q8). Fix: aggregate / `topk`.
 - **No thresholds or context.** Numbers with no sense of good/bad. Fix: colour thresholds, sensible units, annotations for deploys.
 - **Heavy/slow dashboards.** Dozens of expensive queries over long ranges hammering the datasource on every load. Fix: use recording rules for expensive queries, limit default time range, avoid un-aggregated queries, and lazy-load rows.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 218" role="img" aria-label="A 0.1 percent dip looks like a cliff on an auto-ranged axis and is flat on an axis that starts at zero" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The same data on two Y-axes</text>
+  <text x="44" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Auto-ranged</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="44.0,54.0 44.0,160.0 188.0,160.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="48.0,64.0 63.1,68.7 78.2,64.0 93.3,73.4 108.4,68.7 123.6,129.8 138.7,158.0 153.8,153.3 168.9,158.0 184.0,148.6"/>
+  <text x="38" y="68" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">100</text>
+  <text x="38" y="162" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">99.9</text>
+  <text x="244" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">From zero</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="244.0,54.0 244.0,160.0 388.0,160.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="248.0,64.0 263.1,64.0 278.2,64.0 293.3,64.0 308.4,64.0 323.6,64.1 338.7,64.1 353.8,64.1 368.9,64.1 384.0,64.1"/>
+  <text x="238" y="68" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">100</text>
+  <text x="238" y="162" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <text x="116" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">looks like a cliff</text>
+  <text x="316" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">a 0.1% wiggle</text>
+  <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Start at zero when the size of a change matters.</text>
+</svg>
+```
 
 The through-line: a dashboard's job is *fast, honest decision support during an incident*. Anything that doesn't serve that — decoration, vanity, misleading axes, slowness — is a bug.
 ## Kubernetes & Cloud-Native Monitoring
@@ -4672,6 +7104,40 @@ The mental default: install **kube-prometheus-stack** and you get all of the abo
 
 The **Prometheus Operator** is a Kubernetes controller that manages Prometheus the Kubernetes way: declaratively, via Custom Resources, instead of hand-editing `prometheus.yml`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 266" role="img" aria-label="The Operator watches a ServiceMonitor and writes Prometheus config, and Prometheus scrapes the pods behind the selected Service" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The Operator turns a CRD into scrape config</text>
+  <rect x="10" y="58" width="116" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="68.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">ServiceMonitor</text>
+  <rect x="166" y="58" width="80" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="206.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Operator</text>
+  <rect x="290" y="58" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="78.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus</text>
+  <text x="146" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">watches</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="166.0,74.0 133.0,74.0"/>
+  <path d="M126.0,74.0L133.0,70.0L133.0,78.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="268" y="48" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">writes config</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,74.0 283.0,74.0"/>
+  <path d="M290.0,74.0L283.0,78.0L283.0,70.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="10" y="156" width="116" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="68.0" y="176.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Service</text>
+  <rect x="290" y="156" width="100" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="340.0" y="176.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pods</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="68.0,90.0 68.0,149.0"/>
+  <path d="M68.0,156.0L64.0,149.0L72.0,149.0Z" fill="var(--accent)"/>
+  <text x="76" y="126" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">selects by label</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="126.0,172.0 283.0,172.0"/>
+  <path d="M290.0,172.0L283.0,176.0L283.0,168.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="164" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">named port: metrics</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="340.0,90.0 340.0,149.0"/>
+  <path d="M340.0,156.0L336.0,149.0L344.0,149.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="332" y="126" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">scrapes</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A team ships a ServiceMonitor beside its Deployment.</text>
+  <text x="200" y="235" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nobody edits a central config file.</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Its own labels must match serviceMonitorSelector.</text>
+</svg>
+```
+
 The key CRDs:
 
 - **`Prometheus`** — declares a Prometheus server instance (replicas, retention, resources).
@@ -4720,11 +7186,77 @@ This is the classic trap. They answer different questions:
 - **cAdvisor** = **resource consumption**. Built into the kubelet, it reports what each container is *actually using*: `container_cpu_usage_seconds_total`, `container_memory_working_set_bytes`. Use it for "is this pod being CPU-throttled or near its memory limit?"
 - **kube-state-metrics** = **object state**. It watches the API server and turns the *declared/observed state of Kubernetes objects* into metrics: `kube_deployment_status_replicas_ready` vs `kube_deployment_spec_replicas`, `kube_pod_status_phase`, `kube_job_status_failed`. Use it for "does this Deployment have all its replicas? Is a pod stuck Pending?"
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 276" role="img" aria-label="cAdvisor reports the running pod as healthy while kube-state-metrics reports one of three replicas ready" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Healthy pod, degraded Deployment</text>
+  <rect x="14" y="32" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Deployment: wants 3 replicas</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="72.0,60.0 72.0,77.0"/>
+  <path d="M72.0,84.0L68.0,77.0L76.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="84" width="116" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="72.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Running</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,77.0"/>
+  <path d="M200.0,84.0L196.0,77.0L204.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="142" y="84" width="116" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pending</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="328.0,60.0 328.0,77.0"/>
+  <path d="M328.0,84.0L324.0,77.0L332.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="270" y="84" width="116" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="328.0" y="104.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pending</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="72.0,172.0 72.0,123.0"/>
+  <path d="M72.0,116.0L76.0,123.0L68.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="80" y="148" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">usage</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="264.0,172.0 264.0,144.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,116.0 200.0,144.0 328.0,144.0 328.0,116.0"/>
+  <text x="272" y="163" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">object state</text>
+  <rect x="14" y="172" width="150" height="44" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="89.0" y="192.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">cAdvisor</text>
+  <text x="89.0" y="207.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU, memory: fine</text>
+  <rect x="190" y="172" width="196" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="288.0" y="192.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">kube-state-metrics</text>
+  <text x="288.0" y="207.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ready 1, wanted 3</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cAdvisor: what is this container using?</text>
+  <text x="200" y="261" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kube-state-metrics: is the object as declared?</text>
+</svg>
+```
+
 You need both. A pod can be perfectly healthy on resources (cAdvisor happy) while the Deployment is degraded because two replicas won't schedule (KSM tells you). Confusing them in an interview is a junior tell.
 
 ### Q5. How does Prometheus discover pods to scrape in a dynamic cluster?
 
 Via **`kubernetes_sd_config`** — Prometheus queries the Kubernetes API server for objects (roles: `node`, `pod`, `endpoints`, `service`, `endpointslice`, `ingress`) and gets a live, auto-updating list of targets with metadata attached as `__meta_kubernetes_*` labels.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 274" role="img" aria-label="Prometheus lists pods from the API server, relabelling drops the one without the scrape annotation and rewrites the rest" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Discover every pod, keep the marked ones</text>
+  <rect x="14" y="32" width="110" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">API server</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="124.0,46.0 173.0,46.0"/>
+  <path d="M180.0,46.0L173.0,50.0L173.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="188" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">a live list of pods, with metadata</text>
+  <text x="14" y="88" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Discovered</text>
+  <text x="212" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">keep rule</text>
+  <text x="284" y="88" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Scraped</text>
+  <rect x="14" y="98" width="140" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="118.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">scrape: "true"</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="154.0,114.0 277.0,114.0"/>
+  <path d="M284.0,114.0L277.0,118.0L277.0,110.0Z" fill="var(--accent)"/>
+  <rect x="284" y="98" width="102" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="335.0" y="118.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">target</text>
+  <rect x="14" y="140" width="140" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="84.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">no annotation</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="154.0,156.0 200.0,156.0"/>
+  <text x="206" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">dropped</text>
+  <rect x="14" y="182" width="140" height="32" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="84.0" y="202.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">scrape: "true"</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="154.0,198.0 277.0,198.0"/>
+  <path d="M284.0,198.0L277.0,202.0L277.0,194.0Z" fill="var(--accent)"/>
+  <rect x="284" y="182" width="102" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="335.0" y="202.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">target</text>
+  <text x="200" y="244" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Other rules set the address to the metrics port and</text>
+  <text x="200" y="261" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">turn metadata such as namespace into real labels.</text>
+</svg>
+```
 
 Then **relabeling** (`relabel_configs`) does the real work: keep only targets with a scrape annotation/label, rewrite the address to the right port, and promote metadata (namespace, pod, node) into real labels.
 
@@ -4828,6 +7360,38 @@ The key symptom is **"pods Pending because HPA scaled up but the cluster can't a
 
 Every time a pod restarts or a Deployment rolls, Kubernetes creates a **new pod name** (and often a new `instance`/IP). If those flow into metric labels — `pod`, `instance`, `pod_hash`, `container_id` — each restart mints a **brand-new set of time series**. The old series don't disappear immediately; they linger for the retention window. A workload that redeploys 50× a day, or a CronJob that spawns hundreds of short-lived pods, silently multiplies your active series count. This "churn" is the Kubernetes-specific flavour of the cardinality footgun, and it OOMs Prometheus and inflates bills.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="Four pod names in turn: one is live, but the series of all four are still stored" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Each restart mints new series</text>
+  <text x="14" y="59" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pod-a</text>
+  <rect x="140" y="44" width="246" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="263.0" y="59.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">still stored</text>
+  <rect x="70" y="44" width="70" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="105.0" y="59.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">live</text>
+  <text x="14" y="91" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pod-b</text>
+  <rect x="210" y="76" width="176" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="298.0" y="91.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">still stored</text>
+  <rect x="140" y="76" width="70" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="175.0" y="91.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">live</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="140.0,64.0 140.0,76.0"/>
+  <text x="14" y="123" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pod-c</text>
+  <rect x="290" y="108" width="96" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="338.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">still stored</text>
+  <rect x="210" y="108" width="80" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="250.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">live</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="210.0,96.0 210.0,108.0"/>
+  <text x="14" y="155" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">pod-d</text>
+  <rect x="290" y="140" width="96" height="22" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="338.0" y="155.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">live</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,128.0 290.0,140.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="70.0,176.0 379.0,176.0"/>
+  <path d="M386.0,176.0L379.0,180.0L379.0,172.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="386" y="192" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">One pod is running, yet four pods' series are held</text>
+  <text x="200" y="228" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">until the retention window ends.</text>
+</svg>
+```
+
 Controls:
 - **Drop churny labels** with `metric_relabel_configs` — you rarely need per-pod-hash series; aggregate to the Deployment/Service.
 - **Avoid unbounded labels** (`container_id`, ephemeral IDs, request IDs) entirely.
@@ -4845,6 +7409,56 @@ The **OpenTelemetry Operator** is a Kubernetes controller (analogous to the Prom
 Where it fits: it's the vendor-neutral path to unifying the three signals in Kubernetes. Instead of a proprietary agent, you run OTel Collectors that receive OTLP, process (batch, tail-sample, redact), and export to whatever backend (Prometheus/Tempo/Loki, or a vendor). It complements the Prometheus Operator — Prometheus for the pull-based cluster metrics, OTel Collector for push-based app traces/metrics/logs — and increasingly is the single ingestion layer for everything.
 
 ### Q15. Walk me through debugging "my new service isn't showing up in Prometheus."
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Five checks in order, each with the problem it points to when the answer is no" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">No metrics? Walk the discovery chain</text>
+  <rect x="14" y="32" width="190" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">1. /metrics answers?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,46.0 233.0,46.0"/>
+  <path d="M240.0,46.0L233.0,50.0L233.0,42.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="221" y="40" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="246" y="50" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">app or port problem</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,60.0 109.0,75.0"/>
+  <path d="M109.0,82.0L105.0,75.0L113.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="117" y="75" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="82" width="190" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="109.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">2. Matches the Service?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,96.0 233.0,96.0"/>
+  <path d="M240.0,96.0L233.0,100.0L233.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="221" y="90" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="246" y="100" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">labels, named port</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,110.0 109.0,125.0"/>
+  <path d="M109.0,132.0L105.0,125.0L113.0,125.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="117" y="125" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="132" width="190" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">3. Prometheus owns it?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,146.0 233.0,146.0"/>
+  <path d="M240.0,146.0L233.0,150.0L233.0,142.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="221" y="140" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="246" y="143" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">release label,</text>
+  <text x="246" y="158" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">or its namespace</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,160.0 109.0,175.0"/>
+  <path d="M109.0,182.0L105.0,175.0L113.0,175.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="117" y="175" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="182" width="190" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">4. Target is listed?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,196.0 233.0,196.0"/>
+  <path d="M240.0,196.0L233.0,200.0L233.0,192.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="221" y="190" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="246" y="200" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">dropped: relabel rules</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="109.0,210.0 109.0,225.0"/>
+  <path d="M109.0,232.0L105.0,225.0L113.0,225.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="117" y="225" text-anchor="start" font-size="10.5" fill="currentColor" fill-opacity=".85">yes</text>
+  <rect x="14" y="232" width="190" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="109.0" y="250.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">5. Target is up?</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="204.0,246.0 233.0,246.0"/>
+  <path d="M240.0,246.0L233.0,250.0L233.0,242.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="221" y="240" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">no</text>
+  <text x="246" y="250" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">port or network policy</text>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Nine times in ten: a label mismatch or an unnamed port.</text>
+</svg>
+```
 
 Work down the discovery chain:
 
@@ -5011,6 +7625,43 @@ Burned-out on-call is itself an incident risk: tired, desensitised responders de
 
 The **Incident Commander (IC)** **coordinates**; they do **not** put hands on the keyboard. The IC owns the incident: maintains the shared picture, decides on mitigations, delegates investigation, controls escalation, and keeps everyone unblocked. Crucially, being IC frees the experts to focus on fixing while one person holds the whole state.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="The Incident Commander delegates to experts, a communications lead, a scribe and a liaison" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One person coordinates, others fix</text>
+  <rect x="110" y="34" width="180" height="32" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="54.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Incident Commander</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,66.0 200.0,104.0"/>
+  <text x="208" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">decides and delegates</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="53.0,104.0 347.0,104.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="53.0,104.0 53.0,123.0"/>
+  <path d="M53.0,130.0L49.0,123.0L57.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="8" y="130" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="53.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Experts</text>
+  <text x="53" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">diagnose and</text>
+  <text x="53" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">apply fixes</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="151.0,104.0 151.0,123.0"/>
+  <path d="M151.0,130.0L147.0,123.0L155.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="106" y="130" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="151.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Comms lead</text>
+  <text x="151" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">status page,</text>
+  <text x="151" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">stakeholders</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="249.0,104.0 249.0,123.0"/>
+  <path d="M249.0,130.0L245.0,123.0L253.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="204" y="130" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="249.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Scribe</text>
+  <text x="249" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">records the</text>
+  <text x="249" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">timeline</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="347.0,104.0 347.0,123.0"/>
+  <path d="M347.0,130.0L343.0,123.0L351.0,123.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="302" y="130" width="90" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="347.0" y="149.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Liaison</text>
+  <text x="347" y="178" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">other teams</text>
+  <text x="347" y="193" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">and vendors</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The commander keeps their hands off the keyboard.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">In a small incident one person wears several hats.</text>
+</svg>
+```
+
 Common supporting roles (from ICS-style incident frameworks):
 - **Operations / Subject-Matter Expert(s)** — the people actually diagnosing and applying fixes.
 - **Communications Lead** — owns external/internal updates (status page, stakeholders, execs) so responders aren't interrupted.
@@ -5042,6 +7693,31 @@ Under an active outage, your first job is to **restore service, not understand i
 - **Scale out** or **shed load** if it's saturation.
 - **Disable the feature** via flag.
 - **Drain** a bad node/instance.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Diagnosing first keeps users down through the whole investigation, mitigating first ends the impact early" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same incident, two orders of work</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Diagnose first</text>
+  <rect x="14" y="52" width="210" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="119.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">find the cause</text>
+  <rect x="224" y="52" width="70" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="259.0" y="70.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">fix</text>
+  <rect x="14" y="86" width="280" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="302" y="95" text-anchor="start" font-size="11.5" fill="var(--accent)">users down</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Mitigate first</text>
+  <rect x="14" y="142" width="80" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="54.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">roll back</text>
+  <rect x="94" y="142" width="210" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="199.0" y="160.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">find the cause, calmly</text>
+  <rect x="14" y="176" width="80" height="10" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="102" y="185" text-anchor="start" font-size="11.5" fill="var(--accent)">users down</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,204.0 379.0,204.0"/>
+  <path d="M386.0,204.0L379.0,208.0L379.0,200.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="386" y="220" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Roll back, fail over, scale, flag off or drain.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Lengths are illustrative.</text>
+</svg>
+```
 
 Only once the bleeding stops do you diagnose — calmly, with the system stable, ideally in the postmortem. This is counterintuitive to engineers who want to *understand* before acting, but the priority order is unambiguous: **stop the impact, then learn.** The corollary is you must design for cheap mitigation — fast rollbacks, feature flags, multi-region — so mitigation is always available.
 
@@ -5081,6 +7757,36 @@ I use techniques like **5 Whys** — keep asking "why did that happen?" past the
 
 > Site down → deploy pushed bad config → config wasn't validated → no validation step in the pipeline → *the pipeline permits unvalidated config to reach production.*
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A chain from the outage down to the pipeline that permits unvalidated config" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Keep asking why, past the trigger</text>
+  <rect x="34" y="32" width="332" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Site down</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,60.0 200.0,75.0"/>
+  <path d="M200.0,82.0L196.0,75.0L204.0,75.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="75" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">why?</text>
+  <rect x="34" y="82" width="332" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="100.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Deploy pushed bad config</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,110.0 200.0,125.0"/>
+  <path d="M200.0,132.0L196.0,125.0L204.0,125.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="125" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">why?</text>
+  <rect x="34" y="132" width="332" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="150.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Config was not validated</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,160.0 200.0,175.0"/>
+  <path d="M200.0,182.0L196.0,175.0L204.0,175.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="175" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">why?</text>
+  <rect x="34" y="182" width="332" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="200.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">No validation step in the pipeline</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,210.0 200.0,225.0"/>
+  <path d="M200.0,232.0L196.0,225.0L204.0,225.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="208" y="225" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">why?</text>
+  <rect x="34" y="232" width="332" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.0" y="250.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Pipeline permits unvalidated config in prod</text>
+  <text x="200" y="278" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The last answer is a system you can fix.</text>
+  <text x="200" y="294" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">"Human error" stops the chain too early.</text>
+</svg>
+```
+
 The last "why" is a **systemic, fixable** cause; the first is just the trigger.
 
 "**Human error**" is never the root cause because humans are a permanent, expected part of the system — they will make mistakes. If a single routine human action can take production down, the real cause is the **missing guardrail**: no validation, no canary, no rollback, an easy-to-misuse tool. Blaming the human fixes nothing (the next human will do the same) and destroys the trust that produces honest postmortems. The correct output is a *system* change — add the validation, the canary, the confirmation, the automation. I'll also note most real incidents have **multiple contributing factors**, not one root cause.
@@ -5091,6 +7797,27 @@ An **error budget** (1 − SLO) makes reliability a shared, quantified decision 
 
 - **During/after incidents** — every incident **burns budget**. The postmortem quantifies how much, turning "we had a rough week" into "we spent 60% of the quarter's budget in one incident."
 - **As a policy** — a **postmortem-triggered / error-budget policy** says what happens when the budget is exhausted: e.g. **freeze feature releases and redirect effort to reliability** until you're back within budget. This aligns product and SRE — shipping fast is fine *while there's budget*; blow it and reliability work takes priority automatically.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Error budget left over a quarter falls slowly, drops by sixty percent in one incident, then runs out and releases freeze" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One incident can spend most of the budget</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,54.0 40.0,176.0 384.0,176.0"/>
+  <text x="40" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">budget left</text>
+  <text x="34" y="66" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">100%</text>
+  <text x="34" y="180" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">0</text>
+  <rect x="234.93333333333334" y="60" width="149.06666666666666" height="114" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="309.4666666666667" y="104" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">freeze features,</text>
+  <text x="309.4666666666667" y="121" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">fix reliability</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,62.0 43.8,62.9 47.6,63.8 51.5,64.7 55.3,65.6 59.1,66.6 62.9,67.5 66.8,68.4 70.6,69.3 74.4,70.2 78.2,71.1 82.0,72.0 85.9,72.9 89.7,73.9 93.5,74.8 97.3,75.7 101.2,76.6 105.0,77.5 108.8,78.4 112.6,79.3 116.4,80.2 120.3,81.2 124.1,82.1 127.9,83.0 131.7,83.9 135.6,84.8 139.4,85.7 143.2,86.6 147.0,87.5 150.8,88.4 154.7,89.4 158.5,90.3 162.3,91.2 166.1,92.1 170.0,93.0 173.8,93.9"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="173.8,93.9 173.8,162.3"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="173.8,162.3 177.6,163.2 181.4,164.1 185.2,165.1 189.1,166.0 192.9,166.9 196.7,167.8 200.5,168.7 204.4,169.6 208.2,170.5 212.0,171.4 215.8,172.4 219.6,173.3 223.5,174.2 227.3,175.1 231.1,176.0 234.9,176.0"/>
+  <text x="165.77777777777777" y="128" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">one incident</text>
+  <text x="165.77777777777777" y="144" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--accent)">60% of the budget</text>
+  <text x="384" y="194" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">one quarter</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The rule is agreed in advance, so nobody argues it.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Slow burn and dates are illustrative.</text>
+</svg>
+```
 
 So error budgets convert incident pain into an objective control: they justify the reliability investment (fixing the action items) and remove the emotional "should we slow down?" debate by pre-agreeing the rule.
 
@@ -5235,6 +7962,28 @@ Pick the profile type for the resource you're chasing:
 | **Mutex / block** | Time lost to lock contention | Low CPU but slow — contention |
 | **Off-CPU** | Time spent *waiting* (I/O, lock, sleep) | Slow but not CPU-bound |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" role="img" aria-label="One slow request spends its time computing, the other spends it waiting, and each needs a different profile" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Slow for two different reasons</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Busy computing</text>
+  <rect x="14" y="52" width="300" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="164.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">running</text>
+  <rect x="314" y="52" width="72" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="350.0" y="71.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">wait</text>
+  <text x="14" y="100" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU profile shows it</text>
+  <text x="14" y="134" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Blocked</text>
+  <rect x="14" y="142" width="50" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="39.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">run</text>
+  <rect x="64" y="142" width="272" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="200.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">waiting on I/O or a lock</text>
+  <rect x="336" y="142" width="50" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="361.0" y="161.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">run</text>
+  <text x="14" y="190" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Off-CPU or block profile shows it</text>
+  <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both requests take the same time.</text>
+  <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A CPU profile of the second looks almost idle.</text>
+</svg>
+```
+
 The key insight: **on-CPU and off-CPU are different questions.** A request can be slow because code is computing hard (CPU profile) *or* because it's blocked waiting on I/O or a lock (off-CPU / block profile). Choosing the wrong profile type is the most common way to chase the wrong thing.
 
 ### Q3. How do you read a flame graph?
@@ -5245,6 +7994,43 @@ A **flame graph** aggregates thousands of sampled call stacks into stacked bars:
 - **Width = share of the resource** — CPU time or bytes allocated. A box twice as wide consumed twice as much.
 - **The x-axis is NOT time.** Boxes are sorted (usually alphabetically) to merge identical stacks; left-to-right means nothing chronological. This is the number-one gotcha — a flame graph is not a timeline.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A flame chart keeps calls in time order, a flame graph sorts and merges them so width is the share of samples" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Same samples, two different x-axes</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Flame chart: left to right is time</text>
+  <text x="14" y="140" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Flame graph: sorted and merged</text>
+  <rect x="14" y="50" width="74.4" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="51.2" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="88.4" y="50" width="37.2" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="107.0" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="125.6" y="50" width="74.4" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="162.8" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="200.0" y="50" width="111.6" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="255.8" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="311.6" y="50" width="37.2" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="330.20000000000005" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="348.8" y="50" width="37.2" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="367.40000000000003" y="67.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="14" y="78" width="372" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="95.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main</text>
+  <rect x="14" y="148" width="111.6" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="69.8" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="125.6" y="148" width="186.0" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="218.6" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="311.6" y="148" width="74.4" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="348.8" y="165.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="14" y="176" width="372" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="193.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,112.0 379.0,112.0"/>
+  <path d="M386.0,112.0L379.0,116.0L379.0,108.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="69.8" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">3 of 10</text>
+  <text x="218.6" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">5 of 10</text>
+  <text x="348.8" y="220" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">2 of 10</text>
+  <text x="200" y="240" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Width is share of samples. B is the widest, but that</text>
+  <text x="200" y="256" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">says nothing about when it ran.</text>
+</svg>
+```
+
 How to read it: **scan for the widest boxes**, then look at what's *on top of* them (the leaf frames) — that's where the resource is actually spent. Wide plateaus at the top are your hotspots. A tall thin spike is a deep call chain that's cheap; a wide flat top is expensive code.
 
 **Icicle graphs** are the same thing flipped (root at top). **Flame charts** (different!) *do* use the x-axis as time — don't confuse the two.
@@ -5252,6 +8038,34 @@ How to read it: **scan for the widest boxes**, then look at what's *on top of* t
 ### Q4. What is a differential flame graph and when is it useful?
 
 A **differential flame graph** overlays two profiles and **colour-codes the difference** — typically red for frames that got *more* expensive and blue for *less* (or vice versa). Instead of eyeballing two separate graphs, you see exactly what changed.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Two profiles side by side: after the deploy only function B is wider" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">What got slower since the deploy</text>
+  <text x="14" y="44" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Before the deploy</text>
+  <rect x="14" y="52" width="114.5" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="71.25" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="128.5" y="52" width="57.2" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="157.1" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="185.7" y="52" width="114.5" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="242.95" y="69.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="14" y="80" width="286.2" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="157.1" y="97.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main</text>
+  <text x="14" y="128" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">After: 30% more CPU</text>
+  <rect x="14" y="136" width="114.5" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="71.25" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="128.5" y="136" width="143.1" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200.05" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="271.5" y="136" width="114.5" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="328.75" y="153.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <rect x="14" y="164" width="372.0" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="181.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">main</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,210.0 200.0,199.0"/>
+  <path d="M200.0,192.0L204.0,199.0L196.0,199.0Z" fill="var(--accent)"/>
+  <text x="200.0" y="222" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">B grew, A and C did not</text>
+  <text x="200" y="243" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The differential view colours only the change.</text>
+</svg>
+```
 
 It's the killer feature of continuous profiling. The classic use: **compare a service before and after a deploy.** CPU jumped 30% after last night's release — pull the differential flame graph between the two versions and the regression lights up in red on the exact function that got slower. Same for a memory allocation regression, or comparing a fast host to a slow one, or peak vs off-peak. It turns "something got slower somewhere" into "*this function* got slower, here," which is the difference between an afternoon of bisecting and a ten-second glance.
 
@@ -5284,6 +8098,58 @@ Inside `go tool pprof` you use `top` (heaviest functions), `list <func>` (line-l
 - **Sampling profiler** — periodically (e.g. 100×/sec) interrupts and records the current call stack. Cost is proportional to the sample rate, not to how much code runs, so overhead is **low and tunable** (typically low single-digit percent). It's statistical: rare fast functions may be under-sampled, but hotspots show up clearly. This is what you run in production.
 - **Instrumenting profiler** — injects hooks at every function entry/exit to measure exact call counts and durations. **Precise**, but the overhead can be large (every call pays a tax), and it can distort the very timings you're measuring. Fine in a controlled dev/benchmark run; usually too heavy for prod.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="A sampling profiler records the stack at fixed ticks, an instrumenting profiler records every call's entry and exit" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Sampling looks now and then</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">What ran, over 100 ms</text>
+  <rect x="14.0" y="50" width="100.4" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="64.2" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="114.4" y="50" width="14.9" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="121.85000000000001" y="92" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">B</text>
+  <rect x="129.3" y="50" width="130.2" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="194.4" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="259.5" y="50" width="14.9" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="266.95" y="92" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">B</text>
+  <rect x="274.4" y="50" width="111.6" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="330.2" y="68.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <text x="14" y="120" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Sampling: one look every 10 ms</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="32.6,144.0 32.6,135.0"/>
+  <path d="M32.6,128.0L36.6,135.0L28.6,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="69.8,144.0 69.8,135.0"/>
+  <path d="M69.8,128.0L73.8,135.0L65.8,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="107.0,144.0 107.0,135.0"/>
+  <path d="M107.0,128.0L111.0,135.0L103.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="144.2,144.0 144.2,135.0"/>
+  <path d="M144.2,128.0L148.2,135.0L140.2,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="181.4,144.0 181.4,135.0"/>
+  <path d="M181.4,128.0L185.4,135.0L177.4,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="218.6,144.0 218.6,135.0"/>
+  <path d="M218.6,128.0L222.6,135.0L214.6,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="255.8,144.0 255.8,135.0"/>
+  <path d="M255.8,128.0L259.8,135.0L251.8,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="293.0,144.0 293.0,135.0"/>
+  <path d="M293.0,128.0L297.0,135.0L289.0,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.2,144.0 330.2,135.0"/>
+  <path d="M330.2,128.0L334.2,135.0L326.2,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="367.4,144.0 367.4,135.0"/>
+  <path d="M367.4,128.0L371.4,135.0L363.4,135.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="14" y="162" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">A 7, C 3, B 0: the hotspots show, tiny B is missed</text>
+  <text x="14" y="194" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Instrumenting: a hook at each entry and exit</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,202.0 14.0,218.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="114.4,202.0 114.4,218.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="114.4,202.0 114.4,218.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="129.3,202.0 129.3,218.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="129.3,202.0 129.3,218.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="259.5,202.0 259.5,218.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="259.5,202.0 259.5,218.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="274.4,202.0 274.4,218.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="274.4,202.0 274.4,218.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="386.0,202.0 386.0,218.0"/>
+  <text x="14" y="236" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Exact counts, but every call pays the tax.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative calls. Sampling is the one for production.</text>
+</svg>
+```
+
 Rule of thumb: **sampling for production and continuous profiling; instrumenting for targeted, offline deep-dives.** Continuous profiling is viable precisely *because* sampling overhead is small enough to leave on all the time.
 
 ### Q7. What is continuous profiling and why is it now practical in production?
@@ -5297,6 +8163,39 @@ Why it matters: profiling used to be reactive — *reproduce* the problem, then 
 ### Q8. What is eBPF-based profiling and why is it a big shift?
 
 **eBPF** lets you run sandboxed programs in the Linux kernel. For profiling, an eBPF profiler samples the call stacks of **every process on the machine** from the kernel — **no code changes, no libraries, no redeploy, no restart.** You drop one agent (often a Kubernetes DaemonSet) on a node and instantly profile everything running on it, in any language, including code you didn't write.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="An eBPF profiler in the kernel samples the stacks of every process on the node" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Profile the whole node from the kernel</text>
+  <rect x="8" y="32" width="384" height="152" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="18" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">one node</text>
+  <rect x="20" y="60" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="76.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">your app</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="76.0,134.0 76.0,97.0"/>
+  <path d="M76.0,90.0L80.0,97.0L72.0,97.0Z" fill="var(--accent)"/>
+  <rect x="144" y="60" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">third-party</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,134.0 200.0,97.0"/>
+  <path d="M200.0,90.0L204.0,97.0L196.0,97.0Z" fill="var(--accent)"/>
+  <rect x="268" y="60" width="112" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="324.0" y="79.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">legacy app</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="324.0,134.0 324.0,97.0"/>
+  <path d="M324.0,90.0L328.0,97.0L320.0,97.0Z" fill="var(--accent)"/>
+  <text x="84" y="116" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">samples stacks</text>
+  <rect x="20" y="134" width="360" height="38" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="32" y="157" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Linux kernel</text>
+  <rect x="200" y="139" width="168" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="284.0" y="157.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">eBPF profiler</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="284.0,184.0 284.0,203.0"/>
+  <path d="M284.0,210.0L280.0,203.0L288.0,203.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="292" y="202" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">addresses</text>
+  <rect x="190" y="210" width="188" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="284.0" y="226.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">symbols give names</text>
+  <text x="14" y="218" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">No code change,</text>
+  <text x="14" y="233" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">no redeploy.</text>
+  <text x="200" y="254" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The catch: without symbols you see only addresses.</text>
+</svg>
+```
 
 Why it's a shift: traditionally, profiling meant instrumenting *your* app (import a library, expose an endpoint, redeploy). eBPF makes profiling a **property of the infrastructure**, not the application. Whole-system visibility, zero instrumentation, negligible overhead — you can profile a third-party binary or a legacy service you can't modify. **Parca**, **Pyroscope**, and **Polar Signals** all offer eBPF profilers. The main caveat is symbolization — you need symbols/debug info to turn kernel-sampled addresses into function names, which is easier for some runtimes than others. But the "just deploy the agent and see every process's flame graph" experience is why eBPF profiling took off.
 
@@ -5365,6 +8264,30 @@ The whole point: continuous profiling turns this from "reproduce it and attach a
 ### Q15. A service is getting OOMKilled repeatedly. How do you find the cause with profiling?
 
 OOMKilled means the container exceeded its memory limit. Profiling pinpoints *what* allocated the memory:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 232" role="img" aria-label="A leak climbs steadily to the limit, a burst is flat and then spikes to it" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Two ways to hit the memory limit</text>
+  <text x="20" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Leak</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="20.0,52.0 20.0,158.0 188.0,158.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="20.0,70.0 188.0,70.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="22.0,136.0 23.6,134.6 25.2,133.2 26.9,131.9 28.5,130.7 30.1,129.6 31.7,128.7 33.3,128.0 35.0,127.4 36.6,127.0 38.2,126.7 39.8,126.5 41.4,126.3 43.1,126.2 44.7,126.1 46.3,125.9 47.9,125.6 49.5,125.2 51.2,124.6 52.8,123.9 54.4,123.0 56.0,122.0 57.6,120.8 59.3,119.5 60.9,118.2 62.5,116.7 64.1,115.3 65.7,113.9 67.4,112.6 69.0,111.4 70.6,110.3 72.2,109.4 73.8,108.6 75.5,108.0 77.1,107.6 78.7,107.2 80.3,107.0 81.9,106.9 83.6,106.8 85.2,106.6 86.8,106.5 88.4,106.2 90.0,105.8 91.7,105.3 93.3,104.6 94.9,103.7 96.5,102.7 98.1,101.5 99.8,100.2 101.4,98.9 103.0,97.5 104.6,96.0 106.2,94.6 107.9,93.3 109.5,92.1 111.1,91.0 112.7,90.0 114.3,89.2 116.0,88.6 117.6,88.2 119.2,87.8 120.8,87.6 122.4,87.4 124.1,87.3 125.7,87.2 127.3,87.0 128.9,86.8 130.5,86.4 132.2,85.9 133.8,85.2 135.4,84.4 137.0,83.4 138.6,82.2 140.3,81.0 141.9,79.6 143.5,78.2 145.1,76.7 146.7,75.3 148.4,74.0 150.0,72.8 151.6,71.6 153.2,70.7 154.8,69.9"/>
+  <circle cx="154.8" cy="69.9" r="4.5" fill="var(--accent)" fill-opacity="1"/>
+  <text x="104" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">climbs steadily:</text>
+  <text x="104" y="191" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cache, list, goroutines</text>
+  <text x="212" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Burst</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="212.0,52.0 212.0,158.0 380.0,158.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="212.0,70.0 380.0,70.0"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="214.0,131.6 215.6,130.9 217.2,130.3 218.9,129.8 220.5,129.4 222.1,129.1 223.7,129.0 225.3,129.0 227.0,129.2 228.6,129.5 230.2,130.0 231.8,130.6 233.4,131.2 235.1,131.9 236.7,132.5 238.3,133.1 239.9,133.6 241.5,134.0 243.2,134.2 244.8,134.2 246.4,134.1 248.0,133.9 249.6,133.5 251.3,132.9 252.9,132.3 254.5,131.7 256.1,131.0 257.7,130.4 259.4,129.9 261.0,129.4 262.6,129.1 264.2,129.0 265.8,129.0 267.5,129.2 269.1,129.5 270.7,130.0 272.3,130.5 273.9,131.1 275.6,131.8 277.2,132.4 278.8,133.0 280.4,133.5 282.0,133.9 283.7,134.2 285.3,134.2 286.9,134.2 288.5,133.9 290.1,133.5 291.8,133.0 293.4,132.4 295.0,131.8 296.6,131.1 298.2,130.5 299.9,129.9 301.5,129.5 303.1,129.2 304.7,129.0 306.3,129.0 308.0,129.1 309.6,129.4 311.2,129.9 312.8,114.6 314.4,99.4 316.1,84.2 317.7,70.0"/>
+  <circle cx="317.7" cy="70.0" r="4.5" fill="var(--accent)" fill-opacity="1"/>
+  <text x="296" y="176" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">flat, then a spike:</text>
+  <text x="296" y="191" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">huge response or batch</text>
+  <text x="26" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">limit</text>
+  <text x="192" y="64" text-anchor="end" font-size="10.5" fill="currentColor" fill-opacity=".85">OOMKilled</text>
+  <text x="218" y="64" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">limit</text>
+  <text x="200" y="217" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Illustrative shapes. Heap profiles then name the code.</text>
+</svg>
+```
 
 1. **Characterise the growth** — is memory climbing steadily (a **leak** or unbounded structure) or spiking on certain requests (a **burst** — a huge response, an unbounded batch)? Watch working-set vs the limit over time.
 2. **Capture heap profiles** — snapshot the heap (or use continuous profiling's stored heap profiles) at intervals as memory climbs.
@@ -5503,6 +8426,41 @@ Frontend telemetry is high-volume and high-cardinality by nature (every user, de
 
 **White-box** monitoring exposes *internal* state: queue depth, GC pause time, cache hit ratio, per-handler latency, connection-pool saturation. It's cause-oriented — it tells you *why*.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" role="img" aria-label="A black-box probe crosses DNS, the CDN edge and the app, white-box metrics come from inside the app" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Probe from outside, measure from inside</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">Black-box: does the whole path work?</text>
+  <rect x="14" y="54" width="66" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="47.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Probe</text>
+  <rect x="112" y="54" width="60" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="142.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">DNS</text>
+  <rect x="204" y="54" width="80" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="244.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">CDN, TLS</text>
+  <rect x="316" y="54" width="70" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="351.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">App</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="80.0,69.0 105.0,69.0"/>
+  <path d="M112.0,69.0L105.0,73.0L105.0,65.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="172.0,69.0 197.0,69.0"/>
+  <path d="M204.0,69.0L197.0,73.0L197.0,65.0Z" fill="var(--accent)"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="284.0,69.0 309.0,69.0"/>
+  <path d="M316.0,69.0L309.0,73.0L309.0,65.0Z" fill="var(--accent)"/>
+  <text x="198" y="104" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">app metrics never see a failure here</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="351.0,84.0 351.0,128.0"/>
+  <rect x="14" y="128" width="372" height="80" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="24" y="147" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">White-box: inside the app, why?</text>
+  <rect x="24" y="160" width="85" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="66.5" y="181.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">queue depth</text>
+  <rect x="113" y="160" width="85" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="155.5" y="181.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GC pauses</text>
+  <rect x="202" y="160" width="85" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="244.5" y="181.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">cache hits</text>
+  <rect x="291" y="160" width="85" height="34" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="333.5" y="181.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pool usage</text>
+  <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Page on what the probe or the user sees.</text>
+  <text x="200" y="253" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Debug with what the app reports about itself.</text>
+</svg>
+```
+
 You need both because they answer different questions. Black-box catches the failures white-box misses (a broken CDN edge, an expired TLS cert, a DNS problem — none of which your app metrics see) and validates the *whole* path end-to-end. White-box gives you the internal signals to diagnose *why* the black-box probe failed. A classic mapping: **page (alert) on black-box symptoms** (user-facing SLO breach), **debug with white-box** internals. Synthetic monitoring is the canonical black-box tool; Prometheus app metrics are white-box.
 
 ### Q2. What is synthetic monitoring and when is it the right tool?
@@ -5588,6 +8546,39 @@ Frontend error tracking captures **client-side exceptions** — uncaught JS erro
 
 The core problem: production JS is **minified and bundled**, so a raw stack trace reads `t.default @ main.a1b2.js:1:48213` — useless. **Source maps** solve this: at build time you generate a `.map` file that maps minified positions back to original source (file, line, column, symbol names). You upload source maps to the error tracker (privately — never serve them publicly; that leaks source) so incoming errors get *symbolicated* into readable traces pointing at `src/checkout/PaymentForm.tsx:42`.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="The build sends minified code to the browser and the source map privately to the error tracker, which joins them" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Source maps make the stack trace readable</text>
+  <rect x="150" y="32" width="100" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="50.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Build</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="150.0,46.0 79.0,46.0 79.0,77.0"/>
+  <path d="M79.0,84.0L75.0,77.0L83.0,77.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="250.0,46.0 321.0,46.0 321.0,77.0"/>
+  <path d="M321.0,84.0L317.0,77.0L325.0,77.0Z" fill="var(--accent)"/>
+  <rect x="14" y="84" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Minified JS</text>
+  <rect x="256" y="84" width="130" height="28" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="321.0" y="102.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Source map</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="79.0,112.0 79.0,133.0"/>
+  <path d="M79.0,140.0L75.0,133.0L83.0,133.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="14" y="140" width="130" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="79.0" y="158.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Browser error</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="79.0,168.0 79.0,201.0"/>
+  <path d="M79.0,208.0L75.0,201.0L83.0,201.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="87" y="192" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">main.a1b2.js:1:48213</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="321.0,112.0 321.0,201.0"/>
+  <path d="M321.0,208.0L317.0,201.0L325.0,201.0Z" fill="var(--accent)"/>
+  <text x="313" y="144" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">uploaded privately,</text>
+  <text x="313" y="159" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">never served</text>
+  <rect x="14" y="208" width="372" height="28" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="226.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Error tracker</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="200.0,236.0 200.0,247.0"/>
+  <path d="M200.0,254.0L196.0,247.0L204.0,247.0Z" fill="var(--accent)"/>
+  <text x="200" y="268" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">src/checkout/PaymentForm.tsx:42</text>
+  <text x="200" y="285" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Both carry the same release tag.</text>
+</svg>
+```
+
 **Release tracking** ties it together: tag every error with the deploy version (and associate the source maps with that version). Now you can see "these errors started with release `v2.4.0`," compute crash-free-session rates per release, and cut a release short if error rate spikes. The senior workflow: error tracker → group by fingerprint → sort by frequency × affected users → see it started at a specific release → correlate with the deploy → roll back or fix.
 
 ```javascript
@@ -5623,6 +8614,26 @@ registerInstrumentations({
 });
 ```
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" role="img" aria-label="A waterfall: 40 ms of browser render, then 1.8 s waiting on GET /api/cart, 1.6 s of it in the inventory service" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One trace, from the button to the service</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Browser: 40 ms render, then waits</text>
+  <rect x="14.0" y="50" width="8.1" height="24" fill="currentColor" fill-opacity="0.3"/>
+  <rect x="22.1" y="50" width="363.9" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="204.04999999999998" y="66.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">GET /api/cart, 1.8 s</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="42.3,74.0 42.3,109.0"/>
+  <path d="M42.3,116.0L38.3,109.0L46.3,109.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="50.3" y="100" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">traceparent header carries the trace ID</text>
+  <rect x="42.3" y="116" width="323.5" height="26" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="204.05" y="133.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">inventory service, 1.6 s</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,158.0 379.0,158.0"/>
+  <path d="M386.0,158.0L379.0,162.0L379.0,154.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="386" y="174" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <text x="200" y="198" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">"The button is slow" becomes one backend service.</text>
+  <text x="200" y="215" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Send the header to your own backends only.</text>
+</svg>
+```
+
 Two caveats: (1) only propagate to **your own** backends (the `propagateTraceHeaderCorsUrls` allowlist) — spraying `traceparent` at third parties leaks nothing sensitive but triggers CORS and is noise; and (2) frontend traces are **high volume**, so sample aggressively (head-sample at the browser or tail-sample at a collector) — see the cost topic.
 
 ### Q7. What is Real User Monitoring (RUM) and what dimensions does it capture?
@@ -5652,6 +8663,36 @@ Core Web Vitals are the headline, but they don't fully explain *why* a page is s
 - **Resource timing** — per-asset load times (that 900KB render-blocking font, the slow third-party analytics script).
 - **JS error rate / crash-free sessions** — a fast page that throws is still broken.
 - **Route-change / SPA navigation timing** — for single-page apps, the "click a link" latency the browser's built-in Navigation Timing doesn't capture.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 226" role="img" aria-label="A page load timeline: first byte, then first content, then largest content" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">TTFB is the floor under LCP</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="14.0,96.0 379.0,96.0"/>
+  <path d="M386.0,96.0L379.0,100.0L379.0,92.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="386" y="112" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">time</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="170.0,62.0 170.0,104.0"/>
+  <text x="170" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--accent)">TTFB</text>
+  <text x="170" y="57" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">1.5 s here</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="246.0,62.0 246.0,104.0"/>
+  <text x="246" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">FCP</text>
+  <text x="246" y="57" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">any content</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="330.0,62.0 330.0,104.0"/>
+  <text x="330" y="42" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">LCP</text>
+  <text x="330" y="57" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".85">main content</text>
+  <rect x="14" y="68" width="156" height="24" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="92.0" y="84.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">server and network</text>
+  <rect x="170" y="68" width="76" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="208.0" y="84.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">render</text>
+  <rect x="246" y="68" width="84" height="24" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="288.0" y="84.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">hero asset</text>
+  <text x="14" y="138" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Which gap is wide tells you where to look</text>
+  <text x="14" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">Before TTFB</text>
+  <text x="110" y="160" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">slow origin, cold cache, no CDN</text>
+  <text x="14" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">FCP to LCP</text>
+  <text x="110" y="178" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">the hero content itself is slow</text>
+  <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">With TTFB at 1.5 s, LCP cannot beat 1.5 s.</text>
+</svg>
+```
 
 Why track them: Core Web Vitals tell you *that* it's bad; these tell you *where* — is it the server (TTFB), the bundle (TBT/long tasks), a specific asset (resource timing), or code (error rate)? That's the difference between an alert and a fix.
 
@@ -5958,6 +8999,225 @@ Sampling is how you keep tracing affordable, because 100% of spans at scale is e
 | **Cost profile** | Predictable, low overhead | Higher (buffering, memory) but smarter |
 | **Where** | SDK/client | Collector that sees all spans of a trace |
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Of 100 traces, head sampling keeps a random ten, tail sampling keeps every error and slow trace plus one other" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Which traces survive sampling</text>
+  <text x="16" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Head: keep 10%, blind</text>
+  <circle cx="24.0" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="40.5" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="57.0" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="73.5" cy="58.0" r="5" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="90.0" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="106.5" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="123.0" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="139.5" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="156.0" cy="58.0" r="5" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-opacity="1"/>
+  <circle cx="172.5" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="24.0" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="40.5" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="57.0" cy="74.0" r="5" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="73.5" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="90.0" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="106.5" cy="74.0" r="5" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-opacity="1"/>
+  <circle cx="123.0" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="139.5" cy="74.0" r="5" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-opacity="1"/>
+  <circle cx="156.0" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="172.5" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="24.0" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="40.5" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="57.0" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="73.5" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="90.0" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="106.5" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="123.0" cy="90.0" r="5" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="139.5" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="156.0" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="172.5" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="24.0" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="40.5" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="57.0" cy="106.0" r="5" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-opacity="1"/>
+  <circle cx="73.5" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="90.0" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="106.5" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="123.0" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="139.5" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="156.0" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="172.5" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="24.0" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="40.5" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="57.0" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="73.5" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="90.0" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="106.5" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="123.0" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="139.5" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="156.0" cy="122.0" r="5" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="172.5" cy="122.0" r="5" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="24.0" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="40.5" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="57.0" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="73.5" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="90.0" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="106.5" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="123.0" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="139.5" cy="138.0" r="5" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="156.0" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="172.5" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="24.0" cy="154.0" r="5" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="40.5" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="57.0" cy="154.0" r="5" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="73.5" cy="154.0" r="5" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-opacity="1"/>
+  <circle cx="90.0" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="106.5" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="123.0" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="139.5" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="156.0" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="172.5" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="24.0" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="40.5" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="57.0" cy="170.0" r="5" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-opacity="1"/>
+  <circle cx="73.5" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="90.0" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="106.5" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="123.0" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="139.5" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="156.0" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="172.5" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="24.0" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="40.5" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="57.0" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="73.5" cy="186.0" r="5" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="90.0" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="106.5" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="123.0" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="139.5" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="156.0" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="172.5" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="24.0" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="40.5" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="57.0" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="73.5" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="90.0" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="106.5" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="123.0" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="139.5" cy="202.0" r="5" fill="var(--accent)" fill-opacity="1"/>
+  <circle cx="156.0" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="172.5" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <text x="98" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kept 10, with 1 of 7</text>
+  <text x="214" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Tail: decide at the end</text>
+  <circle cx="222.0" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="238.5" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="255.0" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="271.5" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="288.0" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="304.5" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="321.0" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="337.5" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="354.0" cy="58.0" r="5" fill="var(--accent)" fill-opacity="1"/>
+  <circle cx="370.5" cy="58.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="222.0" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="238.5" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="255.0" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="271.5" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="288.0" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="304.5" cy="74.0" r="5" fill="var(--accent)" fill-opacity="1"/>
+  <circle cx="321.0" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="337.5" cy="74.0" r="5" fill="var(--accent)" fill-opacity="1"/>
+  <circle cx="354.0" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="370.5" cy="74.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="222.0" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="238.5" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="255.0" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="271.5" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="288.0" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="304.5" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="321.0" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="337.5" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="354.0" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="370.5" cy="90.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="222.0" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="238.5" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="255.0" cy="106.0" r="5" fill="var(--accent)" fill-opacity="1"/>
+  <circle cx="271.5" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="288.0" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="304.5" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="321.0" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="337.5" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="354.0" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="370.5" cy="106.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="222.0" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="238.5" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="255.0" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="271.5" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="288.0" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="304.5" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="321.0" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="337.5" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="354.0" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="370.5" cy="122.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="222.0" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="238.5" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="255.0" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="271.5" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="288.0" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="304.5" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="321.0" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="337.5" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="354.0" cy="138.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="370.5" cy="138.0" r="5" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="222.0" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="238.5" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="255.0" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="271.5" cy="154.0" r="5" fill="var(--accent)" fill-opacity="1"/>
+  <circle cx="288.0" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="304.5" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="321.0" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="337.5" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="354.0" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="370.5" cy="154.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="222.0" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="238.5" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="255.0" cy="170.0" r="5" fill="var(--accent)" fill-opacity="1"/>
+  <circle cx="271.5" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="288.0" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="304.5" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="321.0" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="337.5" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="354.0" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="370.5" cy="170.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="222.0" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="238.5" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="255.0" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="271.5" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="288.0" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="304.5" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="321.0" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="337.5" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="354.0" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="370.5" cy="186.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="222.0" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="238.5" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="255.0" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="271.5" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="288.0" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="304.5" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="321.0" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="337.5" cy="202.0" r="5" fill="var(--accent)" fill-opacity="1"/>
+  <circle cx="354.0" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="370.5" cy="202.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <text x="296" y="226" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">kept 8, with 7 of 7</text>
+  <circle cx="22.0" cy="246.0" r="5" fill="var(--accent)" fill-opacity="1"/>
+  <circle cx="36.0" cy="246.0" r="5" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-opacity="1"/>
+  <text x="46" y="250" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">error or slow</text>
+  <circle cx="150.0" cy="246.0" r="5" fill="currentColor" fill-opacity="0.7"/>
+  <circle cx="164.0" cy="246.0" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35"/>
+  <text x="174" y="250" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">ordinary</text>
+  <text x="250" y="250" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">filled = kept</text>
+  <text x="200" y="268" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Tail needs a collector that holds whole traces.</text>
+  <text x="200" y="284" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Simulated: 100 traces, 7 of them errors or slow.</text>
+</svg>
+```
+
 **Head sampling** decides up front — "keep 10% of traces" — propagating the decision so the whole trace is consistently kept or dropped. It's cheap and predictable but *blind*: it can't preferentially keep the traces you actually want (errors, slow requests), so at 10% you drop 90% of your errors too.
 
 **Tail sampling** buffers all spans of a trace in a stateful collector and decides *after* it's complete, so you can encode policies like "keep 100% of traces with an error, 100% over 1s, and 1% of the fast successful ones." You get the interesting traces at a fraction of the cost — but it requires a collector that sees **all** spans of a given trace (routing/consistent-hashing by trace ID across collector instances) and enough memory to buffer.
@@ -5971,13 +9231,35 @@ You almost never need full-resolution data forever, so you **tier by age** and *
 - **Hot / high-resolution / short-term**: raw samples (e.g. 15s scrape interval) kept for days to a couple weeks, on fast storage, for incident debugging and dashboards. Expensive per GB, small window.
 - **Cold / downsampled / long-term**: **downsampled** rollups (5m and 1h aggregates) kept for months/years on cheap object storage (S3/GCS), for trends, capacity planning, and SLO history. You don't need 15s granularity to see last quarter's growth curve.
 
-**Downsampling** computes, for each series, aggregated points over larger windows (min/max/sum/count/avg per 5m and 1h) so a year of data is a fraction of the raw size while preserving the shape. In the Prometheus ecosystem the **Thanos** and **Mimir/Cortex compactor** do exactly this — the compactor merges blocks, deduplicates, and produces 5m/1h downsampled resolutions on object storage, and retention is configured per resolution:
+**Downsampling** computes, for each series, aggregated points over larger windows (min/max/sum/count/avg per 5m and 1h) so a year of data is a fraction of the raw size while preserving the shape. In the Prometheus ecosystem the **Thanos compactor** does exactly this (the Mimir and Cortex compactors merge and deduplicate blocks but do not downsample): it merges blocks, deduplicates, and produces 5m/1h downsampled resolutions on object storage, and retention is configured per resolution:
 
 ```yaml
 # Thanos compactor: keep raw 30d, 5m-downsampled 90d, 1h-downsampled 1y
 --retention.resolution-raw=30d
 --retention.resolution-5m=90d
 --retention.resolution-1h=1y
+```
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 244" role="img" aria-label="Raw data is kept 30 days, five-minute rollups 90 days, one-hour rollups a year, each with fewer points" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Older data gets coarser, and lasts longer</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">An example retention per resolution</text>
+  <text x="14" y="71" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">raw, 15 s</text>
+  <rect x="80" y="54" width="24.7" height="26" fill="var(--accent)" fill-opacity="0.6"/>
+  <text x="110.7" y="71" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">30 days, 172,800 samples</text>
+  <text x="14" y="111" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">5 m</text>
+  <rect x="80" y="94" width="74.0" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="160.0" y="111" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">90 days, 25,920 windows</text>
+  <text x="14" y="151" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">1 h</text>
+  <rect x="80" y="134" width="300.0" height="26" fill="currentColor" fill-opacity="0.3"/>
+  <text x="90" y="151" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">1 year, 8,760 windows per series</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="80.0,178.0 377.0,178.0"/>
+  <path d="M384.0,178.0L377.0,182.0L377.0,174.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="80" y="194" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">now</text>
+  <text x="384" y="194" text-anchor="end" font-size="11.5" fill="currentColor" fill-opacity=".85">older</text>
+  <text x="200" y="216" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A year at 1 h holds fewer points than a month of raw.</text>
+  <text x="200" y="233" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Each window stores a few values, such as min and max.</text>
+</svg>
 ```
 
 The cost win is large: raw retention is short (small × expensive), long retention is downsampled (large window × tiny per-point × cheap object storage). Queries automatically pick the right resolution for the time range. Same idea applies to logs (hot indexed → cold object storage) and traces (short full retention). The principle: **resolution and storage class should decay with age.**
@@ -6027,6 +9309,52 @@ You're looking for a metric whose series count exploded and the specific label d
 
 A **recording rule** precomputes a PromQL expression on a schedule and stores the result as a **new, smaller time series**, so expensive queries run against the pre-aggregated series instead of scanning raw data every time.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Without a recording rule each panel and alert scans raw series, with one they all read a small precomputed series" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Compute once, read many times</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Without: every reader scans the raw series</text>
+  <rect x="14" y="52" width="64" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="46.0" y="67.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">panel</text>
+  <rect x="14" y="80" width="64" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="46.0" y="95.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">panel</text>
+  <rect x="14" y="108" width="64" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="46.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">alert</text>
+  <text x="14" y="160" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">With a recording rule</text>
+  <rect x="14" y="170" width="64" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="46.0" y="185.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">panel</text>
+  <rect x="14" y="198" width="64" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="46.0" y="213.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">panel</text>
+  <rect x="14" y="226" width="64" height="22" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="46.0" y="241.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">alert</text>
+  <rect x="276" y="62" width="110" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="86.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">raw series</text>
+  <text x="331.0" y="101.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thousands</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="78.0,63.0 269.0,75.5"/>
+  <path d="M276.0,76.0L268.8,79.5L269.3,71.5Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="78.0,91.0 269.0,88.1"/>
+  <path d="M276.0,88.0L269.1,92.1L268.9,84.1Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="78.0,119.0 269.0,100.7"/>
+  <path d="M276.0,100.0L269.4,104.7L268.6,96.7Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="276" y="180" width="110" height="52" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="331.0" y="204.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">raw series</text>
+  <text x="331.0" y="219.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">thousands</text>
+  <rect x="130" y="180" width="90" height="52" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="175.0" y="204.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">recorded</text>
+  <text x="175.0" y="219.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">one per service</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="78.0,181.0 123.2,192.3"/>
+  <path d="M130.0,194.0L122.2,196.2L124.2,188.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="78.0,209.0 123.0,206.4"/>
+  <path d="M130.0,206.0L123.2,210.4L122.8,202.4Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="78.0,237.0 123.4,220.4"/>
+  <path d="M130.0,218.0L124.8,224.2L122.1,216.6Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="276.0,206.0 227.0,206.0"/>
+  <path d="M220.0,206.0L227.0,202.0L227.0,210.0Z" fill="var(--accent)"/>
+  <text x="248" y="250" text-anchor="middle" font-size="11.5" fill="var(--accent)">the rule runs once per interval</text>
+  <text x="200" y="270" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Then the raw series can have a shorter retention.</text>
+  <text x="200" y="286" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Good for SLO ratios, p99 panels and alerts.</text>
+</svg>
+```
+
 Two cost benefits:
 
 1. **Query cost / load reduction.** A dashboard or alert that aggregates over thousands of series (`histogram_quantile(0.99, sum by (le, service)(rate(http_request_duration_seconds_bucket[5m])))`) is expensive to evaluate repeatedly across many panels and alert evaluations. Compute it *once* per interval as a recording rule; every dashboard/alert then reads one cheap series. This slashes CPU and query latency, especially against object-storage-backed historical data.
@@ -6051,6 +9379,27 @@ groups:
 ### Q11. How do per-tenant cardinality limits and quotas work in multi-tenant systems?
 
 In a shared, multi-tenant metrics backend (**Mimir, Cortex**, or a managed vendor), one team's runaway cardinality can OOM the cluster and degrade *everyone*. **Per-tenant limits and quotas** are the guardrail: hard caps, enforced at ingest, that reject a tenant's overflow instead of letting it consume shared capacity.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="Three tenants' series against a per-tenant limit: only the overflow of the noisy one is rejected" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A quota contains the noisy tenant</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="40.0,54.0 40.0,184.0 384.0,184.0"/>
+  <text x="40" y="48" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">active series</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="40.0,104.0 384.0,104.0"/>
+  <text x="46" y="98" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">limit</text>
+  <rect x="80" y="138" width="64" height="46" fill="currentColor" fill-opacity="0.3"/>
+  <text x="112" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">team A</text>
+  <rect x="176" y="104" width="64" height="80" fill="currentColor" fill-opacity="0.3"/>
+  <text x="208" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">team B</text>
+  <rect x="290" y="150" width="64" height="34" fill="currentColor" fill-opacity="0.3"/>
+  <text x="322" y="200" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">team C</text>
+  <rect x="176" y="60" width="64" height="44" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="248" y="74" text-anchor="start" font-size="12.5" font-weight="600" fill="var(--accent)">overflow rejected</text>
+  <text x="248" y="90" text-anchor="start" font-size="11.5" fill="currentColor" fill-opacity=".85">someone added user_id</text>
+  <text x="200" y="222" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">A and C notice nothing. B gets a loud 4xx to fix.</text>
+  <text x="200" y="239" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Without the cap, B could take down the shared cluster.</text>
+</svg>
+```
 
 The key limits (Mimir/Cortex `limits` config, overridable per tenant):
 
@@ -6222,6 +9571,48 @@ Nothing follows — this is where it lands. Every prior topic shows up here as a
 
 State assumptions first (dozens of services, Kubernetes, want vendor-neutral and cost-controlled), then give a **reference architecture** and justify each choice.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Services send OTLP to an agent and a gateway collector, which feeds Mimir, Loki and Tempo, all read by Grafana" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One pipeline, three stores, one view</text>
+  <rect x="90" y="30" width="220" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="47.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Services with the OTel SDK</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,56.0 200.0,67.0"/>
+  <path d="M200.0,74.0L196.0,67.0L204.0,67.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="90" y="74" width="220" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="91.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Collector agent, one per node</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,100.0 200.0,111.0"/>
+  <path d="M200.0,118.0L196.0,111.0L204.0,111.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="50" y="118" width="300" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="135" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Collector gateway</text>
+  <text x="200" y="151" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">tail sampling, relabelling, routing</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,160.0 96.0,173.0"/>
+  <path d="M96.0,180.0L92.0,173.0L100.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="50" y="180" width="92" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="96.0" y="197.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Mimir</text>
+  <text x="96.0" y="212.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">metrics</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="96.0,218.0 96.0,231.0"/>
+  <path d="M96.0,238.0L92.0,231.0L100.0,231.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,160.0 200.0,173.0"/>
+  <path d="M200.0,180.0L196.0,173.0L204.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="154" y="180" width="92" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="197.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Loki</text>
+  <text x="200.0" y="212.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">logs</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,218.0 200.0,231.0"/>
+  <path d="M200.0,238.0L196.0,231.0L204.0,231.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,160.0 304.0,173.0"/>
+  <path d="M304.0,180.0L300.0,173.0L308.0,173.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="258" y="180" width="92" height="38" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="304.0" y="197.0" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Tempo</text>
+  <text x="304.0" y="212.0" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">traces</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="304.0,218.0 304.0,231.0"/>
+  <path d="M304.0,238.0L300.0,231.0L308.0,231.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="50" y="238" width="300" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="255.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Grafana: exemplars, trace to log</text>
+  <text x="200" y="280" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">All three stores sit on cheap object storage.</text>
+  <text x="200" y="295" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The gateway is where sampling and cost are set.</text>
+</svg>
+```
+
 **Instrumentation — OpenTelemetry everywhere.** Instrument services with the **OTel SDKs** for metrics, traces, and logs, so you're vendor-neutral and can swap backends later. Auto-instrument the common frameworks; add spans on business-critical paths.
 
 **Collection — OTel Collector (agent + gateway).** A Collector **agent** DaemonSet per node receives OTLP, and a **gateway** tier does tail sampling, relabeling (cardinality control), and routing. This is the single choke point for sampling and cost policy.
@@ -6276,7 +9667,7 @@ Checkout is money-path, so this is about protecting the user-facing experience w
     (checkout:error_ratio1h  > (14.4 * 0.001))
   for: 2m
   labels: { severity: page }
-# Ticket: slow burn — 10% in 6h
+# Ticket: slow burn, 5% in 6h (6x)
 - alert: CheckoutErrorBudgetSlowBurn
   expr: |
     (checkout:error_ratio30m > (6 * 0.001))
@@ -6322,6 +9713,41 @@ The key differences to name: **no process to scrape → push**; **billed by dura
 ### Q6. Design a multi-region / multi-cluster global observability view.
 
 The tension: you want a **single pane of glass** globally, but you don't want cross-region query latency, egress cost, or a single point of failure. The answer is **collect locally, aggregate globally, query federated.**
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 292" role="img" aria-label="Each region scrapes and alerts on its own and ships data to one global store that Grafana queries" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Collect locally, view globally</text>
+  <rect x="10" y="32" width="184" height="96" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="20" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Region 1</text>
+  <rect x="22" y="58" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus</text>
+  <rect x="22" y="94" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="102.0" y="111.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Alertmanager</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="102.0,84.0 102.0,87.0"/>
+  <path d="M102.0,94.0L98.0,87.0L106.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="102.0,128.0 102.0,165.0"/>
+  <path d="M102.0,172.0L98.0,165.0L106.0,165.0Z" fill="var(--accent)"/>
+  <rect x="206" y="32" width="184" height="96" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="216" y="50" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Region 2</text>
+  <rect x="218" y="58" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="75.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Prometheus</text>
+  <rect x="218" y="94" width="160" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="298.0" y="111.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Alertmanager</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="298.0,84.0 298.0,87.0"/>
+  <path d="M298.0,94.0L294.0,87.0L302.0,87.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="298.0,128.0 298.0,165.0"/>
+  <path d="M298.0,172.0L294.0,165.0L302.0,165.0Z" fill="var(--accent)"/>
+  <text x="200" y="154" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">ship data</text>
+  <rect x="40" y="172" width="320" height="42" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="200" y="189" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Thanos or Mimir</text>
+  <text x="200" y="205" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">object storage, removes HA duplicates</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="200.0,214.0 200.0,227.0"/>
+  <path d="M200.0,234.0L196.0,227.0L204.0,227.0Z" fill="currentColor" fill-opacity=".75"/>
+  <rect x="140" y="234" width="120" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="251.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">Grafana</text>
+  <text x="200" y="284" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Cut a link and that region still scrapes and alerts.</text>
+</svg>
+```
 
 **Per region/cluster:** run a **local Prometheus** (or OTel Collector) that scrapes in-region — collection stays local (low latency, survives a region partition, no cross-region scrape). Local **Alertmanager** so alerting keeps working even if the global tier is unreachable.
 
@@ -6454,6 +9880,26 @@ Green dashboards are *not* proof of health — they can mean you're **measuring 
 
 **1. Missing instrumentation (the most common).** The slow part isn't measured. A downstream call, a third-party API, a DB query, or an internal step has **no span/metric**, so it's invisible — the dashboard is green because the slow hop isn't on it. *Check:* does the trace waterfall account for the full request duration, or is there a big **unexplained gap** between spans? That gap is uninstrumented work. Fix by instrumenting it.
 
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" role="img" aria-label="A trace waterfall whose child spans leave a large unexplained gap inside the request" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">The slow part has no span</text>
+  <rect x="14" y="36" width="372" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="200.0" y="53.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">the whole request</text>
+  <rect x="20" y="72" width="60" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="50.0" y="89.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">span 1</text>
+  <rect x="84" y="106" width="54" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="111.0" y="123.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">span 2</text>
+  <rect x="142" y="140" width="196" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="240.0" y="159.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">no span: what ran here?</text>
+  <rect x="342" y="72" width="44" height="26" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="364.0" y="89.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">span 3</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="142.0,62.0 142.0,140.0"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="338.0,62.0 338.0,140.0"/>
+  <text x="200" y="196" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Every measured span is fast, so the dashboard is green.</text>
+  <text x="200" y="213" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">The gap is uninstrumented work: give it a span.</text>
+</svg>
+```
+
 **2. Wrong SLI / averages hiding the tail.** The dashboard shows **average** latency (looks fine) while **p99** is terrible — a subset of users suffer, the mean hides them. Or the SLI is measured server-side and misses queue/network time the user feels. *Check:* look at percentiles (p95/p99) and per-segment breakdowns, not averages. Add RUM to measure the *client-observed* latency.
 
 **3. Sampling gap.** Traces are **head-sampled** and the slow/error traces got dropped, so the tail is statistically invisible in your sample. *Check:* switch the relevant path to **tail sampling** (keep slow/error traces) so outliers survive.
@@ -6467,6 +9913,50 @@ The senior framing: "green" often means a **coverage/measurement gap**, not heal
 ### Q13. Traces are broken or incomplete — spans are missing or disconnected. Diagnose it.
 
 Broken traces are almost always **context propagation**, not a broken tracing backend. A trace stays connected only if every hop **reads the incoming trace context and forwards it** on outgoing calls. Where that chain breaks, the trace fragments.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" role="img" aria-label="Service A passes the trace header to B, a gateway strips it, and service C starts a second trace" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">One hop drops the header, the trace splits</text>
+  <text x="14" y="42" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Broken</text>
+  <text x="14" y="160" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Fixed: the gateway forwards it</text>
+  <rect x="14" y="54" width="60" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="114" y="54" width="60" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="144.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="214" y="54" width="76" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="252.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">gateway</text>
+  <rect x="326" y="54" width="60" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="356.0" y="73.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,69.0 107.0,69.0"/>
+  <path d="M114.0,69.0L107.0,73.0L107.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,69.0 207.0,69.0"/>
+  <path d="M214.0,69.0L207.0,73.0L207.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="5 4" points="290.0,69.0 319.0,69.0"/>
+  <path d="M326.0,69.0L319.0,73.0L319.0,65.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="14.0,92.0 14.0,98.0 290.0,98.0 290.0,92.0"/>
+  <text x="152.0" y="114" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trace 1, with traceparent</text>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="326.0,92.0 326.0,98.0 386.0,98.0 386.0,92.0"/>
+  <text x="356.0" y="114" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trace 2</text>
+  <rect x="14" y="172" width="60" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="44.0" y="191.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">A</text>
+  <rect x="114" y="172" width="60" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="144.0" y="191.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">B</text>
+  <rect x="214" y="172" width="76" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="252.0" y="191.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">gateway</text>
+  <rect x="326" y="172" width="60" height="30" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="356.0" y="191.2" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">C</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="74.0,187.0 107.0,187.0"/>
+  <path d="M114.0,187.0L107.0,191.0L107.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="174.0,187.0 207.0,187.0"/>
+  <path d="M214.0,187.0L207.0,191.0L207.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="290.0,187.0 319.0,187.0"/>
+  <path d="M326.0,187.0L319.0,191.0L319.0,183.0Z" fill="currentColor" fill-opacity=".75"/>
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" points="14.0,210.0 14.0,216.0 386.0,216.0 386.0,210.0"/>
+  <text x="200.0" y="232" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">trace 1</text>
+  <text x="200" y="132" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">C got no context, so it starts a new trace.</text>
+  <text x="200" y="252" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Queues need the same care: put it in the message.</text>
+</svg>
+```
 
 **Decision tree:**
 
@@ -6496,14 +9986,14 @@ This is a **coverage gap** — the scariest failure mode, because your monitorin
 **Prevent recurrence:**
 - **Add the missing alert**, ideally as a **symptom/SLO-based** alert so it covers a *class* of failures, not just this one cause.
 - **Dead-man's switch** — an alert that fires when *expected* telemetry **stops** (`absent()` / no data / a heartbeat that must always be present). This catches "the signal died" and "monitoring is down" — the exact gap here. Watch the watchers.
-- **Alert on staleness/absence**, not just thresholds (`absent(up{job="checkout"})`), so a dead scrape pages.
+- **Alert on staleness/absence**, not just thresholds (`up{job="checkout"} == 0` for a failed scrape, `absent(up{job="checkout"})` for a target that vanished), so a dead scrape pages.
 - **Test the alerting path** — periodically fire a synthetic alert end-to-end to confirm delivery/paging works.
 - **Coverage review** — for the failure modes you care about, ask "what would have paged?" and close gaps proactively.
 
 ```promql
 # Dead-man's switch: the target/signal disappeared entirely
 absent(up{job="checkout"}) == 1
-# ...or SLI traffic dropped to zero unexpectedly
+# ...or the SLI series stopped being reported
 absent(rate(http_requests_total{service="checkout"}[5m]))
 ```
 
@@ -6512,6 +10002,46 @@ The senior instinct: an outage with no alert is a **monitoring incident**. Fix t
 ### Q15. Design a dashboard for a service on-call engineer. What goes on it and in what order?
 
 A good on-call dashboard answers, top-to-bottom, "**is it healthy, if not where, and what changed**" in seconds — it's a triage tool, not a data dump.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="Four rows from top to bottom: user impact, where it is, why, and what changed" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <text x="200" y="15" text-anchor="middle" font-size="12.5" font-weight="600" fill="currentColor">An on-call dashboard, in triage order</text>
+  <text x="12" y="58" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Should I care?</text>
+  <rect x="118.0" y="34" width="132.0" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="184.0" y="58.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">SLO, budget</text>
+  <rect x="256.0" y="34" width="132.0" height="40" rx="6" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="322.0" y="58.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">RED summary</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,66.0 56.0,89.0"/>
+  <path d="M56.0,96.0L52.0,89.0L60.0,89.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="12" y="112" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Where?</text>
+  <rect x="118.0" y="88" width="86.0" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="161.0" y="112.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">by route</text>
+  <rect x="210.0" y="88" width="86.0" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="253.0" y="112.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">by version</text>
+  <rect x="302.0" y="88" width="86.0" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="112.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">errors</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,120.0 56.0,143.0"/>
+  <path d="M56.0,150.0L52.0,143.0L60.0,143.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="12" y="166" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">Why?</text>
+  <rect x="118.0" y="142" width="86.0" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="161.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">CPU, mem</text>
+  <rect x="210.0" y="142" width="86.0" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="253.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">pool, queue</text>
+  <rect x="302.0" y="142" width="86.0" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="166.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">downstream</text>
+  <polyline fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.6" points="56.0,174.0 56.0,197.0"/>
+  <path d="M56.0,204.0L52.0,197.0L60.0,197.0Z" fill="currentColor" fill-opacity=".75"/>
+  <text x="12" y="220" text-anchor="start" font-size="12.5" font-weight="600" fill="currentColor">What changed?</text>
+  <rect x="118.0" y="196" width="86.0" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="161.0" y="220.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">deploys</text>
+  <rect x="210.0" y="196" width="86.0" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="253.0" y="220.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">traces</text>
+  <rect x="302.0" y="196" width="86.0" height="40" rx="6" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/>
+  <text x="345.0" y="220.2" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">logs</text>
+  <text x="200" y="264" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">If the top row is green, on-call can stop there.</text>
+  <text x="200" y="281" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity=".85">Percentiles and rates, not averages and raw counts.</text>
+</svg>
+```
 
 **Top: SLO / user-facing health (the "should I care" row).** Current **SLO status and error-budget burn** for the service, and the **golden signals / RED** summary — request **rate**, **error** ratio, **duration** (p50/p95/p99). This row answers "is the user affected right now." If it's green and the SLO isn't burning, on-call can breathe.
 
